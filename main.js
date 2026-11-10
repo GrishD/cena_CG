@@ -9,18 +9,47 @@ const camara = new THREE.PerspectiveCamera(
   0.1,
   1000
 )
-camara.position.set(0, 2, 5)
+camara.position.set(14, 10, 16)
+camara.lookAt(0, 0, 0)
 
 const renderer = new THREE.WebGLRenderer({ antialias: true })
 renderer.setSize(window.innerWidth, window.innerHeight)
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 document.body.appendChild(renderer.domElement)
 
-// cubo temporario, so para provar que a cena renderiza (apagar no passo 1)
-const cubo = new THREE.Mesh(
-  new THREE.BoxGeometry(1, 1, 1),
-  new THREE.MeshNormalMaterial()
+// 1. chao
+const TAMANHO = 32 // lado do chao, em unidades
+const CASA = 1 // lado de cada casa do xadrez
+
+function criaTexturaXadrez() {
+  // duas casas por lado, desenhadas uma vez e repetidas ao longo do chao
+  const canvas = document.createElement('canvas')
+  canvas.width = 64
+  canvas.height = 64
+  const ctx = canvas.getContext('2d')
+
+  ctx.fillStyle = '#d9d9de'
+  ctx.fillRect(0, 0, 64, 64)
+  ctx.fillStyle = '#2b2b35'
+  ctx.fillRect(0, 0, 32, 32)
+  ctx.fillRect(32, 32, 32, 32)
+
+  const textura = new THREE.CanvasTexture(canvas)
+  textura.wrapS = THREE.RepeatWrapping
+  textura.wrapT = THREE.RepeatWrapping
+  textura.repeat.set(TAMANHO / (CASA * 2), TAMANHO / (CASA * 2))
+  textura.magFilter = THREE.NearestFilter
+  textura.anisotropy = renderer.capabilities.getMaxAnisotropy()
+  textura.colorSpace = THREE.SRGBColorSpace
+  return textura
+}
+
+const chao = new THREE.Mesh(
+  new THREE.PlaneGeometry(TAMANHO, TAMANHO),
+  new THREE.MeshBasicMaterial({ map: criaTexturaXadrez() })
 )
-cena.add(cubo)
+chao.rotation.x = -Math.PI / 2
+cena.add(chao)
 
 window.addEventListener('resize', () => {
   camara.aspect = window.innerWidth / window.innerHeight
@@ -29,7 +58,5 @@ window.addEventListener('resize', () => {
 })
 
 renderer.setAnimationLoop(() => {
-  cubo.rotation.x += 0.01
-  cubo.rotation.y += 0.01
   renderer.render(cena, camara)
 })
