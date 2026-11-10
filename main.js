@@ -24,7 +24,8 @@ document.body.appendChild(renderer.domElement)
 cena.add(criaChao({ renderer }))
 cena.add(criaTabuleiro())
 cena.add(criaCilindro({ x: -6.5, z: 10.5 }))
-cena.add(criaCilindro({ x: 6.5, z: 11 }))
+cena.add(criaCilindro({ x: -3.5, z: -10.5 }))
+cena.add(criaCilindro({ x: 4, z: -12 }))
 
 window.addEventListener('resize', () => {
   camara.aspect = window.innerWidth / window.innerHeight
