@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { criaChao } from './objetos/chao.js'
 import { criaTabuleiro } from './objetos/tabuleiro.js'
+import { criaCilindro } from './objetos/cilindro.js'
 
 const cena = new THREE.Scene()
 cena.background = new THREE.Color(0x202030)
@@ -22,6 +23,7 @@ document.body.appendChild(renderer.domElement)
 // montagem da cena
 cena.add(criaChao(renderer))
 cena.add(criaTabuleiro())
+cena.add(criaCilindro())
 
 window.addEventListener('resize', () => {
   camara.aspect = window.innerWidth / window.innerHeight
