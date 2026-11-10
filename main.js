@@ -51,6 +51,18 @@ const chao = new THREE.Mesh(
 chao.rotation.x = -Math.PI / 2
 cena.add(chao)
 
+// 2. tabuleiro
+const TAB_LARGURA = 12.7
+const TAB_PROFUNDIDADE = 19.5
+const TAB_ESPESSURA = 0.3
+
+const tabuleiro = new THREE.Mesh(
+  new THREE.BoxGeometry(TAB_LARGURA, TAB_ESPESSURA, TAB_PROFUNDIDADE),
+  new THREE.MeshBasicMaterial({ color: 0x8b5e34 })
+)
+tabuleiro.position.y = TAB_ESPESSURA / 2 // assente por cima do chao
+cena.add(tabuleiro)
+
 window.addEventListener('resize', () => {
   camara.aspect = window.innerWidth / window.innerHeight
   camara.updateProjectionMatrix()
