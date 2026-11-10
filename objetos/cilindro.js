@@ -1,14 +1,11 @@
 import * as THREE from 'three'
 
-const COR = 0xc9ad85 // madeira clara
-const RAIO = 0.5
-const ALTURA = 8 // 8 casas do xadrez
 const LADOS = 32 // segmentos a volta, para a silhueta sair redonda
 
-export function criaCilindro({ x, z }) {
+export function criaCilindro({ x, z, raio = 0.5, altura = 8 }) {
   const cilindro = new THREE.Mesh(
-    new THREE.CylinderGeometry(RAIO, RAIO, ALTURA, LADOS),
-    new THREE.MeshBasicMaterial({ color: COR })
+    new THREE.CylinderGeometry(raio, raio, altura, LADOS),
+    new THREE.MeshBasicMaterial({ color: 0xc9ad85 })
   )
   cilindro.position.set(x, 0, z)
   return cilindro

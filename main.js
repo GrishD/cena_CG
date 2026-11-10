@@ -7,10 +7,10 @@ const cena = new THREE.Scene()
 cena.background = new THREE.Color(0x202030)
 
 const camara = new THREE.PerspectiveCamera(
-  60,
-  window.innerWidth / window.innerHeight,
-  0.1,
-  1000
+  60, // fov: campo de visao vertical, em graus
+  window.innerWidth / window.innerHeight, // aspect: proporcao do ecra, senao a imagem estica
+  0.1, // near: mais perto do que isto nao se desenha
+  1000 // far: mais longe do que isto nao se desenha
 )
 camara.position.set(14, 10, 16)
 camara.lookAt(0, 0, 0)
@@ -25,8 +25,7 @@ cena.add(criaChao({ renderer }))
 cena.add(criaTabuleiro())
 cena.add(criaCilindro({ x: -6.5, z: 10.5 }))
 cena.add(criaCilindro({ x: -3.5, z: -10.5 }))
-cena.add(criaCilindro({ x: 4, z: -12 }))
-
+cena.add(criaCilindro({ x: 4, z: -12, raio: 0.6, altura: 4 }))
 window.addEventListener('resize', () => {
   camara.aspect = window.innerWidth / window.innerHeight
   camara.updateProjectionMatrix()
