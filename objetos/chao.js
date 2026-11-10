@@ -3,16 +3,16 @@ import * as THREE from 'three'
 const TAMANHO = 32 // lado do chao, em unidades
 const CASA = 1 // lado de cada casa do xadrez
 
-export function criaChao(renderer) {
+export function criaChao({ renderer }) {
   const chao = new THREE.Mesh(
     new THREE.PlaneGeometry(TAMANHO, TAMANHO),
-    new THREE.MeshBasicMaterial({ map: criaTexturaXadrez(renderer) })
+    new THREE.MeshBasicMaterial({ map: criaTexturaXadrez({ renderer }) })
   )
   chao.rotation.x = -Math.PI / 2
   return chao
 }
 
-function criaTexturaXadrez(renderer) {
+function criaTexturaXadrez({ renderer }) {
   // duas casas por lado, desenhadas uma vez e repetidas ao longo do chao
   const canvas = document.createElement('canvas')
   canvas.width = 64

@@ -5,11 +5,11 @@ const RAIO = 0.5
 const ALTURA = 8 // 8 casas do xadrez
 const LADOS = 32 // segmentos a volta, para a silhueta sair redonda
 
-export function criaCilindro() {
+export function criaCilindro({ x, z }) {
   const cilindro = new THREE.Mesh(
     new THREE.CylinderGeometry(RAIO, RAIO, ALTURA, LADOS),
     new THREE.MeshBasicMaterial({ color: COR })
   )
-  cilindro.position.set(-6.5, 0, 10.5)
+  cilindro.position.set(x, 0, z)
   return cilindro
 }

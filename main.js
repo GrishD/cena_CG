@@ -21,9 +21,10 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 document.body.appendChild(renderer.domElement)
 
 // montagem da cena
-cena.add(criaChao(renderer))
+cena.add(criaChao({ renderer }))
 cena.add(criaTabuleiro())
-cena.add(criaCilindro())
+cena.add(criaCilindro({ x: -6.5, z: 10.5 }))
+cena.add(criaCilindro({ x: 6.5, z: 11 }))
 
 window.addEventListener('resize', () => {
   camara.aspect = window.innerWidth / window.innerHeight
