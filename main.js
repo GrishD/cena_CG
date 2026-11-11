@@ -6,6 +6,7 @@ import { criaParalelepipedo } from './objetos/paralelepipedo.js'
 import { criaCilindro } from './objetos/cilindro.js'
 import { criaEsfera } from './objetos/esfera.js'
 import { criaEixos } from './objetos/eixos.js'
+import { criaRetangulo } from './objetos/retangulo.js'
 
 
 const cena = new THREE.Scene()
@@ -26,9 +27,9 @@ cena.add(criaParalelepipedo({ x: 0, y: 0.15, z: 0, largura: 12.7, altura: 0.3, p
 // monitor
 cena.add(criaParalelepipedo({ x: -9, y: 0, z: 0, largura: 0.3, altura: 10, profundidade: 8.3, cor: 0x1a110a }))
 // faixa espetro de cor
-cena.add(criaParalelepipedo({ x: -9, y: 0.7, z: 0, largura: 0.31, altura: 0.8, profundidade: 7, cor: 0x3d2a18 }))
+cena.add(criaRetangulo({ x: -8.84, y: 0.7, z: 0, largura: 7, altura: 0.8, rotacaoY: Math.PI / 2, cor: 0x3d2a18 }))
 //ecra
-cena.add(criaParalelepipedo({ x: -9, y: 3.4, z: 0, largura: 0.4, altura: 3, profundidade: 7, cor: 0x001250 }))
+cena.add(criaRetangulo({ x: -8.84, y: 3.4, z: 0, largura: 7, altura: 3, rotacaoY: Math.PI / 2, cor: 0x001250 }))
 
 cena.add(criaCilindro({ x: -6.5, z: 10.5 }))
 cena.add(criaCilindro({ x: -3.5, z: -10.5 }))
