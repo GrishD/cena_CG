@@ -10,12 +10,13 @@ const LADOS = 32
 // saia um tronco de cone.
 //
 // Atencao: a CylinderGeometry nasce centrada na propria origem, por isso
-// com y = 0 metade do pilar fica abaixo do chao. Para assentar, y = altura / 2.
-export function criaCilindro({ x, z, raio = 0.5, altura = 8 }) {
+// o y pedido e o centro do pilar, nao a base. Para assentar no chao,
+// passa-se y = altura / 2.
+export function criaCilindro({ x, y, z, raio, altura }) {
   const cilindro = new THREE.Mesh(
     new THREE.CylinderGeometry(raio, raio, altura, LADOS),
     new THREE.MeshBasicMaterial({ color: 0xc9ad85 }), // madeira clara
   )
-  cilindro.position.set(x, 0, z)
+  cilindro.position.set(x, y, z)
   return cilindro
 }

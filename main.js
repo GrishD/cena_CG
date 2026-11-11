@@ -73,6 +73,7 @@ import { criaEixos } from './objetos/eixos.js'
 import { criaRetangulo } from './objetos/retangulo.js'
 import { criaTexturaDegrade } from './objetos/degrade.js'
 import { criaTexturaNuvens } from './objetos/nuvens.js'
+import { criaRoda } from './objetos/roda.js'
 
 // =============================================================================
 // CONSTANTES
@@ -88,10 +89,14 @@ const TABULEIRO_ESPESSURA_U = 0.3
 const TABULEIRO_COR = 0x3d2a18
 
 // --- monitor: moldura, ecra e faixa do espetro ---
-const MONITOR_X_U = -9
+// Dimensoes estimadas por medicao em pixeis sobre a imagem de referencia,
+// usando a espessura do tabuleiro (0.3) como escala. Proporcao medida 1.49.
+const MONITOR_X_U = -10
 const MONITOR_ESPESSURA_U = 0.3
-const MONITOR_ALTURA_U = 10
-const MONITOR_PROFUNDIDADE_U = 8.3
+const MONITOR_ALTURA_U = 5
+const MONITOR_LARGURA_U = 7.5 // vai no eixo Z: a moldura olha para +X
+const MONITOR_BASE_Y_U = 0
+const MONITOR_Y_U = MONITOR_BASE_Y_U + MONITOR_ALTURA_U / 2
 const MONITOR_COR = 0x1a110a
 
 // os paineis assentam na face +X da moldura, afastados o minimo para nao
@@ -100,39 +105,57 @@ const FOLGA_ANTI_ZFIGHTING_U = 0.01
 const PAINEL_X_U =
   MONITOR_X_U + MONITOR_ESPESSURA_U / 2 + FOLGA_ANTI_ZFIGHTING_U
 
-const ECRA_Y_U = 3.4
-const ECRA_LARGURA_U = 7
-const ECRA_ALTURA_U = 3
+// Na imagem, o ecra e a faixa alinham pelas mesmas arestas esquerda e direita:
+// e uma borda de moldura uniforme, nao duas larguras diferentes.
+const MONITOR_MARGEM_U = MONITOR_LARGURA_U * 0.06
+const PAINEL_LARGURA_U = MONITOR_LARGURA_U - MONITOR_MARGEM_U * 2
+
+const ECRA_ALTURA_U = MONITOR_ALTURA_U * 0.75
+const ECRA_Y_U = MONITOR_Y_U + MONITOR_ALTURA_U * 0.048 // ligeiramente acima do centro
 // [fundo, nuvem] — estimadas por amostragem visual da imagem de referencia
 const ECRA_CORES = ['#d8c48a', '#2d6b9c']
 
-const FAIXA_Y_U = 0.7
-const FAIXA_LARGURA_U = 7
-const FAIXA_ALTURA_U = 0.8
+const FAIXA_ALTURA_U = MONITOR_ALTURA_U * 0.11
+const FAIXA_Y_U = MONITOR_Y_U - MONITOR_ALTURA_U * 0.41 // junto ao fundo da moldura
 const FAIXA_CORES = ['#e4541f', '#e89a20', '#c9c528', '#55cc2a']
 
 // --- pilares ---
+// Medido na imagem: altura ~4x o diametro, altura ~2.6 unidades.
+const PILAR_ALTURA_U = 2.6
+const PILAR_RAIO_U = 0.33
+const PILAR_Y_U = PILAR_ALTURA_U / 2 // centrado: assenta no chao
 const PILAR_1 = { x: -6.5, z: 10.5 }
 const PILAR_2 = { x: -3.5, z: -10.5 }
-const PILAR_3 = { x: 4, z: -12, raio: 0.6, altura: 4 }
+const PILAR_3 = { x: 4, z: -12.5 }
 
 // --- esfera ---
 const ESFERA_POS = { x: 3.5, y: 2, z: 11 }
 
+// --- rodas dentadas ---
+const RODA_DENTES = 20
+const RODA_RAIO_U = 3
+const RODA_ESPESSURA_U = 0.4
+const RODA_COR = 0xc9a227 // dourado
+const RODA_1 = { x: -0.5, z: 6.5 }
+
 // --- auxiliares de desenvolvimento ---
 const EIXOS_TAMANHO_U = 12
+
+// --- imagem ---
+const PROPORCAO = 16 / 9 // fixa, como pedido no enunciado
+const PIXEL_RATIO_MAX = 2 // teto da densidade de pixeis, por custo de render
 
 // =============================================================================
 
 const cena = new THREE.Scene()
 cena.background = new THREE.Color(FUNDO_COR)
 
-const camara = criaCamara()
+const camara = criaCamara({ proporcao: PROPORCAO })
 
 const renderer = new THREE.WebGLRenderer({ antialias: true })
-renderer.setSize(window.innerWidth, window.innerHeight)
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, PIXEL_RATIO_MAX))
 document.body.appendChild(renderer.domElement)
+ajustaTamanho()
 
 // montagem da cena
 cena.add(criaLuz())
@@ -155,11 +178,11 @@ cena.add(
 cena.add(
   criaParalelepipedo({
     x: MONITOR_X_U,
-    y: 0,
-    z: 0,
+    y: MONITOR_Y_U,
+    z: 1,
     largura: MONITOR_ESPESSURA_U,
     altura: MONITOR_ALTURA_U,
-    profundidade: MONITOR_PROFUNDIDADE_U,
+    profundidade: MONITOR_LARGURA_U, // a largura vista cai no eixo Z
     cor: MONITOR_COR,
   }),
 )
@@ -169,8 +192,8 @@ cena.add(
   criaRetangulo({
     x: PAINEL_X_U,
     y: FAIXA_Y_U,
-    z: 0,
-    largura: FAIXA_LARGURA_U,
+    z: 1,
+    largura: PAINEL_LARGURA_U,
     altura: FAIXA_ALTURA_U,
     rotacaoY: Math.PI / 2,
     textura: criaTexturaDegrade({ cores: FAIXA_CORES }),
@@ -182,8 +205,8 @@ cena.add(
   criaRetangulo({
     x: PAINEL_X_U,
     y: ECRA_Y_U,
-    z: 0,
-    largura: ECRA_LARGURA_U,
+    z: 1,
+    largura: PAINEL_LARGURA_U,
     altura: ECRA_ALTURA_U,
     rotacaoY: Math.PI / 2,
     textura: criaTexturaNuvens({ cores: ECRA_CORES }),
@@ -191,20 +214,55 @@ cena.add(
 )
 
 // pilares
-cena.add(criaCilindro(PILAR_1))
-cena.add(criaCilindro(PILAR_2))
-cena.add(criaCilindro(PILAR_3))
+// pilares
+for (const pilar of [PILAR_1, PILAR_2, PILAR_3]) {
+  cena.add(
+    criaCilindro({
+      x: pilar.x,
+      y: PILAR_Y_U,
+      z: pilar.z,
+      raio: PILAR_RAIO_U,
+      altura: PILAR_ALTURA_U,
+    }),
+  )
+}
 
 cena.add(criaEsfera(ESFERA_POS))
+
+// rodas dentadas
+cena.add(
+  criaRoda({
+    x: RODA_1.x,
+    y: TABULEIRO_ESPESSURA_U, // assente na superficie do tabuleiro
+    z: RODA_1.z,
+    dentes: RODA_DENTES,
+    raio: RODA_RAIO_U,
+    espessura: RODA_ESPESSURA_U,
+    cor: RODA_COR,
+  }),
+)
 
 // referencia de coordenadas: X vermelho, Y verde, Z azul
 cena.add(criaEixos({ tamanho: EIXOS_TAMANHO_U }))
 
-window.addEventListener('resize', () => {
-  camara.aspect = window.innerWidth / window.innerHeight
-  camara.updateProjectionMatrix()
-  renderer.setSize(window.innerWidth, window.innerHeight)
-})
+window.addEventListener('resize', ajustaTamanho)
+
+// Desenha sempre num retangulo 16:9 — o maior que caiba na janela.
+// Sobra fica preta a volta, como as barras de um filme. Assim o
+// enquadramento da cena e identico em qualquer ecra ou janela.
+function ajustaTamanho() {
+  let largura = window.innerWidth
+  let altura = largura / PROPORCAO
+
+  if (altura > window.innerHeight) {
+    // janela mais alta do que larga: manda a altura
+    altura = window.innerHeight
+    largura = altura * PROPORCAO
+  }
+
+  renderer.setSize(largura, altura)
+  // o aspect nao muda, por isso nao e preciso updateProjectionMatrix()
+}
 
 renderer.setAnimationLoop(() => {
   renderer.render(cena, camara)

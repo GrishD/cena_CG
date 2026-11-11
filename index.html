@@ -5,8 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cena CG</title>
     <style>
-      body { margin: 0; overflow: hidden; }
-      canvas { display: block; }
+      /* o canvas e 16:9 e nem sempre enche a janela:
+         centra-o e pinta o resto de preto, como barras de cinema */
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #000;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+      }
     </style>
   </head>
   <body>
