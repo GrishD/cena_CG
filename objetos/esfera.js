@@ -1,29 +1,23 @@
 import * as THREE from 'three'
 
-// A esfera e aproximada por uma malha de quadrilateros, como um globo:
-// meridianos a volta, paralelos de polo a polo. Bastam menos paralelos
-// porque as linhas horizontais encurtam perto dos polos.
+// Malha tipo globo: meridianos a volta, paralelos de polo a polo.
+// Bastam menos paralelos porque as linhas horizontais encurtam nos polos.
 const MERIDIANOS = 32
 const PARALELOS = 16
 
-// Unico objeto da cena com material que reage a luz.
-//
-// E uma escolha deliberada: numa esfera de cor uniforme nao ha arestas
-// nenhumas, por isso sem sombreado ela desenha-se como um disco chapado.
-// E o gradiente de claro a escuro que a faz ler como volume.
+// Sem arestas, uma esfera de cor uniforme sai um disco chapado:
+// e o gradiente de claro a escuro que a faz ler como volume.
 export function criaEsfera({ x, y, z, diametro = 2 }) {
   const esfera = new THREE.Mesh(
-    // a geometria pede o raio, nao o diametro
-    new THREE.SphereGeometry(diametro / 2, MERIDIANOS, PARALELOS),
+    new THREE.SphereGeometry(diametro / 2, MERIDIANOS, PARALELOS), // pede raio
     new THREE.MeshPhongMaterial({
-      color: 0xffffff, // cor difusa, a da superficie iluminada
+      color: 0xffffff,
       specular: 0xffffff, // cor do reflexo
-      shininess: 90, // quanto maior, mais pequeno e concentrado o brilho
+      shininess: 90, // alto = brilho pequeno e concentrado
     }),
   )
-
-  // centrada em y: com diametro 2, ocupa de y-1 a y+1
-  esfera.position.set(x, y, z)
+  esfera.position.set(x, y, z) // centrada: com diametro 2, ocupa y-1 a y+1
+  esfera.castShadow = true
 
   return esfera
 }

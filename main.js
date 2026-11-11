@@ -110,8 +110,8 @@ const PAINEL_X_U =
 const MONITOR_MARGEM_U = MONITOR_LARGURA_U * 0.06
 const PAINEL_LARGURA_U = MONITOR_LARGURA_U - MONITOR_MARGEM_U * 2
 
-const ECRA_ALTURA_U = MONITOR_ALTURA_U * 0.75
-const ECRA_Y_U = MONITOR_Y_U + MONITOR_ALTURA_U * 0.048 // ligeiramente acima do centro
+const ECRA_ALTURA_U = MONITOR_ALTURA_U * 0.62
+const ECRA_Y_U = MONITOR_Y_U + MONITOR_ALTURA_U * 0.12 // acima do centro da moldura
 // [fundo, nuvem] — estimadas por amostragem visual da imagem de referencia
 const ECRA_CORES = ['#d8c48a', '#2d6b9c']
 
@@ -129,7 +129,9 @@ const PILAR_2 = { x: -3.5, z: -10.5 }
 const PILAR_3 = { x: 4, z: -12.5 }
 
 // --- esfera ---
-const ESFERA_POS = { x: 3.5, y: 2, z: 11 }
+const ESFERA_DIAMETRO_U = 2
+// esta fora do tabuleiro, por isso assenta no chao: centro a um raio de altura
+const ESFERA_POS = { x: 3.5, y: ESFERA_DIAMETRO_U / 2, z: 11 }
 
 // --- rodas dentadas ---
 const RODA_DENTES = 20
@@ -154,6 +156,9 @@ const camara = criaCamara({ proporcao: PROPORCAO })
 
 const renderer = new THREE.WebGLRenderer({ antialias: true })
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, PIXEL_RATIO_MAX))
+// sombras: desligadas por omissao. PCFSoft suaviza os contornos.
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = THREE.PCFSoftShadowMap
 document.body.appendChild(renderer.domElement)
 ajustaTamanho()
 
@@ -227,7 +232,7 @@ for (const pilar of [PILAR_1, PILAR_2, PILAR_3]) {
   )
 }
 
-cena.add(criaEsfera(ESFERA_POS))
+cena.add(criaEsfera({ ...ESFERA_POS, diametro: ESFERA_DIAMETRO_U }))
 
 // rodas dentadas
 cena.add(
