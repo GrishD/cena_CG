@@ -20,7 +20,7 @@ document.body.appendChild(renderer.domElement)
 // montagem da cena
 cena.add(criaLuz())
 cena.add(criaChao({ renderer }))
-cena.add(criaParalelepipedo())
+cena.add(criaParalelepipedo({ x: 0, z: 0, largura: 12.7, altura: 0.3, profundidade: 19.5 }))
 cena.add(criaCilindro({ x: -6.5, z: 10.5 }))
 cena.add(criaCilindro({ x: -3.5, z: -10.5 }))
 cena.add(criaCilindro({ x: 4, z: -12, raio: 0.6, altura: 4 }))
