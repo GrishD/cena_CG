@@ -3,7 +3,7 @@ import * as THREE from 'three'
 const TAMANHO = 32 // lado do chao, em unidades
 const CASA = 1 // lado de cada casa do xadrez
 
-export function criaChao({ renderer }) {
+export function criaPainel({ renderer }) {
   const chao = new THREE.Mesh(
     new THREE.PlaneGeometry(TAMANHO, TAMANHO),
     new THREE.MeshBasicMaterial({ map: criaTexturaXadrez({ renderer }) })
