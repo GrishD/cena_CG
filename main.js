@@ -72,6 +72,7 @@ import { criaEsfera } from './objetos/esfera.js'
 import { criaEixos } from './objetos/eixos.js'
 import { criaRetangulo } from './objetos/retangulo.js'
 import { criaTexturaDegrade } from './objetos/degrade.js'
+import { criaTexturaNuvens } from './objetos/nuvens.js'
 
 // =============================================================================
 // CONSTANTES
@@ -102,7 +103,8 @@ const PAINEL_X_U =
 const ECRA_Y_U = 3.4
 const ECRA_LARGURA_U = 7
 const ECRA_ALTURA_U = 3
-const ECRA_COR = 0x001250
+// [fundo, nuvem] — estimadas por amostragem visual da imagem de referencia
+const ECRA_CORES = ['#d8c48a', '#2d6b9c']
 
 const FAIXA_Y_U = 0.7
 const FAIXA_LARGURA_U = 7
@@ -184,7 +186,7 @@ cena.add(
     largura: ECRA_LARGURA_U,
     altura: ECRA_ALTURA_U,
     rotacaoY: Math.PI / 2,
-    cor: ECRA_COR,
+    textura: criaTexturaNuvens({ cores: ECRA_CORES }),
   }),
 )
 
