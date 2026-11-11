@@ -1,5 +1,10 @@
 import * as THREE from 'three'
 
+// Textura de degrade horizontal, desenhada por codigo — sem ficheiro de imagem.
+// Recebe as paragens de cor por ordem e distribui-as igualmente entre as pontas.
+//
+// A resolucao pode ser baixa sem se notar: a GPU interpola linearmente entre
+// texels, e um degrade e exatamente o que essa interpolacao reconstroi sem perda.
 export function criaTexturaDegrade({ cores }) {
   const canvas = document.createElement('canvas')
   canvas.width = 128

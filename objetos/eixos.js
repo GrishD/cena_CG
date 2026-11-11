@@ -1,14 +1,20 @@
 import * as THREE from 'three'
 
+// Auxiliar de desenvolvimento, nao faz parte da cena a reproduzir.
+// Serve para ler coordenadas enquanto se posicionam os objetos.
+// X vermelho, Y verde, Z azul — so os sentidos positivos sao desenhados.
 export function criaEixos({ tamanho }) {
   const eixos = new THREE.Group()
 
   const linhas = new THREE.AxesHelper(tamanho)
-  // sempre a frente: senao o tabuleiro engolia os bracos do X e do Z
+  // desenha por cima de tudo em vez de respeitar a profundidade: sem isto
+  // o tabuleiro, que ocupa y de 0 a 0.3 a volta da origem, engolia os
+  // bracos do X e do Z e so se via o Y
   linhas.material.depthTest = false
   linhas.renderOrder = 1
   eixos.add(linhas)
 
+  // as etiquetas ficam um pouco para la da ponta de cada braco
   const afastamento = tamanho + 0.8
   eixos.add(criaEtiqueta({ texto: 'X', cor: '#ff4444', x: afastamento, y: 0, z: 0 }))
   eixos.add(criaEtiqueta({ texto: 'Y', cor: '#44ff44', x: 0, y: afastamento, z: 0 }))
