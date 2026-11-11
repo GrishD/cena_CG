@@ -6,7 +6,7 @@ const CASA = 1 // lado de cada casa do xadrez
 export function criaPainel({ renderer }) {
   const chao = new THREE.Mesh(
     new THREE.PlaneGeometry(TAMANHO, TAMANHO),
-    new THREE.MeshBasicMaterial({ map: criaTexturaXadrez({ renderer }) })
+    new THREE.MeshBasicMaterial({ map: criaTexturaXadrez({ renderer }) }),
   )
   chao.rotation.x = -Math.PI / 2
   return chao

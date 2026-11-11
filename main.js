@@ -7,6 +7,7 @@ import { criaCilindro } from './objetos/cilindro.js'
 import { criaEsfera } from './objetos/esfera.js'
 import { criaEixos } from './objetos/eixos.js'
 import { criaRetangulo } from './objetos/retangulo.js'
+import { criaTexturaDegrade } from './degrade.js'
 
 
 const cena = new THREE.Scene()
@@ -27,7 +28,7 @@ cena.add(criaParalelepipedo({ x: 0, y: 0.15, z: 0, largura: 12.7, altura: 0.3, p
 // monitor
 cena.add(criaParalelepipedo({ x: -9, y: 0, z: 0, largura: 0.3, altura: 10, profundidade: 8.3, cor: 0x1a110a }))
 // faixa espetro de cor
-cena.add(criaRetangulo({ x: -8.84, y: 0.7, z: 0, largura: 7, altura: 0.8, rotacaoY: Math.PI / 2, cor: 0x3d2a18 }))
+cena.add(criaRetangulo({ x: -8.84, y: 0.7, z: 0, largura: 7, altura: 0.8, rotacaoY: Math.PI / 2, textura: criaTexturaDegrade({ cores: ['#e4541f', '#e89a20', '#c9c528', '#55cc2a'] }) }))
 //ecra
 cena.add(criaRetangulo({ x: -8.84, y: 3.4, z: 0, largura: 7, altura: 3, rotacaoY: Math.PI / 2, cor: 0x001250 }))
 

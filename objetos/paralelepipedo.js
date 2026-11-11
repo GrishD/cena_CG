@@ -7,11 +7,11 @@ export function criaParalelepipedo({
   largura,
   altura,
   profundidade,
-  cor
+  cor,
 }) {
   const paralelepipedo = new THREE.Mesh(
     new THREE.BoxGeometry(largura, altura, profundidade),
-    new THREE.MeshBasicMaterial({ color: cor })
+    new THREE.MeshBasicMaterial({ color: cor }),
   )
   paralelepipedo.position.set(x, y, z) // assente por cima do chao
   return paralelepipedo

@@ -1,10 +1,18 @@
 import * as THREE from 'three'
 
-export function criaRetangulo({ x, y, z, largura, altura, cor, rotacaoY = 0 }) {
+export function criaRetangulo({
+  x,
+  y,
+  z,
+  largura,
+  altura,
+  cor,
+  textura,
+  rotacaoY = 0,
+}) {
   const retangulo = new THREE.Mesh(
     new THREE.PlaneGeometry(largura, altura),
-    // DoubleSide: senao desaparece quando visto por tras
-    new THREE.MeshBasicMaterial({ color: cor, side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({ map: textura, color: cor }),
   )
   retangulo.position.set(x, y, z)
   retangulo.rotation.y = rotacaoY // 0 vira para +Z, PI/2 vira para +X

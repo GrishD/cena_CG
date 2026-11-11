@@ -34,7 +34,7 @@ function criaEtiqueta({ texto, cor, x, y, z }) {
 
   // Sprite: fica sempre de frente para a camara, seja qual for o angulo
   const etiqueta = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: textura, depthTest: false })
+    new THREE.SpriteMaterial({ map: textura, depthTest: false }),
   )
   etiqueta.position.set(x, y, z)
   etiqueta.scale.set(1.5, 1.5, 1)
