@@ -22,9 +22,12 @@ document.body.appendChild(renderer.domElement)
 cena.add(criaLuz())
 cena.add(criaPainel({ renderer }))
 // tabuleiro 
-cena.add(criaParalelepipedo({ x: 0, y: 0.15, z: 0, largura: 12.7, altura: 0.3, profundidade: 19.5 }))
+cena.add(criaParalelepipedo({ x: 0, y: 0.15, z: 0, largura: 12.7, altura: 0.3, profundidade: 19.5, cor: 0x3d2a18 }))
 // monitor
-cena.add(criaParalelepipedo({ x: -9, y: 0, z: 0, largura: 0.3, altura: 10, profundidade: 7.5 }))
+cena.add(criaParalelepipedo({ x: -9, y: 0, z: 0, largura: 0.3, altura: 10, profundidade: 8.3, cor: 0x1a110a }))
+// faixa espetro de cor
+cena.add(criaParalelepipedo({ x: -9, y: 1, z: 0, largura: 0.301, altura: 1, profundidade: 7, cor: 0x3d2a18 }))
+
 cena.add(criaCilindro({ x: -6.5, z: 10.5 }))
 cena.add(criaCilindro({ x: -3.5, z: -10.5 }))
 cena.add(criaCilindro({ x: 4, z: -12, raio: 0.6, altura: 4 }))
