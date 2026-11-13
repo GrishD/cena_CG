@@ -5,14 +5,14 @@ import * as THREE from 'three'
 const LADOS = 32
 
 // Pilar. O y pedido e a BASE, nao o centro.
-export function criaCilindro({ x, y, z, raio, altura }) {
+export function criaCilindro({ x, y, z, raio, altura, cor = 0xc9ad85 }) {
   const geometria = new THREE.CylinderGeometry(raio, raio, altura, LADOS)
   // a CylinderGeometry nasce centrada: subir meia altura poe a origem na base
   geometria.translate(0, altura / 2, 0)
 
   const cilindro = new THREE.Mesh(
     geometria,
-    new THREE.MeshBasicMaterial({ color: 0xc9ad85 }), // madeira clara
+    new THREE.MeshBasicMaterial({ color: cor }),
   )
   cilindro.position.set(x, y, z)
   cilindro.castShadow = true // projetar nao depende do material

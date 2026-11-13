@@ -73,7 +73,8 @@ import { criaEixos } from './objetos/eixos.js'
 import { criaRetangulo } from './objetos/retangulo.js'
 import { criaTexturaDegrade } from './objetos/degrade.js'
 import { criaTexturaNuvens } from './objetos/nuvens.js'
-import { criaRoda } from './objetos/roda.js'
+import { criaRoda, calculaRaioRoda } from './objetos/roda.js'
+import { criaGenebra } from './objetos/genebra.js'
 
 const cena = new THREE.Scene()
 cena.background = new THREE.Color(0x202030)
@@ -103,7 +104,7 @@ cena.add(
     largura: 12.5 * LADO_CASA,
     altura: alturaTabuleiro,
     profundidade: 19 * LADO_CASA,
-    cor: 0x3d2a18,
+    cor: 0x4a3522,
   }),
 )
 
@@ -165,38 +166,44 @@ for (const pilar of [
   )
 }
 
-cena.add(criaEsfera({ x: 1, y: 0, z: 9.5, diametro: 2 }))
+cena.add(criaEsfera({ x: 1, y: 0.1, z: 9.5, diametro: 3 }))
 
 // rodas dentadas
 const yRodasDentadasDeCima = 0.3 // eixo das rodas dentadas, acima do tabuleiro
 const espessuraRodasDentadas = 0.3 // espessura de cada roda dentada, no eixo Y
 const yRodasDentadasDeBaixo = espessuraRodasDentadas / 2 + alturaTabuleiro / 2 // eixo da roda dentada de baixo, abaixo do tabuleiro
+
+// Eixo de cada roda. Tanto a roda como o seu ponto de cor leem daqui,
+// por isso nao e possivel deixar o ponto para tras ao mover a roda.
+// O eixoComposto e partilhado pelas rodas de 24 e de 16.
+const eixoRoda1 = { x: -0.7, z: 5.3 }
+const eixoRoda2 = { x: -2.833, z: 2.252 }
+const eixoComposto = { x: -0.818, z: -0.304 }
+const eixoRoda5 = { x: 1.934, z: -4.051 }
 //roda ponto vermelho
 cena.add(
   criaRoda({
-    x: -1.2,
+    x: eixoRoda1.x,
     y: yRodasDentadasDeCima + espessuraRodasDentadas, // eixo da roda dentada de cima, acima do tabuleiro
-    z: 5.5,
+    z: eixoRoda1.z,
     dentes: 20,
-    cor: 0xc9a227,
+    cor: 0xc9a86b,
     espessura: espessuraRodasDentadas,
+    pontoCor: 0x98443e,
   }),
 )
 // roda ponto azul
 cena.add(
   criaRoda({
-    x: -3.3,
+    x: eixoRoda2.x,
     y: yRodasDentadasDeCima + espessuraRodasDentadas, // eixo da roda dentada de cima, acima do tabuleiro
-    z: 2.5,
+    z: eixoRoda2.z,
     dentes: 12,
-    cor: 0xb8b8bc,
+    cor: 0xc0c0c0,
     espessura: espessuraRodasDentadas,
+    pontoCor: 0x4474a7,
   }),
 )
-// Eixo partilhado pelas rodas de 24 e de 16: as duas leem daqui, por isso
-// nao e possivel desalinha-las por engano.
-const eixoComposto = { x: -1.4, z: 0 }
-
 // roda de baixo, eixo abaixo do tabuleiro, roda de 24 dentes
 cena.add(
   criaRoda({
@@ -204,7 +211,7 @@ cena.add(
     y: yRodasDentadasDeBaixo,
     z: eixoComposto.z,
     dentes: 24,
-    cor: 0xc9a227,
+    cor: 0xc9a86b,
     espessura: espessuraRodasDentadas,
   }),
 )
@@ -216,18 +223,57 @@ cena.add(
     y: yRodasDentadasDeCima + yRodasDentadasDeBaixo,  // 0.3 + 0.25: assenta na face de cima da de 24
     z: eixoComposto.z,
     dentes: 16,
-    cor: 0xc9a227,
+    cor: 0xc9a86b,
+    pontoCor: 0x447d3b,
   }),
 )
 // roda ponto rosa
 cena.add(
   criaRoda({
-    x: 2.7,
+    x: eixoRoda5.x,
     y: yRodasDentadasDeBaixo,
-    z: -2.1,
+    z: eixoRoda5.z,
     dentes: 16,
-    cor: 0xb8b8bc,
+    cor: 0xc0c0c0,
     espessura: espessuraRodasDentadas,
+    pontoCor: 0xb3569c,
+  }),
+)
+
+// Roda de Genebra: as ranhuras recebem o pino do braco motor da roda rosa.
+// Fica a 4 unidades do eixo da rosa — distancia que o braco tera de respeitar.
+const eixoGenebra = {
+  x: 2.4, z: -6.7
+}
+// menor que a roda do ponto rosa, mas derivado dela para acompanharem
+const RAIO_GENEBRA = calculaRaioRoda({ dentes: 16 }) * 0.8
+cena.add(
+  criaGenebra({
+    x: eixoGenebra.x,
+    // plano de cima: o braco assenta no topo da roda rosa, e o pino
+    // so alcanca as ranhuras se a genebra estiver a essa altura
+    y: yRodasDentadasDeCima + espessuraRodasDentadas,
+    z: eixoGenebra.z,
+    raio: RAIO_GENEBRA,
+    espessura: espessuraRodasDentadas,
+    pontoCor: 0xa37043, // laranja
+  }),
+)
+
+// Pilar da roda de Genebra: e o eixo em torno do qual ela gira, e tambem
+// o que a segura — por baixo dela so ha ar ate ao tabuleiro.
+//
+// Vai do tabuleiro ate a face de baixo da roda, sem sobressair: de cima
+// fica tapado por ela, e so se ve de lado quando a camara roda.
+const PILAR_GENEBRA_RAIO = 0.16 // maior que o furo da roda, para o tapar
+cena.add(
+  criaCilindro({
+    x: eixoGenebra.x,
+    y: alturaTabuleiro,
+    z: eixoGenebra.z,
+    raio: PILAR_GENEBRA_RAIO,
+    altura: yRodasDentadasDeCima + espessuraRodasDentadas - alturaTabuleiro,
+    cor: 0x1a1a1a, // preto
   }),
 )
 
