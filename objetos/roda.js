@@ -12,7 +12,7 @@ const FRACAO_FURO = 0.06 // furo do eixo
 const BRILHO_COR = 0x1e1e1e
 const BRILHO = 8
 
-// Ponto de marca: cilindro achatado em cima da roda, fora do centro.
+// Marca: cilindro achatado em cima da roda, alinhado com o dente 0.
 // Entra como filho da roda, por isso acompanha-a ao mover e ao girar.
 const PONTO_ESPESSURA = 0.06
 const PONTO_FRACAO_RAIO = 0.6 // distancia ao eixo, em fracao do raio
@@ -28,11 +28,14 @@ const BRACO_PINO_RAIO = 0.12
 const BRACO_PINO_COMPRIMENTO = 0.75
 const BRACO_PINO_SALIENCIA = 0.08 // quanto assoma acima da barra
 
-// reparticao do passo angular de cada dente: sobe, topo, desce, vale.
-// Dente estreito e vale largo, como na referencia: topo 30%, vale 46%.
-const SOBE = 0.12
-const TOPO = 0.42
-const DESCE = 0.54
+// Reparticao do passo angular de cada dente: sobe, topo, desce, vale.
+// A base do dente (0 a DESCE, 61%) e um pouco mais estreita que o vale, para
+// entrar nele com folga mas sem bailar. O topo e mais estreito que a base,
+// por isso os flancos sao inclinados: topo 31%, flancos de 15% cada.
+// SOBE e TOPO ficam simetricos em torno do centro da base, 30.5% do passo.
+const SOBE = 0.15
+const TOPO = 0.46
+const DESCE = 0.61
 
 // Contorno 2D esticado em espessura com ExtrudeGeometry.
 export function criaRoda({
@@ -72,7 +75,7 @@ export function criaRoda({
   roda.receiveShadow = true
 
   if (pontoCor !== undefined) {
-    roda.add(criaPonto({ raio, espessura, cor: pontoCor }))
+    roda.add(criaPonto({ dentes, raio, espessura, cor: pontoCor }))
   }
   if (braco !== undefined) {
     roda.add(criaBraco({ espessura, ...braco }))
@@ -148,7 +151,7 @@ function criaBraco({
 // No referencial da roda, o plano dela e o XY e a espessura cresce em Z.
 // Por isso o cilindro do ponto leva rotacao em X para o eixo dele ficar
 // em Z, e assenta na face de cima, em z = espessura.
-function criaPonto({ raio, espessura, cor }) {
+function criaPonto({ dentes, raio, espessura, cor }) {
   const ponto = criaCilindro({
     x: 0,
     y: 0,
@@ -158,10 +161,20 @@ function criaPonto({ raio, espessura, cor }) {
     cor,
     reageALuz: true,
   })
+  // Alinhada com o dente 0: o topo dele ocupa de SOBE a TOPO do passo,
+  // logo o centro esta a meio desses dois. Assim a marca diz onde a roda
+  // tem o primeiro dente, em vez de ficar num angulo qualquer.
+  const anguloDente = ((2 * Math.PI) / dentes) * ((SOBE + TOPO) / 2)
+  const distancia = raio * PONTO_FRACAO_RAIO
+
   // o criaCilindro cria-o ao longo do Y, com a base na origem; aqui o
   // eixo tem de ficar em Z, e a base assenta na face de cima da roda
   ponto.rotation.x = Math.PI / 2
-  ponto.position.set(raio * PONTO_FRACAO_RAIO, 0, espessura)
+  ponto.position.set(
+    Math.cos(anguloDente) * distancia,
+    Math.sin(anguloDente) * distancia,
+    espessura,
+  )
   return ponto
 }
 

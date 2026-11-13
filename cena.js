@@ -191,7 +191,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS, // eixo da roda dentada de cima, acima do tabuleiro
     z: EIXO_RODA_1_Z,
     dentes: 20,
-    rotacaoYGraus: 0, // fase da roda, em torno do eixo vertical
+    rotacaoYGraus: 90, // fase da roda, em torno do eixo vertical
     raio: 2.5,
     cor: 0xc9a86b,
     espessura: ESPESSURA_RODAS_DENTADAS,
@@ -205,7 +205,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS, // eixo da roda dentada de cima, acima do tabuleiro
     z: EIXO_RODA_2_Z,
     dentes: 12,
-    rotacaoYGraus: 0, // fase da roda, em torno do eixo vertical
+    rotacaoYGraus: -25, // fase da roda, em torno do eixo vertical
     raio: 1.5,
     cor: 0xdcdcdc,
     espessura: ESPESSURA_RODAS_DENTADAS,
@@ -233,7 +233,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_CIMA + Y_RODAS_DENTADAS_DE_BAIXO,  // 0.3 + 0.25: assenta na face de cima da de 24
     z: EIXO_COMPOSTO_Z,
     dentes: 16,
-    rotacaoYGraus: 0, // fase da roda, em torno do eixo vertical
+    rotacaoYGraus: 45, // fase da roda, em torno do eixo vertical
     raio: 2,
     cor: 0xc9a86b,
     pontoCor: 0x447d3b,
@@ -246,7 +246,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_BAIXO,
     z: EIXO_RODA_5_Z,
     dentes: 15,
-    rotacaoYGraus: 0, // fase da roda, em torno do eixo vertical
+    rotacaoYGraus: 225, // fase da roda, em torno do eixo vertical
     raio: 2,
     cor: 0xaeaeb2,
     espessura: ESPESSURA_RODAS_DENTADAS,
