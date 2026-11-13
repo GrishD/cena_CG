@@ -165,7 +165,7 @@ for (const pilar of [
   )
 }
 
-cena.add(criaEsfera({ x: 1.5, y: 0, z: 9.5, diametro: 2 }))
+cena.add(criaEsfera({ x: 1, y: 0, z: 9.5, diametro: 2 }))
 
 // rodas dentadas
 const yRodasDentadasDeCima = 0.3 // eixo das rodas dentadas, acima do tabuleiro
@@ -174,7 +174,7 @@ const yRodasDentadasDeBaixo = espessuraRodasDentadas / 2 + alturaTabuleiro / 2 /
 //roda ponto vermelho
 cena.add(
   criaRoda({
-    x: -0.7,
+    x: -1.2,
     y: yRodasDentadasDeCima + espessuraRodasDentadas, // eixo da roda dentada de cima, acima do tabuleiro
     z: 6,
     dentes: 20,
@@ -185,9 +185,9 @@ cena.add(
 // roda ponto azul
 cena.add(
   criaRoda({
-    x: -2.432,
+    x: -3.3,
     y: yRodasDentadasDeCima + espessuraRodasDentadas, // eixo da roda dentada de cima, acima do tabuleiro
-    z: 2.634,
+    z: 3,
     dentes: 12,
     cor: 0xb8b8bc,
     espessura: espessuraRodasDentadas,
@@ -195,7 +195,7 @@ cena.add(
 )
 // Eixo partilhado pelas rodas de 24 e de 16: as duas leem daqui, por isso
 // nao e possivel desalinha-las por engano.
-const eixoComposto = { x: -0.211, z: 0.315 }
+const eixoComposto = { x: -1.4, z: 0.5 }
 
 // roda de baixo, eixo abaixo do tabuleiro, roda de 24 dentes
 cena.add(
@@ -212,9 +212,9 @@ cena.add(
 //roda ponto verde
 cena.add(
   criaRoda({
-    x: -0.221,
+    x: -1.4,
     y: yRodasDentadasDeCima + yRodasDentadasDeBaixo,  // 0.3 + 0.25: assenta na face de cima da de 24
-    z: 0.415,
+    z: 0.5,
     dentes: 16,
     cor: 0xc9a227,
   }),
@@ -222,9 +222,9 @@ cena.add(
 // roda ponto rosa
 cena.add(
   criaRoda({
-    x: 2.5,
+    x: 2.7,
     y: yRodasDentadasDeBaixo,
-    z: -3.35,
+    z: -1.6,
     dentes: 16,
     cor: 0xb8b8bc,
     espessura: espessuraRodasDentadas,
