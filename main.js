@@ -99,9 +99,9 @@ cena.add(
     x: 0,
     y: 0, // base
     z: 0,
-    largura: 12.5,
+    largura: 12.6,
     altura: alturaTabuleiro,
-    profundidade: 19.5,
+    profundidade: 19.3,
     cor: 0x3d2a18,
   }),
 )
