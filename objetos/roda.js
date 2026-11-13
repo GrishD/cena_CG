@@ -6,10 +6,11 @@ const FRACAO_FURO = 0.06 // furo do eixo
 
 const BRILHO = 25 // baixo = lobulo largo; alto = pontinho duro
 
-// reparticao do passo angular de cada dente: sobe, topo, desce, vale
-const SOBE = 0.25
-const TOPO = 0.6
-const DESCE = 0.85
+// reparticao do passo angular de cada dente: sobe, topo, desce, vale.
+// Dente estreito e vale largo, como na referencia: topo 30%, vale 46%.
+const SOBE = 0.12
+const TOPO = 0.42
+const DESCE = 0.54
 
 // Contorno 2D esticado em espessura com ExtrudeGeometry.
 export function criaRoda({
