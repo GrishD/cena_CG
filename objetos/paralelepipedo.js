@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 // Caixa generica: tabuleiro e moldura do monitor.
-// Nasce centrada na origem, por isso o y pedido e o centro, nao a base.
+// O y pedido e a BASE, nao o centro — ver a nota no geometria.translate().
 export function criaParalelepipedo({
   x,
   y,
@@ -11,8 +11,12 @@ export function criaParalelepipedo({
   profundidade, // Z
   cor,
 }) {
+  const geometria = new THREE.BoxGeometry(largura, altura, profundidade)
+  // a BoxGeometry nasce centrada: subir meia altura poe a origem na base
+  geometria.translate(0, altura / 2, 0)
+
   const paralelepipedo = new THREE.Mesh(
-    new THREE.BoxGeometry(largura, altura, profundidade),
+    geometria,
     new THREE.MeshPhongMaterial({ color: cor, shininess: 10 }), // mate
   )
   paralelepipedo.position.set(x, y, z)

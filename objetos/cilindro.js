@@ -4,10 +4,14 @@ import * as THREE from 'three'
 // A 32 cada faceta fica mais estreita que um pixel. Custo: 4 x LADOS triangulos.
 const LADOS = 32
 
-// Pilar. Nasce centrado na origem: para assentar no chao, y = altura / 2.
+// Pilar. O y pedido e a BASE, nao o centro.
 export function criaCilindro({ x, y, z, raio, altura }) {
+  const geometria = new THREE.CylinderGeometry(raio, raio, altura, LADOS)
+  // a CylinderGeometry nasce centrada: subir meia altura poe a origem na base
+  geometria.translate(0, altura / 2, 0)
+
   const cilindro = new THREE.Mesh(
-    new THREE.CylinderGeometry(raio, raio, altura, LADOS),
+    geometria,
     new THREE.MeshBasicMaterial({ color: 0xc9ad85 }), // madeira clara
   )
   cilindro.position.set(x, y, z)

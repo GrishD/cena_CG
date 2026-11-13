@@ -9,7 +9,7 @@ export function criaCamara({ proporcao }) {
     0.1, // near: mais perto do que isto nao se desenha
     1000, // far: mais longe do que isto nao se desenha
   )
-  camara.position.set(14, 10, 16)
+  camara.position.set(17, 12, 0)
   camara.lookAt(0, 0, 0) // centro do tabuleiro
 
   return camara

@@ -13,8 +13,12 @@ export function criaRetangulo({
   textura,
   rotacaoY = 0,
 }) {
+  const geometria = new THREE.PlaneGeometry(largura, altura)
+  // nasce centrada: subir meia altura poe a origem na aresta de baixo
+  geometria.translate(0, altura / 2, 0)
+
   const retangulo = new THREE.Mesh(
-    new THREE.PlaneGeometry(largura, altura),
+    geometria,
     // o three ignora o que vier a undefined, por isso so uma delas conta
     new THREE.MeshBasicMaterial({ map: textura, color: cor }),
   )
