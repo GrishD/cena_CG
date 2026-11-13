@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { criaCilindro } from './cilindro.js'
 
 // proporcoes do dente, em fracao do raio exterior
 // Altura do dente em unidades, nao em fracao do raio: assim o dente e
@@ -109,12 +110,17 @@ function criaBraco({
 
   // pilar central: da face de cima da roda ate acima da barra
   const alturaPilar = topoPilar - espessura
-  const pilar = new THREE.Mesh(
-    new THREE.CylinderGeometry(BRACO_PILAR_RAIO, BRACO_PILAR_RAIO, alturaPilar, 16),
-    material(corPilar),
-  )
+  const pilar = criaCilindro({
+    x: 0,
+    y: 0,
+    z: 0,
+    raio: BRACO_PILAR_RAIO,
+    altura: alturaPilar,
+    cor: corPilar,
+    reageALuz: true,
+  })
   pilar.rotation.x = Math.PI / 2
-  pilar.position.set(0, 0, espessura + alturaPilar / 2)
+  pilar.position.set(0, 0, espessura)
   grupo.add(pilar)
 
   // barra, do eixo ate ao pino
@@ -129,12 +135,17 @@ function criaBraco({
   // ao plano da roda de Genebra
   const topoPino =
     zBarra + BRACO_BARRA_ESPESSURA / 2 + BRACO_PINO_SALIENCIA
-  const pino = new THREE.Mesh(
-    new THREE.CylinderGeometry(BRACO_PINO_RAIO, BRACO_PINO_RAIO, BRACO_PINO_COMPRIMENTO, 16),
-    material(corPino),
-  )
+  const pino = criaCilindro({
+    x: 0,
+    y: 0,
+    z: 0,
+    raio: BRACO_PINO_RAIO,
+    altura: BRACO_PINO_COMPRIMENTO,
+    cor: corPino,
+    reageALuz: true,
+  })
   pino.rotation.x = Math.PI / 2
-  pino.position.set(raioPino, 0, topoPino - BRACO_PINO_COMPRIMENTO / 2)
+  pino.position.set(raioPino, 0, topoPino - BRACO_PINO_COMPRIMENTO)
   grupo.add(pino)
 
   for (const peca of grupo.children) peca.castShadow = true
@@ -147,14 +158,19 @@ function criaBraco({
 // Por isso o cilindro do ponto leva rotacao em X para o eixo dele ficar
 // em Z, e assenta na face de cima, em z = espessura.
 function criaPonto({ raio, espessura, cor }) {
-  const raioPonto = raio * FRACAO_FURO // do tamanho do furo do eixo
-  const ponto = new THREE.Mesh(
-    new THREE.CylinderGeometry(raioPonto, raioPonto, PONTO_ESPESSURA, 16),
-    new THREE.MeshPhongMaterial({ color: cor, specular: BRILHO_COR, shininess: BRILHO }),
-  )
+  const ponto = criaCilindro({
+    x: 0,
+    y: 0,
+    z: 0,
+    raio: raio * FRACAO_FURO, // do tamanho do furo do eixo
+    altura: PONTO_ESPESSURA,
+    cor,
+    reageALuz: true,
+  })
+  // o criaCilindro cria-o ao longo do Y, com a base na origem; aqui o
+  // eixo tem de ficar em Z, e a base assenta na face de cima da roda
   ponto.rotation.x = Math.PI / 2
-  ponto.position.set(raio * PONTO_FRACAO_RAIO, 0, espessura + PONTO_ESPESSURA / 2)
-  ponto.castShadow = true
+  ponto.position.set(raio * PONTO_FRACAO_RAIO, 0, espessura)
   return ponto
 }
 
