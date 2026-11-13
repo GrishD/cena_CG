@@ -1,4 +1,10 @@
 import * as THREE from 'three'
+import { calculaRaioRoda } from './roda.js'
+
+// O disco e um pouco menor que a roda dentada que o aciona, para os
+// dentes dela nao roçarem a periferia. Derivado, nao escrito a mao.
+const DENTES_DA_RODA_MOTORA = 16
+const FRACAO_DA_RODA = 0.8
 
 const RANHURAS = 4 // ranhuras radiais, a 90 graus
 const FRACAO_LARGURA = 0.16 // largura da ranhura, em fracao do raio
@@ -21,7 +27,7 @@ export function criaGenebra({
   x,
   y,
   z,
-  raio = 1.2,
+  raio = calculaRaioRoda({ dentes: DENTES_DA_RODA_MOTORA }) * FRACAO_DA_RODA,
   espessura = 0.3,
   cor = 0xc0c0c0,
   pontoCor,

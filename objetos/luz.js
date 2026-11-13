@@ -7,7 +7,7 @@ const FOCO_ANGULO = Math.PI / 3.5 // meia-abertura do cone
 const FOCO_PENUMBRA = 0.3 // 0 corta a direito, 1 esbate ate ao centro
 const SOMBRA_RESOLUCAO = 2048
 
-// Num Group para o main.js ter uma linha so. O grupo nao afeta a iluminacao.
+// Num Group para o cena.js ter uma linha so. O grupo nao afeta a iluminacao.
 export function criaLuz() {
   const luz = new THREE.Group()
 

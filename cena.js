@@ -73,7 +73,7 @@ import { criaEixos } from './objetos/eixos.js'
 import { criaRetangulo } from './objetos/retangulo.js'
 import { criaTexturaDegrade } from './objetos/degrade.js'
 import { criaTexturaNuvens } from './objetos/nuvens.js'
-import { criaRoda, calculaRaioRoda } from './objetos/roda.js'
+import { criaRoda } from './objetos/roda.js'
 import { criaGenebra } from './objetos/genebra.js'
 
 const cena = new THREE.Scene()
@@ -95,14 +95,14 @@ cena.add(criaPainel({ renderer }))
 
 // tabuleiro
 const LADO_CASA = 1 // uma casa do xadrez do chao = 1 unidade da cena
-const alturaTabuleiro = 0.3
+const ALTURA_TABULEIRO = 0.3
 cena.add(
   criaParalelepipedo({
     x: 0,
     y: 0, // base
     z: 0,
     largura: 12.5 * LADO_CASA,
-    altura: alturaTabuleiro,
+    altura: ALTURA_TABULEIRO,
     profundidade: 19 * LADO_CASA,
     cor: 0x4a3522,
   }),
@@ -169,59 +169,63 @@ for (const pilar of [
 cena.add(criaEsfera({ x: 1, y: 0.1, z: 9.5, diametro: 3 }))
 
 // rodas dentadas
-const yRodasDentadasDeCima = 0.3 // eixo das rodas dentadas, acima do tabuleiro
-const espessuraRodasDentadas = 0.3 // espessura de cada roda dentada, no eixo Y
-const yRodasDentadasDeBaixo = espessuraRodasDentadas / 2 + alturaTabuleiro / 2 // eixo da roda dentada de baixo, abaixo do tabuleiro
+const Y_RODAS_DENTADAS_DE_CIMA = 0.3 // eixo das rodas dentadas, acima do tabuleiro
+const ESPESSURA_RODAS_DENTADAS = 0.3 // espessura de cada roda dentada, no eixo Y
+const Y_RODAS_DENTADAS_DE_BAIXO = ESPESSURA_RODAS_DENTADAS / 2 + ALTURA_TABULEIRO / 2 // eixo da roda dentada de baixo, abaixo do tabuleiro
 
 // Eixo de cada roda. Tanto a roda como o seu ponto de cor leem daqui,
 // por isso nao e possivel deixar o ponto para tras ao mover a roda.
-// O eixoComposto e partilhado pelas rodas de 24 e de 16.
-const eixoRoda1 = { x: -0.7, z: 5.3 }
-const eixoRoda2 = { x: -2.833, z: 2.252 }
-const eixoComposto = { x: -0.818, z: -0.304 }
-const eixoRoda5 = { x: 1.934, z: -4.051 }
+// O EIXO_COMPOSTO e partilhado pelas rodas de 24 e de 16.
+const EIXO_RODA_1_X = -0.7
+const EIXO_RODA_1_Z = 5.3
+const EIXO_RODA_2_X = -2.833
+const EIXO_RODA_2_Z = 2.252
+const EIXO_COMPOSTO_X = -0.818
+const EIXO_COMPOSTO_Z = -0.304
+const EIXO_RODA_5_X = 1.934
+const EIXO_RODA_5_Z = -4.051
 //roda ponto vermelho
 cena.add(
   criaRoda({
-    x: eixoRoda1.x,
-    y: yRodasDentadasDeCima + espessuraRodasDentadas, // eixo da roda dentada de cima, acima do tabuleiro
-    z: eixoRoda1.z,
+    x: EIXO_RODA_1_X,
+    y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS, // eixo da roda dentada de cima, acima do tabuleiro
+    z: EIXO_RODA_1_Z,
     dentes: 20,
     cor: 0xc9a86b,
-    espessura: espessuraRodasDentadas,
+    espessura: ESPESSURA_RODAS_DENTADAS,
     pontoCor: 0x98443e,
   }),
 )
 // roda ponto azul
 cena.add(
   criaRoda({
-    x: eixoRoda2.x,
-    y: yRodasDentadasDeCima + espessuraRodasDentadas, // eixo da roda dentada de cima, acima do tabuleiro
-    z: eixoRoda2.z,
+    x: EIXO_RODA_2_X,
+    y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS, // eixo da roda dentada de cima, acima do tabuleiro
+    z: EIXO_RODA_2_Z,
     dentes: 12,
-    cor: 0xc0c0c0,
-    espessura: espessuraRodasDentadas,
+    cor: 0xdcdcdc,
+    espessura: ESPESSURA_RODAS_DENTADAS,
     pontoCor: 0x4474a7,
   }),
 )
 // roda de baixo, eixo abaixo do tabuleiro, roda de 24 dentes
 cena.add(
   criaRoda({
-    x: eixoComposto.x,
-    y: yRodasDentadasDeBaixo,
-    z: eixoComposto.z,
+    x: EIXO_COMPOSTO_X,
+    y: Y_RODAS_DENTADAS_DE_BAIXO,
+    z: EIXO_COMPOSTO_Z,
     dentes: 24,
     cor: 0xc9a86b,
-    espessura: espessuraRodasDentadas,
+    espessura: ESPESSURA_RODAS_DENTADAS,
   }),
 )
 // empilhada sobre a de 24: mesmo eixo, por isso rodam juntas
 //roda ponto verde
 cena.add(
   criaRoda({
-    x: eixoComposto.x,
-    y: yRodasDentadasDeCima + yRodasDentadasDeBaixo,  // 0.3 + 0.25: assenta na face de cima da de 24
-    z: eixoComposto.z,
+    x: EIXO_COMPOSTO_X,
+    y: Y_RODAS_DENTADAS_DE_CIMA + Y_RODAS_DENTADAS_DE_BAIXO,  // 0.3 + 0.25: assenta na face de cima da de 24
+    z: EIXO_COMPOSTO_Z,
     dentes: 16,
     cor: 0xc9a86b,
     pontoCor: 0x447d3b,
@@ -230,12 +234,12 @@ cena.add(
 // roda ponto rosa
 cena.add(
   criaRoda({
-    x: eixoRoda5.x,
-    y: yRodasDentadasDeBaixo,
-    z: eixoRoda5.z,
+    x: EIXO_RODA_5_X,
+    y: Y_RODAS_DENTADAS_DE_BAIXO,
+    z: EIXO_RODA_5_Z,
     dentes: 16,
-    cor: 0xc0c0c0,
-    espessura: espessuraRodasDentadas,
+    cor: 0xaeaeb2,
+    espessura: ESPESSURA_RODAS_DENTADAS,
     pontoCor: 0xb3569c,
     // Braco motor da roda de Genebra. Numa Genebra de 4 ranhuras o pino
     // gira a (distancia entre eixos) x sen(45), que da o mesmo valor que
@@ -248,20 +252,16 @@ cena.add(
 
 // Roda de Genebra: as ranhuras recebem o pino do braco motor da roda rosa.
 // Fica a 4 unidades do eixo da rosa — distancia que o braco tera de respeitar.
-const eixoGenebra = {
-  x: 2.326, z: -6.28
-}
-// menor que a roda do ponto rosa, mas derivado dela para acompanharem
-const RAIO_GENEBRA = calculaRaioRoda({ dentes: 16 }) * 0.8
+const EIXO_GENEBRA_X = 2.326
+const EIXO_GENEBRA_Z = -6.28
 cena.add(
   criaGenebra({
-    x: eixoGenebra.x,
+    x: EIXO_GENEBRA_X,
     // plano de cima: o braco assenta no topo da roda rosa, e o pino
     // so alcanca as ranhuras se a genebra estiver a essa altura
-    y: yRodasDentadasDeCima + espessuraRodasDentadas,
-    z: eixoGenebra.z,
-    raio: RAIO_GENEBRA,
-    espessura: espessuraRodasDentadas,
+    y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS,
+    z: EIXO_GENEBRA_Z,
+    espessura: ESPESSURA_RODAS_DENTADAS,
     pontoCor: 0xa37043, // laranja
   }),
 )
@@ -274,11 +274,11 @@ cena.add(
 const PILAR_GENEBRA_RAIO = 0.16 // maior que o furo da roda, para o tapar
 cena.add(
   criaCilindro({
-    x: eixoGenebra.x,
-    y: alturaTabuleiro,
-    z: eixoGenebra.z,
+    x: EIXO_GENEBRA_X,
+    y: ALTURA_TABULEIRO,
+    z: EIXO_GENEBRA_Z,
     raio: PILAR_GENEBRA_RAIO,
-    altura: yRodasDentadasDeCima + espessuraRodasDentadas - alturaTabuleiro,
+    altura: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS - ALTURA_TABULEIRO,
     cor: 0x1a1a1a, // preto
   }),
 )

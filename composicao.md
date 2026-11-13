@@ -5,7 +5,7 @@ Instantâneo dos imports e das assinaturas. Refazer quando a estrutura mudar.
 ## Árvore de dependências
 
 ```
-main.js  — só montagem, nenhuma geometria
+cena.js  — só montagem, nenhuma geometria
   |
   +-- three
   |
@@ -26,10 +26,10 @@ main.js  — só montagem, nenhuma geometria
 Sem órfãos: tudo o que existe é importado.
 
 Nenhum módulo de `objetos/` importa outro — são todos folhas independentes.
-A única ligação horizontal passa pelo `main.js`:
+A única ligação horizontal passa pelo `cena.js`:
 
 ```
-degrade.js  --(Texture)-->  main.js  --(textura:)-->  retangulo.js
+degrade.js  --(Texture)-->  cena.js  --(textura:)-->  retangulo.js
 ```
 
 ## Assinaturas
@@ -67,14 +67,14 @@ degrade.js  --(Texture)-->  main.js  --(textura:)-->  retangulo.js
 
 ## Contrato
 
-- Cada `cria<Nome>()` **devolve** o objeto; quem faz `cena.add()` é o `main.js`.
+- Cada `cria<Nome>()` **devolve** o objeto; quem faz `cena.add()` é o `cena.js`.
 - Parâmetros sempre num objeto, desestruturado na assinatura.
 - Função pública no topo do ficheiro, auxiliares privadas em baixo.
 - Quem devolve mais do que uma peça devolve um `THREE.Group` (`luz`, `eixos`).
 
 ## Pontas soltas
 
-- **O monitor não tem módulo próprio.** É montado no `main.js` (linhas 28–33) com
+- **O monitor não tem módulo próprio.** É montado no `cena.js` (linhas 28–33) com
   um `criaParalelepipedo` (moldura) e dois `criaRetangulo` (faixa e ecrã). Mover o
   monitor obriga a mexer no `x` em três sítios, e o `-8.84` é derivado à mão do `-9`.
 - **O `retangulo.js` passa sempre `{ map: textura, color: cor }`**, com um dos dois
