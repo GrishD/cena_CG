@@ -9,9 +9,13 @@ export function criaCamara({ proporcao }) {
     0.1, // near: mais perto do que isto nao se desenha
     1000, // far: mais longe do que isto nao se desenha
   )
-  // De frente para o monitor, que olha para +X. A 25 graus de elevacao:
-  // frontal o bastante para ler o ecra, alto o bastante para ver as rodas.
-  camara.position.set(15, 7, 0)
+  // De frente para o monitor, que olha para +X.
+  //
+  // A elevacao tem de passar dos 30 graus, que e a meia-abertura vertical:
+  // abaixo disso o raio de cima do enquadramento aponta acima da horizontal,
+  // nunca toca o chao, e fica sempre uma faixa de fundo no topo da imagem.
+  // Estes 33.7 graus deixam margem sem a vista ficar demasiado a pique.
+  camara.position.set(15, 10, 0)
   camara.lookAt(0, 0, 0) // centro do tabuleiro
 
   return camara
