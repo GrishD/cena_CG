@@ -176,7 +176,7 @@ cena.add(
   criaRoda({
     x: -1.2,
     y: yRodasDentadasDeCima + espessuraRodasDentadas, // eixo da roda dentada de cima, acima do tabuleiro
-    z: 6,
+    z: 5.5,
     dentes: 20,
     cor: 0xc9a227,
     espessura: espessuraRodasDentadas,
@@ -187,7 +187,7 @@ cena.add(
   criaRoda({
     x: -3.3,
     y: yRodasDentadasDeCima + espessuraRodasDentadas, // eixo da roda dentada de cima, acima do tabuleiro
-    z: 3,
+    z: 2.5,
     dentes: 12,
     cor: 0xb8b8bc,
     espessura: espessuraRodasDentadas,
@@ -195,7 +195,7 @@ cena.add(
 )
 // Eixo partilhado pelas rodas de 24 e de 16: as duas leem daqui, por isso
 // nao e possivel desalinha-las por engano.
-const eixoComposto = { x: -1.4, z: 0.5 }
+const eixoComposto = { x: -1.4, z: 0 }
 
 // roda de baixo, eixo abaixo do tabuleiro, roda de 24 dentes
 cena.add(
@@ -212,9 +212,9 @@ cena.add(
 //roda ponto verde
 cena.add(
   criaRoda({
-    x: -1.4,
+    x: eixoComposto.x,
     y: yRodasDentadasDeCima + yRodasDentadasDeBaixo,  // 0.3 + 0.25: assenta na face de cima da de 24
-    z: 0.5,
+    z: eixoComposto.z,
     dentes: 16,
     cor: 0xc9a227,
   }),
@@ -224,7 +224,7 @@ cena.add(
   criaRoda({
     x: 2.7,
     y: yRodasDentadasDeBaixo,
-    z: -1.6,
+    z: -2.1,
     dentes: 16,
     cor: 0xb8b8bc,
     espessura: espessuraRodasDentadas,
