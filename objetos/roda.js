@@ -21,6 +21,17 @@ const MODULO = 0.125
 const PONTO_ESPESSURA = 0.06
 const PONTO_FRACAO_RAIO = 0.6 // distancia ao eixo, em fracao do raio
 
+// Braco motor: pilar preto ao centro, barra por cima e pino na ponta.
+// Tambem entra como filho da roda, por isso gira com ela.
+const BRACO_PILAR_RAIO = 0.13
+const BRACO_PILAR_SALIENCIA = 0.1 // quanto o pilar assoma acima da barra
+const BRACO_ALTURA_BARRA = 0.65 // altura da barra acima da roda
+const BRACO_BARRA_LARGURA = 0.22
+const BRACO_BARRA_ESPESSURA = 0.12
+const BRACO_PINO_RAIO = 0.12
+const BRACO_PINO_COMPRIMENTO = 0.75
+const BRACO_PINO_SALIENCIA = 0.08 // quanto assoma acima da barra
+
 // reparticao do passo angular de cada dente: sobe, topo, desce, vale.
 // Dente estreito e vale largo, como na referencia: topo 30%, vale 46%.
 const SOBE = 0.12
@@ -36,6 +47,7 @@ export function criaRoda({
   espessura = 0.4,
   cor = 0xc9a227,
   pontoCor,
+  braco,
 }) {
   const raio = MODULO * dentes
 
@@ -59,6 +71,9 @@ export function criaRoda({
   if (pontoCor !== undefined) {
     roda.add(criaPonto({ raio, espessura, cor: pontoCor }))
   }
+  if (braco !== undefined) {
+    roda.add(criaBraco({ espessura, ...braco }))
+  }
 
   return roda
 }
@@ -72,6 +87,60 @@ export function calculaRaioRoda({ dentes }) {
 // Raio do furo do eixo. Serve de bitola para os pontos de cor.
 export function calculaRaioFuro({ dentes }) {
   return calculaRaioRoda({ dentes }) * FRACAO_FURO
+}
+
+// Pilar + barra + pino, no referencial da roda (plano XY, espessura em Z).
+// O angulo mede-se a partir do ponto de cor, que esta em 0.
+function criaBraco({
+  espessura,
+  raioPino,
+  angulo = 0,
+  corBarra = 0xe8e8e8, // branco
+  corPilar = 0x6a6a6e, // cinzento escuro, nao preto
+  corPino = 0xe8e8e8, // branco, como a barra
+}) {
+  const grupo = new THREE.Group()
+  const material = (cor) =>
+    new THREE.MeshPhongMaterial({ color: cor, specular: BRILHO_COR, shininess: BRILHO })
+
+  // A barra fica a esta altura; o pilar atravessa-a e assoma por cima.
+  const zBarra = espessura + BRACO_ALTURA_BARRA + BRACO_BARRA_ESPESSURA / 2
+  const topoPilar = zBarra + BRACO_BARRA_ESPESSURA / 2 + BRACO_PILAR_SALIENCIA
+
+  // pilar central: da face de cima da roda ate acima da barra
+  const alturaPilar = topoPilar - espessura
+  const pilar = new THREE.Mesh(
+    new THREE.CylinderGeometry(BRACO_PILAR_RAIO, BRACO_PILAR_RAIO, alturaPilar, 16),
+    material(corPilar),
+  )
+  pilar.rotation.x = Math.PI / 2
+  pilar.position.set(0, 0, espessura + alturaPilar / 2)
+  grupo.add(pilar)
+
+  // barra, do eixo ate ao pino
+  const barra = new THREE.Mesh(
+    new THREE.BoxGeometry(raioPino, BRACO_BARRA_LARGURA, BRACO_BARRA_ESPESSURA),
+    material(corBarra),
+  )
+  barra.position.set(raioPino / 2, 0, zBarra)
+  grupo.add(barra)
+
+  // pino na ponta: atravessa a barra, assoma por cima e desce ate
+  // ao plano da roda de Genebra
+  const topoPino =
+    zBarra + BRACO_BARRA_ESPESSURA / 2 + BRACO_PINO_SALIENCIA
+  const pino = new THREE.Mesh(
+    new THREE.CylinderGeometry(BRACO_PINO_RAIO, BRACO_PINO_RAIO, BRACO_PINO_COMPRIMENTO, 16),
+    material(corPino),
+  )
+  pino.rotation.x = Math.PI / 2
+  pino.position.set(raioPino, 0, topoPino - BRACO_PINO_COMPRIMENTO / 2)
+  grupo.add(pino)
+
+  for (const peca of grupo.children) peca.castShadow = true
+  grupo.rotation.z = angulo
+
+  return grupo
 }
 
 // No referencial da roda, o plano dela e o XY e a espessura cresce em Z.

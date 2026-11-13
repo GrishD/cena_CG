@@ -237,13 +237,19 @@ cena.add(
     cor: 0xc0c0c0,
     espessura: espessuraRodasDentadas,
     pontoCor: 0xb3569c,
+    // Braco motor da roda de Genebra. Numa Genebra de 4 ranhuras o pino
+    // gira a (distancia entre eixos) x sen(45), que da o mesmo valor que
+    // o raio da propria Genebra: r = R = 1.6.
+    // O angulo mede-se a partir do ponto rosa, que esta em 0:
+    // 2 dentes, e cada dente de uma roda de 16 vale 360/16 = 22.5 graus.
+    braco: { raioPino: 1.6, angulo: (2 * (2 * Math.PI)) / 16 },
   }),
 )
 
 // Roda de Genebra: as ranhuras recebem o pino do braco motor da roda rosa.
 // Fica a 4 unidades do eixo da rosa — distancia que o braco tera de respeitar.
 const eixoGenebra = {
-  x: 2.4, z: -6.7
+  x: 2.326, z: -6.28
 }
 // menor que a roda do ponto rosa, mas derivado dela para acompanharem
 const RAIO_GENEBRA = calculaRaioRoda({ dentes: 16 }) * 0.8

@@ -2,7 +2,7 @@ import * as THREE from 'three'
 
 const RANHURAS = 4 // ranhuras radiais, a 90 graus
 const FRACAO_LARGURA = 0.16 // largura da ranhura, em fracao do raio
-const FRACAO_FUNDO = 0.45 // onde a ranhura acaba, em fracao do raio
+const FRACAO_FUNDO = 0.414 // onde a ranhura acaba: ate onde o pino consegue descer
 const FRACAO_FURO = 0.08 // furo do eixo
 
 // Ponto de marca: filho da roda, por isso acompanha-a ao mover e ao girar.
