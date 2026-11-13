@@ -129,7 +129,7 @@ cena.add(
     z: -0.8,
     largura: 6.6,
     altura: 0.55,
-    rotacaoY: Math.PI / 2,
+    rotacaoYGraus: 90,
     textura: criaTexturaDegrade({
       cores: ['#e4541f', '#e89a20', '#c9c528', '#55cc2a'],
     }),
@@ -144,7 +144,7 @@ cena.add(
     z: -0.8,
     largura: 6.6,
     altura: 3.1,
-    rotacaoY: Math.PI / 2,
+    rotacaoYGraus: 90,
     textura: criaTexturaNuvens({ cores: ['#d8c48a', '#2d6b9c'] }),
   }),
 )
@@ -191,6 +191,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS, // eixo da roda dentada de cima, acima do tabuleiro
     z: EIXO_RODA_1_Z,
     dentes: 20,
+    rotacaoYGraus: 0, // fase da roda, em torno do eixo vertical
     raio: 2.5,
     cor: 0xc9a86b,
     espessura: ESPESSURA_RODAS_DENTADAS,
@@ -204,6 +205,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS, // eixo da roda dentada de cima, acima do tabuleiro
     z: EIXO_RODA_2_Z,
     dentes: 12,
+    rotacaoYGraus: 0, // fase da roda, em torno do eixo vertical
     raio: 1.5,
     cor: 0xdcdcdc,
     espessura: ESPESSURA_RODAS_DENTADAS,
@@ -217,6 +219,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_BAIXO,
     z: EIXO_COMPOSTO_Z,
     dentes: 24,
+    rotacaoYGraus: 0, // fase da roda, em torno do eixo vertical
     raio: 3,
     cor: 0xc9a86b,
     espessura: ESPESSURA_RODAS_DENTADAS,
@@ -230,6 +233,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_CIMA + Y_RODAS_DENTADAS_DE_BAIXO,  // 0.3 + 0.25: assenta na face de cima da de 24
     z: EIXO_COMPOSTO_Z,
     dentes: 16,
+    rotacaoYGraus: 0, // fase da roda, em torno do eixo vertical
     raio: 2,
     cor: 0xc9a86b,
     pontoCor: 0x447d3b,
@@ -242,6 +246,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_BAIXO,
     z: EIXO_RODA_5_Z,
     dentes: 15,
+    rotacaoYGraus: 0, // fase da roda, em torno do eixo vertical
     raio: 2,
     cor: 0xaeaeb2,
     espessura: ESPESSURA_RODAS_DENTADAS,
@@ -249,9 +254,8 @@ cena.add(
     // Braco motor da roda de Genebra. Numa Genebra de 4 ranhuras o pino
     // gira a (distancia entre eixos) x sen(45), que da o mesmo valor que
     // o raio da propria Genebra: r = R = 1.6.
-    // O angulo mede-se a partir do ponto rosa, que esta em 0:
-    // 2 dentes, e cada dente de uma roda de 16 vale 360/16 = 22.5 graus.
-    braco: { raioPino: 1.6, angulo: (2 * (2 * Math.PI)) / 16 },
+    // O angulo mede-se a partir da marca rosa, que esta em 0.
+    braco: { raioPino: 1.6, anguloGraus: 45 },
   }),
 )
 

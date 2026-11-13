@@ -45,7 +45,7 @@ export function criaRoda({
   cor = 0xc9a227,
   pontoCor,
   braco,
-  rotacaoY = 0,
+  rotacaoYGraus = 0,
 }) {
   const roda = new THREE.Mesh(
     new THREE.ExtrudeGeometry(desenhaPerfilDentado({ dentes, raio }), {
@@ -66,7 +66,7 @@ export function criaRoda({
   // Com a ordem XYZ do three, o Z e aplicado primeiro: a roda gira no seu
   // proprio plano e so depois tomba.
   roda.rotation.x = -Math.PI / 2
-  roda.rotation.z = rotacaoY
+  roda.rotation.z = (rotacaoYGraus * Math.PI) / 180 // o three usa radianos
   roda.position.set(x, y, z)
   roda.castShadow = true
   roda.receiveShadow = true

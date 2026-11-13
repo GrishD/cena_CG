@@ -11,7 +11,7 @@ export function criaRetangulo({
   altura,
   cor,
   textura,
-  rotacaoY = 0,
+  rotacaoYGraus = 0,
 }) {
   const geometria = new THREE.PlaneGeometry(largura, altura)
   // nasce centrada: subir meia altura poe a origem na aresta de baixo
@@ -19,11 +19,13 @@ export function criaRetangulo({
 
   const retangulo = new THREE.Mesh(
     geometria,
-    // o three ignora o que vier a undefined, por isso so uma delas conta
-    new THREE.MeshBasicMaterial({ map: textura, color: cor }),
+    // so se passa a propriedade que veio preenchida: enviar a outra a
+    // undefined funciona, mas o three avisa na consola por cada retangulo
+    new THREE.MeshBasicMaterial(textura ? { map: textura } : { color: cor }),
   )
   retangulo.position.set(x, y, z)
-  retangulo.rotation.y = rotacaoY // nasce virado a +Z; PI/2 vira-o a +X
+  // nasce virado a +Z; 90 graus vira-o a +X
+  retangulo.rotation.y = (rotacaoYGraus * Math.PI) / 180
 
   return retangulo
 }
