@@ -191,6 +191,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS, // eixo da roda dentada de cima, acima do tabuleiro
     z: EIXO_RODA_1_Z,
     dentes: 20,
+    raio: 2.5,
     cor: 0xc9a86b,
     espessura: ESPESSURA_RODAS_DENTADAS,
     pontoCor: 0x98443e,
@@ -203,6 +204,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS, // eixo da roda dentada de cima, acima do tabuleiro
     z: EIXO_RODA_2_Z,
     dentes: 12,
+    raio: 1.5,
     cor: 0xdcdcdc,
     espessura: ESPESSURA_RODAS_DENTADAS,
     pontoCor: 0x4474a7,
@@ -215,6 +217,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_BAIXO,
     z: EIXO_COMPOSTO_Z,
     dentes: 24,
+    raio: 3,
     cor: 0xc9a86b,
     espessura: ESPESSURA_RODAS_DENTADAS,
   }),
@@ -227,6 +230,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_CIMA + Y_RODAS_DENTADAS_DE_BAIXO,  // 0.3 + 0.25: assenta na face de cima da de 24
     z: EIXO_COMPOSTO_Z,
     dentes: 16,
+    raio: 2,
     cor: 0xc9a86b,
     pontoCor: 0x447d3b,
   }),
@@ -237,7 +241,8 @@ cena.add(
     x: EIXO_RODA_5_X,
     y: Y_RODAS_DENTADAS_DE_BAIXO,
     z: EIXO_RODA_5_Z,
-    dentes: 16,
+    dentes: 15,
+    raio: 2,
     cor: 0xaeaeb2,
     espessura: ESPESSURA_RODAS_DENTADAS,
     pontoCor: 0xb3569c,

@@ -12,11 +12,6 @@ const FRACAO_FURO = 0.06 // furo do eixo
 const BRILHO_COR = 0x1e1e1e
 const BRILHO = 8
 
-// Raio por dente. Tem de ser igual em todas as rodas, senao os dentes saem
-// de tamanhos diferentes e as rodas nao engrenam. Por isso o raio nao se
-// passa: calcula-se daqui.
-const MODULO = 0.125
-
 // Ponto de marca: cilindro achatado em cima da roda, fora do centro.
 // Entra como filho da roda, por isso acompanha-a ao mover e ao girar.
 const PONTO_ESPESSURA = 0.06
@@ -45,13 +40,13 @@ export function criaRoda({
   y,
   z,
   dentes = 20,
+  raio,
   espessura = 0.4,
   cor = 0xc9a227,
   pontoCor,
   braco,
+  rotacaoY = 0,
 }) {
-  const raio = MODULO * dentes
-
   const roda = new THREE.Mesh(
     new THREE.ExtrudeGeometry(desenhaPerfilDentado({ dentes, raio }), {
       depth: espessura,
@@ -64,7 +59,14 @@ export function criaRoda({
     }),
   )
 
-  roda.rotation.x = -Math.PI / 2 // deitar: a espessura passa a crescer em Y
+  // Deitar a roda: a espessura passa a crescer em Y.
+  //
+  // A rotacao pedida e em torno do eixo vertical do mundo, mas aqui poe-se
+  // no Z local — que e o que fica vertical depois de a roda ser deitada.
+  // Com a ordem XYZ do three, o Z e aplicado primeiro: a roda gira no seu
+  // proprio plano e so depois tomba.
+  roda.rotation.x = -Math.PI / 2
+  roda.rotation.z = rotacaoY
   roda.position.set(x, y, z)
   roda.castShadow = true
   roda.receiveShadow = true
@@ -77,17 +79,6 @@ export function criaRoda({
   }
 
   return roda
-}
-
-// O raio nao se passa a criaRoda, sai dos dentes. Quem precisar dele ca fora
-// (para posicionar coisas em cima da roda) pede-o aqui, em vez de o repetir.
-export function calculaRaioRoda({ dentes }) {
-  return MODULO * dentes
-}
-
-// Raio do furo do eixo. Serve de bitola para os pontos de cor.
-export function calculaRaioFuro({ dentes }) {
-  return calculaRaioRoda({ dentes }) * FRACAO_FURO
 }
 
 // Pilar + barra + pino, no referencial da roda (plano XY, espessura em Z).
