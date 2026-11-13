@@ -93,15 +93,16 @@ cena.add(criaLuz())
 cena.add(criaPainel({ renderer }))
 
 // tabuleiro
+const LADO_CASA = 1 // uma casa do xadrez do chao = 1 unidade da cena
 const alturaTabuleiro = 0.3
 cena.add(
   criaParalelepipedo({
     x: 0,
     y: 0, // base
     z: 0,
-    largura: 12.6,
+    largura: 12.5 * LADO_CASA,
     altura: alturaTabuleiro,
-    profundidade: 19.3,
+    profundidade: 19 * LADO_CASA,
     cor: 0x3d2a18,
   }),
 )
@@ -109,12 +110,12 @@ cena.add(
 // monitor: moldura
 cena.add(
   criaParalelepipedo({
-    x: -10,
+    x: -9.5,
     y: 0, // base
-    z: 1,
+    z: -0.8,
     largura: 0.3,
     altura: 5,
-    profundidade: 7.5, // a largura vista cai no eixo Z
+    profundidade: 8.5, // a largura vista cai no eixo Z
     cor: 0x1a110a,
   }),
 )
@@ -122,9 +123,9 @@ cena.add(
 // monitor: faixa do espetro de cor
 cena.add(
   criaRetangulo({
-    x: -9.84,
+    x: -9.34,
     y: 0.175, // base
-    z: 1,
+    z: -0.8,
     largura: 6.6,
     altura: 0.55,
     rotacaoY: Math.PI / 2,
@@ -137,9 +138,9 @@ cena.add(
 // monitor: ecra
 cena.add(
   criaRetangulo({
-    x: -9.84,
+    x: -9.34,
     y: 1.55, // base
-    z: 1,
+    z: -0.8,
     largura: 6.6,
     altura: 3.1,
     rotacaoY: Math.PI / 2,
@@ -149,9 +150,9 @@ cena.add(
 
 // pilares
 for (const pilar of [
-  { x: -6.5, z: 10.5 },
-  { x: -3.5, z: -10.5 },
-  { x: 4, z: -12.5 },
+  { x: -6.5, z: 10 },
+  { x: -4.5, z: -10.5 },
+  { x: 2.4, z: -11.2 },
 ]) {
   cena.add(
     criaCilindro({
@@ -164,7 +165,7 @@ for (const pilar of [
   )
 }
 
-cena.add(criaEsfera({ x: 2.5, y: 0, z: 9.5, diametro: 2 }))
+cena.add(criaEsfera({ x: 1.5, y: 0, z: 9.5, diametro: 2 }))
 
 // rodas dentadas
 const yRodasDentadasDeCima = 0.3 // eixo das rodas dentadas, acima do tabuleiro
@@ -173,11 +174,10 @@ const yRodasDentadasDeBaixo = espessuraRodasDentadas / 2 + alturaTabuleiro / 2 /
 //roda ponto vermelho
 cena.add(
   criaRoda({
-    x: -0.2,
+    x: -0.7,
     y: yRodasDentadasDeCima + espessuraRodasDentadas, // eixo da roda dentada de cima, acima do tabuleiro
     z: 6,
     dentes: 20,
-    raio: 2.5,
     cor: 0xc9a227,
     espessura: espessuraRodasDentadas,
   }),
@@ -187,9 +187,8 @@ cena.add(
   criaRoda({
     x: -2.432,
     y: yRodasDentadasDeCima + espessuraRodasDentadas, // eixo da roda dentada de cima, acima do tabuleiro
-    z: 3.034,
+    z: 2.634,
     dentes: 12,
-    raio: 1.5,
     cor: 0xb8b8bc,
     espessura: espessuraRodasDentadas,
   }),
@@ -205,7 +204,6 @@ cena.add(
     y: yRodasDentadasDeBaixo,
     z: eixoComposto.z,
     dentes: 24,
-    raio: 3, // mesmo modulo das outras: 0.125 por dente
     cor: 0xc9a227,
     espessura: espessuraRodasDentadas,
   }),
@@ -218,7 +216,6 @@ cena.add(
     y: yRodasDentadasDeCima + yRodasDentadasDeBaixo,  // 0.3 + 0.25: assenta na face de cima da de 24
     z: 0.415,
     dentes: 16,
-    raio: 2,
     cor: 0xc9a227,
   }),
 )
@@ -229,7 +226,6 @@ cena.add(
     y: yRodasDentadasDeBaixo,
     z: -3.35,
     dentes: 16,
-    raio: 2, // mesmo modulo das outras: 0.15 por dente
     cor: 0xb8b8bc,
     espessura: espessuraRodasDentadas,
   }),

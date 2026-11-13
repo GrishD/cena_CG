@@ -1,10 +1,17 @@
 import * as THREE from 'three'
 
 // proporcoes do dente, em fracao do raio exterior
-const FRACAO_RAIZ = 0.86 // fundo entre dentes
+// Altura do dente em unidades, nao em fracao do raio: assim o dente e
+// igual em todas as rodas, em vez de encolher com as mais pequenas.
+const ALTURA_DENTE = 0.42
 const FRACAO_FURO = 0.06 // furo do eixo
 
 const BRILHO = 25 // baixo = lobulo largo; alto = pontinho duro
+
+// Raio por dente. Tem de ser igual em todas as rodas, senao os dentes saem
+// de tamanhos diferentes e as rodas nao engrenam. Por isso o raio nao se
+// passa: calcula-se daqui.
+const MODULO = 0.125
 
 // reparticao do passo angular de cada dente: sobe, topo, desce, vale.
 // Dente estreito e vale largo, como na referencia: topo 30%, vale 46%.
@@ -18,10 +25,11 @@ export function criaRoda({
   y,
   z,
   dentes = 20,
-  raio = 2,
   espessura = 0.4,
   cor = 0xc9a227,
 }) {
+  const raio = MODULO * dentes
+
   const roda = new THREE.Mesh(
     new THREE.ExtrudeGeometry(desenhaPerfilDentado({ dentes, raio }), {
       depth: espessura,
@@ -47,7 +55,7 @@ export function criaRoda({
 // Contorno fechado, quatro pontos por dente: da-lhe forma de trapezio.
 function desenhaPerfilDentado({ dentes, raio }) {
   const perfil = new THREE.Shape()
-  const raioRaiz = raio * FRACAO_RAIZ
+  const raioRaiz = raio - ALTURA_DENTE
   const passo = (Math.PI * 2) / dentes // angulo de cada dente
 
   for (let i = 0; i < dentes; i++) {

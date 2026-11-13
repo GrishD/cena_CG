@@ -48,7 +48,7 @@ function criaTexturaXadrez({ renderer }) {
   const casa = CASA_PX - LINHA_PX
   for (let linha = 0; linha < 2; linha++) {
     for (let coluna = 0; coluna < 2; coluna++) {
-      ctx.fillStyle = (linha + coluna) % 2 === 0 ? CASA_ESCURA : CASA_CLARA
+      ctx.fillStyle = (linha + coluna) % 2 === 0 ? CASA_CLARA : CASA_ESCURA
       ctx.fillRect(coluna * CASA_PX + recuo, linha * CASA_PX + recuo, casa, casa)
     }
   }

@@ -2,7 +2,7 @@ import * as THREE from 'three'
 
 // Malha tipo globo: meridianos a volta, paralelos de polo a polo.
 // Bastam menos paralelos porque as linhas horizontais encurtam nos polos.
-const MERIDIANOS = 32
+const MERIDIANOS = 12
 const PARALELOS = 16
 
 // Sem arestas, uma esfera de cor uniforme sai um disco chapado:
