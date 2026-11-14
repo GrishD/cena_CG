@@ -109,7 +109,9 @@ export function criaRoda({
     roda.add(criaPonto({ dentes, raio, espessura, cor: pontoCor }))
   }
   if (bandeira) {
-    roda.add(criaBandeira({ dentes, raio, espessura }))
+    const pecaBandeira = criaBandeira({ dentes, raio, espessura })
+    roda.add(pecaBandeira)
+    roda.userData.bandeira = pecaBandeira // para a animacao a rodar sobre si
   }
   if (braco !== undefined) {
     roda.add(criaBraco({ dentes, espessura, ...braco }))

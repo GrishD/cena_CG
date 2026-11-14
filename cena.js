@@ -180,6 +180,7 @@ import { criaGenebra } from './solidos/genebra.js'
 import { atualizaRodas } from './animacoes/rodas.js'
 import { atualizaCamara } from './animacoes/camara.js'
 import { atualizaGenebra } from './animacoes/genebra.js'
+import { atualizaBandeira } from './animacoes/bandeira.js'
 import { atualizaLuz } from './animacoes/luz.js'
 import { criaPainelInformativo, atualizaPainelInformativo } from './painelInformativo.js'
 
@@ -481,6 +482,7 @@ renderer.setAnimationLoop(() => {
     roda24,
     roda5,
   })
+  atualizaBandeira({ roda: roda1 }) // depois das rodas: usa a rotacao da roda 1
   atualizaGenebra({ genebra, roda5 }) // depois das rodas: usa a rotacao da roda 5
   atualizaLuz({ luz, tempo })
   renderer.render(cena, camara)
