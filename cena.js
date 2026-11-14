@@ -166,24 +166,26 @@ for (const pilar of [
   )
 }
 
-cena.add(criaEsfera({ x: 1, y: 0.1, z: 9.5, diametro: 3 }))
+cena.add(criaEsfera({ x: 1.2, y: 0.1, z: 9.5, raio: 1.5 }))
 
 // rodas dentadas
-const Y_RODAS_DENTADAS_DE_CIMA = 0.3 // eixo das rodas dentadas, acima do tabuleiro
+const ELEVACAO_RODAS = 0.8 // quanto todas as rodas estao acima de onde pousariam no tabuleiro
+const Y_RODAS_DENTADAS_DE_CIMA = 0.3 + ELEVACAO_RODAS // eixo das rodas dentadas, acima do tabuleiro
 const ESPESSURA_RODAS_DENTADAS = 0.3 // espessura de cada roda dentada, no eixo Y
-const Y_RODAS_DENTADAS_DE_BAIXO = ESPESSURA_RODAS_DENTADAS / 2 + ALTURA_TABULEIRO / 2 // eixo da roda dentada de baixo, abaixo do tabuleiro
+const Y_RODAS_DENTADAS_DE_BAIXO =
+  ESPESSURA_RODAS_DENTADAS / 2 + ALTURA_TABULEIRO / 2 + ELEVACAO_RODAS // eixo da roda dentada de baixo, abaixo do tabuleiro
 
 // Eixo de cada roda. Tanto a roda como o seu ponto de cor leem daqui,
 // por isso nao e possivel deixar o ponto para tras ao mover a roda.
 // O EIXO_COMPOSTO e partilhado pelas rodas de 24 e de 16.
-const EIXO_RODA_1_X = -1.32
-const EIXO_RODA_1_Z = 5.83
-const EIXO_RODA_2_X = -3
-const EIXO_RODA_2_Z = 1.85
-const EIXO_COMPOSTO_X = -1.62
-const EIXO_COMPOSTO_Z = -1.334
-const EIXO_RODA_5_X = 2.077
-const EIXO_RODA_5_Z = -4.856
+const EIXO_RODA_1_X = -1.35
+const EIXO_RODA_1_Z = 4.9
+const EIXO_RODA_2_X = -3.6
+const EIXO_RODA_2_Z = 1.6
+const EIXO_COMPOSTO_X = -1.65
+const EIXO_COMPOSTO_Z = -1.2
+const EIXO_RODA_5_X = 2.6
+const EIXO_RODA_5_Z = -3.2
 //roda ponto vermelho
 cena.add(
   criaRoda({
@@ -192,7 +194,7 @@ cena.add(
     z: EIXO_RODA_1_Z,
     dentes: 20,
     rotacaoYGraus: 90, // fase da roda, em torno do eixo vertical
-    raio: 3.025, // ligeiramente menor que a terceira roda (raio 3.3)
+    raio: 2.6, // ligeiramente menor que a terceira roda (raio 2.978)
     cor: 0xc9a86b,
     espessura: ESPESSURA_RODAS_DENTADAS,
     pontoCor: 0x98443e,
@@ -202,11 +204,11 @@ cena.add(
 cena.add(
   criaRoda({
     x: EIXO_RODA_2_X,
-    y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS, // eixo da roda dentada de cima, acima do tabuleiro
+    y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS + 0.02, // um nadinha acima das outras do mesmo plano
     z: EIXO_RODA_2_Z,
     dentes: 12,
     rotacaoYGraus: -30, // fase da roda, em torno do eixo vertical
-    raio: 1.72,
+    raio: 1.69,
     cor: 0xdcdcdc,
     espessura: ESPESSURA_RODAS_DENTADAS,
     pontoCor: 0x4474a7,
@@ -220,7 +222,7 @@ cena.add(
     z: EIXO_COMPOSTO_Z,
     dentes: 24,
     rotacaoYGraus: 0, // fase da roda, em torno do eixo vertical
-    raio: 3.3,
+    raio: 2.978,
     cor: 0xc9a86b,
     espessura: ESPESSURA_RODAS_DENTADAS,
   }),
@@ -230,11 +232,11 @@ cena.add(
 cena.add(
   criaRoda({
     x: EIXO_COMPOSTO_X,
-    y: Y_RODAS_DENTADAS_DE_CIMA + Y_RODAS_DENTADAS_DE_BAIXO,  // 0.3 + 0.25: assenta na face de cima da de 24
+    y: Y_RODAS_DENTADAS_DE_BAIXO + ESPESSURA_RODAS_DENTADAS, // assenta na face de cima da de 24
     z: EIXO_COMPOSTO_Z,
     dentes: 16,
     rotacaoYGraus: 50, // fase da roda, em torno do eixo vertical
-    raio: 2.2,
+    raio: 1.985,
     cor: 0xc9a86b,
     pontoCor: 0x447d3b,
   }),
@@ -247,7 +249,7 @@ cena.add(
     z: EIXO_RODA_5_Z,
     dentes: 15,
     rotacaoYGraus: 220, // fase da roda, em torno do eixo vertical
-    raio: 2.2,
+    raio: 2.09,
     cor: 0xaeaeb2,
     espessura: ESPESSURA_RODAS_DENTADAS,
     pontoCor: 0xb3569c,
@@ -266,8 +268,8 @@ cena.add(
 
 // Roda de Genebra: as ranhuras recebem o pino do braco motor da roda rosa.
 // Fica a 4 unidades do eixo da rosa — distancia que o braco tera de respeitar.
-const EIXO_GENEBRA_X = 1.826
-const EIXO_GENEBRA_Z = -7.28
+const EIXO_GENEBRA_X = 1.876
+const EIXO_GENEBRA_Z = -5.7
 cena.add(
   criaGenebra({
     x: EIXO_GENEBRA_X,

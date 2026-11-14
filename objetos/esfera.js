@@ -10,10 +10,10 @@ const PARALELOS = 12
 // Sem arestas, uma esfera de cor uniforme sai um disco chapado:
 // e o gradiente de claro a escuro que a faz ler como volume.
 // O y pedido e a BASE, nao o centro.
-export function criaEsfera({ x, y, z, diametro = 2 }) {
-  const geometria = new THREE.SphereGeometry(diametro / 2, MERIDIANOS, PARALELOS) // pede raio
+export function criaEsfera({ x, y, z, raio }) {
+  const geometria = new THREE.SphereGeometry(raio, MERIDIANOS, PARALELOS)
   // nasce centrada: subir um raio poe a origem no ponto que toca o chao
-  geometria.translate(0, diametro / 2, 0)
+  geometria.translate(0, raio, 0)
 
   const esfera = new THREE.Mesh(
     geometria,
@@ -23,7 +23,7 @@ export function criaEsfera({ x, y, z, diametro = 2 }) {
       shininess: 90, // alto = brilho pequeno e concentrado
     }),
   )
-  esfera.position.set(x, y, z) // com diametro 2, ocupa de y a y+2
+  esfera.position.set(x, y, z) // ocupa de y a y + 2 * raio
   esfera.castShadow = true
 
   return esfera

@@ -42,7 +42,7 @@ degrade.js  --(Texture)-->  cena.js  --(textura:)-->  retangulo.js
 | `paralelepipedo.js` | `criaParalelepipedo` | `x, y, z, largura, altura, profundidade, cor` |
 | `retangulo.js` | `criaRetangulo` | `x, y, z, largura, altura, cor, textura, rotacaoY = 0` |
 | `cilindro.js` | `criaCilindro` | `x, z, raio = 0.5, altura = 8` |
-| `esfera.js` | `criaEsfera` | `x, y, z, diametro = 2` |
+| `esfera.js` | `criaEsfera` | `x, y, z, raio` |
 | `eixos.js` | `criaEixos` | `tamanho` |
 | `degrade.js` | `criaTexturaDegrade` | `cores` (array de CSS) |
 
