@@ -9,34 +9,39 @@ cena.js  — só montagem, nenhuma geometria
   |
   +-- three
   |
-  +-- entidades/camara.js ......... criaCamara({ proporcao })
-  +-- entidades/luz.js ............ criaLuz()                     -> Group
-  +-- entidades/painel.js ......... criaPainel({ renderer })
+  +-- objetos/camara.js ......... criaCamara({ proporcao })
+  +-- objetos/luz.js ............ criaLuz()                     -> Group
+  +-- objetos/painel.js ......... criaPainel({ renderer })
   |      `-- criaTexturaXadrez({ renderer })          (privada)
-  +-- entidades/paralelepipedo.js . criaParalelepipedo({ ... })
-  +-- entidades/retangulo.js ...... criaRetangulo({ ... })
-  +-- entidades/cilindro.js ....... criaCilindro({ ... })
-  +-- entidades/esfera.js ......... criaEsfera({ ... })
-  +-- entidades/roda.js ........... criaRoda({ ... })
+  +-- objetos/paralelepipedo.js . criaParalelepipedo({ ... })
+  +-- objetos/retangulo.js ...... criaRetangulo({ ... })
+  +-- objetos/cilindro.js ....... criaCilindro({ ... })
+  +-- objetos/esfera.js ......... criaEsfera({ ... })
+  +-- objetos/roda.js ........... criaRoda({ ... })
   |      `-- criaPonto, criaBraco, desenhaPerfilDentado (privadas)
-  |      `-- usa cilindro.js e marca.js
-  +-- entidades/genebra.js ........ criaGenebra({ ... })
+  |      `-- usa objetos/cilindro.js e marca.js
+  +-- objetos/genebra.js ........ criaGenebra({ ... })
   |      `-- usa marca.js
-  +-- entidades/animacao.js ..... atualizaRodas({ tempo, roda1, ... })
-  +-- entidades/painelInformativo.js ..... criaPainelInformativo(), atualizaPainelInformativo({ painelInformativo, tempo })
-  +-- entidades/eixos.js .......... criaEixos({ tamanho })        -> Group
+  +-- objetos/eixos.js .......... criaEixos({ tamanho })        -> Group
   |      (auxiliar de desenvolvimento: remover antes de entregar)
   |
-  +-- entidades/degrade.js ........ criaTexturaDegrade({ cores }) -> Texture
-  `-- entidades/nuvens.js ......... criaTexturaNuvens({ cores })  -> Texture
+  +-- animacoes/rodas.js ........ atualizaRodas({ tempo, roda1, ... })
+  +-- animacoes/camara.js ....... atualizaCamara({ camara, progresso })
+  |
+  +-- painelInformativo.js ...... criaPainelInformativo(), atualizaPainelInformativo(...)
+  +-- degrade.js ................ criaTexturaDegrade({ cores }) -> Texture
+  +-- nuvens.js ................. criaTexturaNuvens({ cores })  -> Texture
+  `-- marca.js .................. constantes MARCA_RAIO, MARCA_ESPESSURA
 ```
 
-Ligações horizontais entre módulos de `entidades/`: `roda.js` importa `cilindro.js`
-e `marca.js`; `genebra.js` importa `marca.js`. O resto liga-se pelo `cena.js`:
+Em `objetos/` só há objetos da cena. O que não é objeto (texturas, o painel
+informativo em HTML, constantes partilhadas) fica na raiz.
+Ligações horizontais: `roda.js` importa `cilindro.js` e `../marca.js`;
+`genebra.js` importa `../marca.js`. O resto liga-se pelo `cena.js`:
 
 ```
 degrade.js / nuvens.js  --(Texture)-->  cena.js  --(textura:)-->  retangulo.js
-roda.js  --(userData: dentes, fase)-->  animacao.js
+roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 ```
 
 ## Assinaturas
@@ -52,8 +57,9 @@ roda.js  --(userData: dentes, fase)-->  animacao.js
 | `esfera.js` | `criaEsfera` | `x, y, z, raio` |
 | `roda.js` | `criaRoda` | `x, y, z, dentes = 20, raio, espessura = 0.4, cor, pontoCor, braco, rotacaoYGraus = 0` |
 | `genebra.js` | `criaGenebra` | `x, y, z, raio, espessura = 0.3, cor, pontoCor, rotacaoYGraus = 0` |
-| `animacao.js` | `atualizaRodas` | `tempo, roda1, roda2, roda16, roda24, roda5` |
-| `painelInformativo.js` | `criaPainelInformativo`, `atualizaPainelInformativo` | —, `painelInformativo, tempo` |
+| `animacoes/rodas.js` | `atualizaRodas` | `tempo, roda1, roda2, roda16, roda24, roda5` |
+| `animacoes/camara.js` | `atualizaCamara` | `camara, progresso` |
+| `painelInformativo.js` (raiz) | `criaPainelInformativo`, `atualizaPainelInformativo` | —, `painelInformativo, tempo` |
 | `eixos.js` | `criaEixos` | `tamanho` |
 | `degrade.js` | `criaTexturaDegrade` | `cores` (array de CSS) |
 | `nuvens.js` | `criaTexturaNuvens` | `cores` (`[fundo, nuvem]`) |
@@ -83,8 +89,8 @@ roda.js  --(userData: dentes, fase)-->  animacao.js
 | `esfera.js` | `MERIDIANOS`, `PARALELOS` | 16, 12 |
 | `roda.js` | `RODA_BRILHO`, `ALTURA_DENTE` | 80, 0.42 |
 | `genebra.js` | `RANHURAS`, `FRACAO_FUNDO` | 4, 0.414 |
-| `animacao.js` | `VELOCIDADE_RODA_1_GRAUS_POR_SEGUNDO` | -30 |
-| `painelInformativo.js` | `FPS_VIDEO` | 30 |
+| `animacoes/rodas.js` | `VELOCIDADE_RODA_1_GRAUS_POR_SEGUNDO` | -30 |
+| `painelInformativo.js` (raiz) | `FPS_VIDEO` | 30 |
 
 ## Contrato
 
@@ -92,7 +98,7 @@ roda.js  --(userData: dentes, fase)-->  animacao.js
 - Parâmetros sempre num objeto, desestruturado na assinatura.
 - Função pública no topo do ficheiro, auxiliares privadas em baixo.
 - Quem devolve mais do que uma peça devolve um `THREE.Group` (`luz`, `eixos`).
-- A animação não vive nas entidades: `criaRoda` só guarda `dentes` e `fase` em
+- A animação não vive nos objetos: `criaRoda` só guarda `dentes` e `fase` em
   `userData`, e é `atualizaRodas` que muda a rotação, chamada pelo loop do `cena.js`.
 
 ## Animação

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 // Auxiliar de desenvolvimento, nao faz parte da cena a reproduzir.
-// Serve para ler coordenadas enquanto se posicionam as entidades.
+// Serve para ler coordenadas enquanto se posicionam os objetos.
 // X vermelho, Y verde, Z azul — so os sentidos positivos sao desenhados.
 export function criaEixos({ tamanho }) {
   const eixos = new THREE.Group()

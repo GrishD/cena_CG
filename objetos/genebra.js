@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { MARCA_RAIO, MARCA_ESPESSURA } from './marca.js'
+import { MARCA_RAIO, MARCA_ESPESSURA } from '../marca.js'
 
 // O disco e um pouco menor que a roda dentada que o aciona (raio 2.09): 80%,
 // a mesma proporcao que tinha quando essa roda tinha raio 2 e a Genebra 1.6.

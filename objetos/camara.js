@@ -14,7 +14,10 @@ export function criaCamara({ proporcao }) {
   // graus) passa a meia-abertura vertical (22.5), por isso o chao enche o
   // topo da imagem e nao sobra faixa de fundo.
   camara.position.set(13.18, 12.42, 6.7)
-  camara.lookAt(-0.77, 1.18, 0.01) // ajustado a imagem de referencia
+  const alvo = new THREE.Vector3(-0.77, 1.18, 0.01) // ajustado a imagem de referencia
+  camara.lookAt(alvo)
+  // para a animacao da camara partir daqui
+  camara.userData = { alvo, posicaoInicial: camara.position.clone() }
 
   return camara
 }

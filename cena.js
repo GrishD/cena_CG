@@ -112,7 +112,7 @@
  *                    no package.json, sem intervalo, para nao derivar.
  * Vite 8           — servidor de desenvolvimento, recarga automatica.
  * Claude Code      — assistente (Anthropic). Usado para escrever e rever os
- *                    modulos de entidades/, explicar a API do three.js, e
+ *                    modulos de objetos/, explicar a API do three.js, e
  *                    calcular projeccoes de coordenadas.
  * Node             — scripts pontuais de calculo, usando Vector3.project() com
  *                    a mesma camara do projeto, para comparar tamanhos
@@ -132,20 +132,21 @@
  */
 
 import * as THREE from 'three'
-import { criaCamara } from './entidades/camara.js'
-import { criaLuz } from './entidades/luz.js'
-import { criaPainel } from './entidades/painel.js'
-import { criaParalelepipedo } from './entidades/paralelepipedo.js'
-import { criaCilindro } from './entidades/cilindro.js'
-import { criaEsfera } from './entidades/esfera.js'
-import { criaEixos } from './entidades/eixos.js'
-import { criaRetangulo } from './entidades/retangulo.js'
-import { criaTexturaDegrade } from './entidades/degrade.js'
-import { criaTexturaNuvens } from './entidades/nuvens.js'
-import { criaRoda } from './entidades/roda.js'
-import { criaGenebra } from './entidades/genebra.js'
-import { atualizaRodas } from './entidades/animacao.js'
-import { criaPainelInformativo, atualizaPainelInformativo } from './entidades/painelInformativo.js'
+import { criaCamara } from './objetos/camara.js'
+import { criaLuz } from './objetos/luz.js'
+import { criaPainel } from './objetos/painel.js'
+import { criaParalelepipedo } from './objetos/paralelepipedo.js'
+import { criaCilindro } from './objetos/cilindro.js'
+import { criaEsfera } from './objetos/esfera.js'
+import { criaEixos } from './objetos/eixos.js'
+import { criaRetangulo } from './objetos/retangulo.js'
+import { criaTexturaDegrade } from './degrade.js'
+import { criaTexturaNuvens } from './nuvens.js'
+import { criaRoda } from './objetos/roda.js'
+import { criaGenebra } from './objetos/genebra.js'
+import { atualizaRodas } from './animacoes/rodas.js'
+import { atualizaCamara } from './animacoes/camara.js'
+import { criaPainelInformativo, atualizaPainelInformativo } from './painelInformativo.js'
 
 const cena = new THREE.Scene()
 cena.background = new THREE.Color(0x202030)
@@ -408,6 +409,7 @@ function ajustaTamanho() {
 renderer.setAnimationLoop(() => {
   const tempo = relogio.getElapsedTime() % DURACAO_VIDEO_S
   atualizaPainelInformativo({ painelInformativo, tempo })
+  atualizaCamara({ camara, progresso: tempo / DURACAO_VIDEO_S })
   atualizaRodas({
     tempo,
     roda1,

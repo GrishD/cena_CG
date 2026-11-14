@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { criaCilindro } from './cilindro.js'
-import { MARCA_RAIO, MARCA_ESPESSURA } from './marca.js'
+import { MARCA_RAIO, MARCA_ESPESSURA } from '../marca.js'
 
 // proporcoes do dente, em fracao do raio exterior
 // Altura do dente em unidades, nao em fracao do raio: assim o dente e
