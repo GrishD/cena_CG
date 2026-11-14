@@ -1,10 +1,19 @@
 import * as THREE from 'three'
 
-const LARGURA_PX = 256
-const ALTURA_PX = 128
-const OITAVAS = 5 // camadas de ruido sobrepostas
+const LARGURA_PX = 512
+const ALTURA_PX = 256
 const PERSISTENCIA = 0.5 // peso de cada oitava face a anterior
-const ESCALA_PX = 32 // tamanho da maior mancha, em pixeis
+// Azul: manchas pequenas e muitas, espalhadas pelo ecra todo. Com uma escala
+// grande o ruido agrupava-as num so canto.
+const ESCALA_AZUL_PX = 52 // tamanho da maior mancha, em pixeis
+const OITAVAS_AZUL = 5 // camadas de ruido sobrepostas
+// Creme: nuvens maiores e mais suaves, so para variar o tom.
+const ESCALA_CREME_PX = 68
+const OITAVAS_CREME = 6
+const FRACAO_NUVEM = 0.26 // fracao da area com a segunda cor (azul); o creme domina
+const SUAVIDADE_BORDA = 0.14 // largura da transicao, em unidades de densidade
+const CONTRASTE_CREME = 4 // quanto o creme varia entre o claro e o escuro
+const DESLOCAMENTO_CREME = 500 // outro sitio do ruido: o creme nao segue o azul
 
 export function criaTexturaNuvens({ cores }) {
   const canvas = document.createElement('canvas')
@@ -13,21 +22,45 @@ export function criaTexturaNuvens({ cores }) {
   const ctx = canvas.getContext('2d')
   const imagem = ctx.createImageData(LARGURA_PX, ALTURA_PX)
 
-  const corFundo = new THREE.Color(cores[0])
-  const corNuvem = new THREE.Color(cores[1])
-  const cor = new THREE.Color()
+  // Misturar em sRGB, que e o espaco do canvas: o THREE.Color guarda linear,
+  // e escrever esses valores no canvas deixava o ecra todo escuro.
+  // cores: [creme, azul, creme claro]
+  const corFundo = new THREE.Color(cores[0]).getRGB({}, THREE.SRGBColorSpace)
+  const corNuvem = new THREE.Color(cores[1]).getRGB({}, THREE.SRGBColorSpace)
+  const corClara = new THREE.Color(cores[2]).getRGB({}, THREE.SRGBColorSpace)
 
-  for (let y = 0; y < ALTURA_PX; y++) {
-    for (let x = 0; x < LARGURA_PX; x++) {
-      const densidade = calculaRuidoFractal({ x, y })
-      cor.copy(corFundo).lerp(corNuvem, densidade)
+  const densidades = calculaDensidades({
+    deslocamento: 300,
+    escala: ESCALA_AZUL_PX,
+    oitavas: OITAVAS_AZUL,
+  })
+  const tons = calculaDensidades({
+    deslocamento: DESLOCAMENTO_CREME,
+    escala: ESCALA_CREME_PX,
+    oitavas: OITAVAS_CREME,
+  })
+  const limiar = calculaLimiar({ densidades, fracaoAcima: FRACAO_NUVEM })
 
-      const i = (y * LARGURA_PX + x) * 4
-      imagem.data[i] = cor.r * 255
-      imagem.data[i + 1] = cor.g * 255
-      imagem.data[i + 2] = cor.b * 255
-      imagem.data[i + 3] = 255
+  for (let i = 0; i < densidades.length; i++) {
+    // transicao curta em volta do limiar: manchas definidas, com contraste
+    const mistura = suaviza({
+      t: limitaZeroUm({
+        v: (densidades[i] - (limiar - SUAVIDADE_BORDA)) / (2 * SUAVIDADE_BORDA),
+      }),
+    })
+
+    // o creme varia de claro a escuro e so depois leva o azul por cima
+    const tom = limitaZeroUm({ v: (tons[i] - 0.5) * CONTRASTE_CREME + 0.5 })
+    const creme = {
+      r: corFundo.r + (corClara.r - corFundo.r) * tom,
+      g: corFundo.g + (corClara.g - corFundo.g) * tom,
+      b: corFundo.b + (corClara.b - corFundo.b) * tom,
     }
+
+    imagem.data[i * 4] = (creme.r + (corNuvem.r - creme.r) * mistura) * 255
+    imagem.data[i * 4 + 1] = (creme.g + (corNuvem.g - creme.g) * mistura) * 255
+    imagem.data[i * 4 + 2] = (creme.b + (corNuvem.b - creme.b) * mistura) * 255
+    imagem.data[i * 4 + 3] = 255
   }
 
   ctx.putImageData(imagem, 0, 0)
@@ -37,15 +70,40 @@ export function criaTexturaNuvens({ cores }) {
   return textura
 }
 
+function calculaDensidades({ deslocamento, escala, oitavas }) {
+  const densidades = new Float32Array(LARGURA_PX * ALTURA_PX)
+  for (let y = 0; y < ALTURA_PX; y++) {
+    for (let x = 0; x < LARGURA_PX; x++) {
+      densidades[y * LARGURA_PX + x] = calculaRuidoFractal({
+        x: x + deslocamento,
+        y: y + deslocamento,
+        escala,
+        oitavas,
+      })
+    }
+  }
+  return densidades
+}
+
+// valor a partir do qual fica a fracao pedida da area (percentil)
+function calculaLimiar({ densidades, fracaoAcima }) {
+  const ordenadas = Float32Array.from(densidades).sort()
+  return ordenadas[Math.floor(ordenadas.length * (1 - fracaoAcima))]
+}
+
+function limitaZeroUm({ v }) {
+  return Math.min(1, Math.max(0, v))
+}
+
 // soma de varias oitavas: a primeira da as manchas grandes,
 // as seguintes acrescentam detalhe cada vez mais fino e mais fraco
-function calculaRuidoFractal({ x, y }) {
+function calculaRuidoFractal({ x, y, escala, oitavas }) {
   let total = 0
   let maximo = 0
   let amplitude = 1
-  let frequencia = 1 / ESCALA_PX
+  let frequencia = 1 / escala
 
-  for (let oitava = 0; oitava < OITAVAS; oitava++) {
+  for (let oitava = 0; oitava < oitavas; oitava++) {
     total +=
       calculaRuidoSuave({ x: x * frequencia, y: y * frequencia }) * amplitude
     maximo += amplitude

@@ -224,7 +224,7 @@ const moldura = criaParalelepipedo({
   largura: 0.3,
   altura: 5.95, // topo do ecra (5.7) mais 0.25 de moldura
   profundidade: 8.5, // a largura vista cai no eixo Z: 7.5 de ecra e 0.5 de moldura de cada lado
-  cor: 0x555555, // cinzento medio
+  cor: 0x3a3a3f, // cinzento quase preto, ligeiramente frio
 })
 
 // monitor: faixa do espetro de cor
@@ -248,7 +248,7 @@ const ecra = criaRetangulo({
   largura: 7.5,
   altura: 3.44,
   rotacaoYGraus: 90,
-  textura: criaTexturaNuvens({ cores: ['#d8c48a', '#2d6b9c'] }),
+  textura: criaTexturaNuvens({ cores: ['#d6b87a', '#2a6384', '#e4c88c'] }),
 })
 
 // O monitor nao projeta sombra no chao (na referencia nao ha). Os retangulos

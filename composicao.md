@@ -65,7 +65,7 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | `painelInformativo.js` (raiz) | `criaPainelInformativo`, `atualizaPainelInformativo` | —, `painelInformativo, tempo` |
 | `eixos.js` | `criaEixos` | `tamanho` |
 | `degrade.js` | `criaTexturaDegrade` | `cores` (array de CSS) |
-| `nuvens.js` | `criaTexturaNuvens` | `cores` (`[fundo, nuvem]`) |
+| `nuvens.js` | `criaTexturaNuvens` | `cores` (`[creme, azul, creme claro]`) |
 
 ## Primitiva e material de cada um
 
