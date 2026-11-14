@@ -9,7 +9,7 @@ cena.js  — só montagem, nenhuma geometria
   |
   +-- three
   |
-  +-- objetos/camara.js ......... criaCamara()
+  +-- objetos/camara.js ......... criaCamara({ proporcao })
   +-- objetos/luz.js ............ criaLuz()                     -> Group
   +-- objetos/painel.js ......... criaPainel({ renderer })
   |      `-- criaTexturaXadrez({ renderer })          (privada)
@@ -17,53 +17,71 @@ cena.js  — só montagem, nenhuma geometria
   +-- objetos/retangulo.js ...... criaRetangulo({ ... })
   +-- objetos/cilindro.js ....... criaCilindro({ ... })
   +-- objetos/esfera.js ......... criaEsfera({ ... })
+  +-- objetos/roda.js ........... criaRoda({ ... })
+  |      `-- criaPonto, criaBraco, desenhaPerfilDentado (privadas)
+  |      `-- usa cilindro.js e marca.js
+  +-- objetos/genebra.js ........ criaGenebra({ ... })
+  |      `-- usa marca.js
+  +-- objetos/animacao.js ....... atualizaRodas({ tempo, roda1, ... })
   +-- objetos/eixos.js .......... criaEixos({ tamanho })        -> Group
-  |      `-- criaEtiqueta({ texto, cor, x, y, z })    (privada)
+  |      (auxiliar de desenvolvimento: remover antes de entregar)
   |
-  `-- objetos/degrade.js ........ criaTexturaDegrade({ cores }) -> Texture
+  +-- objetos/degrade.js ........ criaTexturaDegrade({ cores }) -> Texture
+  `-- objetos/nuvens.js ......... criaTexturaNuvens({ cores })  -> Texture
 ```
 
-Sem órfãos: tudo o que existe é importado.
-
-Nenhum módulo de `objetos/` importa outro — são todos folhas independentes.
-A única ligação horizontal passa pelo `cena.js`:
+Ligações horizontais entre módulos de `objetos/`: `roda.js` importa `cilindro.js`
+e `marca.js`; `genebra.js` importa `marca.js`. O resto liga-se pelo `cena.js`:
 
 ```
-degrade.js  --(Texture)-->  cena.js  --(textura:)-->  retangulo.js
+degrade.js / nuvens.js  --(Texture)-->  cena.js  --(textura:)-->  retangulo.js
+roda.js  --(userData: dentes, fase)-->  animacao.js
 ```
 
 ## Assinaturas
 
 | Módulo | Função | Parâmetros |
 |---|---|---|
-| `camara.js` | `criaCamara` | — |
+| `camara.js` | `criaCamara` | `proporcao` |
 | `luz.js` | `criaLuz` | — |
 | `painel.js` | `criaPainel` | `renderer` |
 | `paralelepipedo.js` | `criaParalelepipedo` | `x, y, z, largura, altura, profundidade, cor` |
-| `retangulo.js` | `criaRetangulo` | `x, y, z, largura, altura, cor, textura, rotacaoY = 0` |
-| `cilindro.js` | `criaCilindro` | `x, z, raio = 0.5, altura = 8` |
+| `retangulo.js` | `criaRetangulo` | `x, y, z, largura, altura, cor, textura, rotacaoYGraus = 0` |
+| `cilindro.js` | `criaCilindro` | `x, y, z, raio, altura, cor, brilhante = false` |
 | `esfera.js` | `criaEsfera` | `x, y, z, raio` |
+| `roda.js` | `criaRoda` | `x, y, z, dentes = 20, raio, espessura = 0.4, cor, pontoCor, braco, rotacaoYGraus = 0` |
+| `genebra.js` | `criaGenebra` | `x, y, z, raio, espessura = 0.3, cor, pontoCor, rotacaoYGraus = 0` |
+| `animacao.js` | `atualizaRodas` | `tempo, roda1, roda2, roda16, roda24, roda5` |
 | `eixos.js` | `criaEixos` | `tamanho` |
 | `degrade.js` | `criaTexturaDegrade` | `cores` (array de CSS) |
+| `nuvens.js` | `criaTexturaNuvens` | `cores` (`[fundo, nuvem]`) |
 
 ## Primitiva e material de cada um
 
 | Módulo | Geometria | Material |
 |---|---|---|
-| `painel.js` | `PlaneGeometry` | `MeshBasic` + textura xadrez |
-| `paralelepipedo.js` | `BoxGeometry` | `MeshBasic` cor lisa |
-| `retangulo.js` | `PlaneGeometry` | `MeshBasic`, cor **ou** textura |
-| `cilindro.js` | `CylinderGeometry` | `MeshBasic` cor fixa |
-| `esfera.js` | `SphereGeometry` | `MeshPhong` (único que reage à luz) |
+| `painel.js` | `PlaneGeometry` | `MeshLambert` + textura xadrez (recebe sombra) |
+| `paralelepipedo.js` | `BoxGeometry` | `MeshLambert` (difuso) |
+| `retangulo.js` | `PlaneGeometry` | `MeshBasic`, cor **ou** textura (ecrã e faixa) |
+| `cilindro.js` | `CylinderGeometry` | `MeshLambert`; `MeshPhong` se `brilhante` |
+| `esfera.js` | `SphereGeometry` | `MeshPhong`, branco, `shininess` 90 |
+| `roda.js` | `ExtrudeGeometry` | `MeshPhong`, especular branco, `shininess` 80 (metálica); marcadores `MeshLambert` |
+| `genebra.js` | `ExtrudeGeometry` | `MeshPhong`, reflexo escuro; marcador `MeshLambert` |
 | `eixos.js` | `AxesHelper` + `Sprite` | `depthTest: false` |
 
 ## Constantes de módulo
 
 | Módulo | Constante | Valor |
 |---|---|---|
-| `painel.js` | `TAMANHO`, `CASA` | 32, 1 |
+| `camara.js` | fov | 45° |
+| `luz.js` | `AMBIENTE_INTENSIDADE`, `FOCO_ALTURA_U`, `FOCO_INTENSIDADE` | 0.5, 14, 400 |
+| `luz.js` | `FOCO_ANGULO_GRAUS`, `FOCO_PENUMBRA`, `SOMBRA_RESOLUCAO` | 45, 1, 2048 |
+| `painel.js` | `TAMANHO` | 2000 |
 | `cilindro.js` | `LADOS` | 32 |
-| `esfera.js` | `MERIDIANOS`, `PARALELOS` | 32, 16 |
+| `esfera.js` | `MERIDIANOS`, `PARALELOS` | 16, 12 |
+| `roda.js` | `RODA_BRILHO`, `ALTURA_DENTE` | 80, 0.42 |
+| `genebra.js` | `RANHURAS`, `FRACAO_FUNDO` | 4, 0.414 |
+| `animacao.js` | `VELOCIDADE_RODA_1_GRAUS_POR_SEGUNDO` | -30 |
 
 ## Contrato
 
@@ -71,12 +89,21 @@ degrade.js  --(Texture)-->  cena.js  --(textura:)-->  retangulo.js
 - Parâmetros sempre num objeto, desestruturado na assinatura.
 - Função pública no topo do ficheiro, auxiliares privadas em baixo.
 - Quem devolve mais do que uma peça devolve um `THREE.Group` (`luz`, `eixos`).
+- A animação não vive nos objetos: `criaRoda` só guarda `dentes` e `fase` em
+  `userData`, e é `atualizaRodas` que muda a rotação, chamada pelo loop do `cena.js`.
+
+## Animação
+
+`atualizaRodas` põe a roda 1 a rodar e deriva as outras pela razão de dentes
+(`ω_movida = −ω_motora · N_motora / N_movida`). A de 16 e a de 24 dentes
+partilham o eixo e rodam juntas. A Genebra ainda não se mexe.
 
 ## Pontas soltas
 
-- **O monitor não tem módulo próprio.** É montado no `cena.js` (linhas 28–33) com
-  um `criaParalelepipedo` (moldura) e dois `criaRetangulo` (faixa e ecrã). Mover o
-  monitor obriga a mexer no `x` em três sítios, e o `-8.84` é derivado à mão do `-9`.
-- **O `retangulo.js` passa sempre `{ map: textura, color: cor }`**, com um dos dois
-  a `undefined`. Funciona — o three ignora valores `undefined` — mas deixa um aviso
-  na consola por cada retângulo criado.
+- **O monitor não tem módulo próprio.** É montado no `cena.js` com um
+  `criaParalelepipedo` (moldura) e dois `criaRetangulo` (faixa e ecrã). Mover o
+  monitor obriga a mexer no `x` em três sítios.
+- **Passos dos dentes diferentes** entre rodas que engrenam (ver o cabeçalho do
+  `cena.js`): os dentes sobrepõem-se ao rodar.
+- **Falta** o HUD `t 0.00 s f 000`, o movimento da Genebra, e o bloco de
+  constantes numéricas no topo do `cena.js`.

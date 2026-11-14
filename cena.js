@@ -7,35 +7,99 @@
  * 1. MEDICOES
  * -----------------------------------------------------------------------------
  * Formato: o que | valor | como obtido | confianca
+ * Unidade: 1 ladrilho do chao = 1 unidade da cena. Eixos da cena: o monitor
+ * olha para +X, o lado comprido do tabuleiro corre em Z, Y e a vertical.
+ * (Nas medicoes sobre a imagem o lado comprido era x e o monitor ficava em
+ * z negativo; a conversao e x_cena = z_medido, z_cena = -x_medido.)
  *
- * [POR PREENCHER — as linhas abaixo sao estimativas visuais, nao medicoes.
- *  Substituir por medicoes proprias, ou manter identificadas como estimativas.]
+ * Camara
+ * Campo de visao vertical     | 45 graus (medido 45.2; intervalo 45-46)
+ *                             |   pontos de fuga das linhas do chao em 9
+ *                             |   imagens (0 a 29 s), 6 limpas: 44.8-45.7;
+ *                             |   autocalibracao por homografias do chao ao
+ *                             |   longo da orbita: 46.0; cantos do ecra
+ *                             |   triangulados (t = 0 e 24 s): consistente
+ *                             |   com 45 
+ * Posicao em t = 0 s          | (13.18, 12.42, 6.70)
+ *                             |   triangulacao dos cantos do ecra e do
+ *                             |   tabuleiro nas imagens de 0 s e 24 s 
+ * Alvo do lookAt              | (-0.77, 1.18, 0.01) 
+ * Verificacao                 | cantos do tabuleiro e do ecra da cena,
+ *                             |   projetados com esta camara, ficam a menos
+ *                             |   de ~8 px dos medidos (imagem de 1280x720);
+ *                             |   o canto de baixo, fora da imagem, a ~20 px
  *
- * Proporcao do monitor        | ~1.3 : 1 (largura/altura) | razao medida a olho
- *                             |   sobre a imagem de referencia | BAIXA, estimativa
- * Cores da faixa do espetro   | #e4541f #e89a20 #c9c528 #55cc2a | amostragem
- *                             |   visual da imagem de referencia | BAIXA, estimativa
+ * Monitor (zona clara emissiva do ecra, nao a moldura)
+ * Ecra                        | 7.5 x 3.4-3.47 ladrilhos (razao ~2.2 : 1)
+ *                             |   quatro cantos triangulados, angulos
+ *                             |   89.0 / 89.7 / 90.4 / 90.8, planaridade
+ *                             |   0.16, reprojecao < 1.6 px | ALTA
+ * Posicao                     | centrado no eixo comprido do tabuleiro (desvio
+ *                             |   0.05); ~9.4 ladrilhos atras do centro, ~3
+ *                             |   alem do bordo de tras | MEDIA
+ * Altura                      | centro do ecra a ~4.0 do chao; de 2.3 a 5.7
+ * Inclinacao                  | ~2 graus, dentro do erro: vertical
+ * Orientacao                  | paralelo ao lado comprido, virado a frente
+ * Pixeis medidos (1280x720)   | t = 0 s: (357.3; 66.4) (631.0; 30.9)
+ *                             |   (631.0; 148.0) (381.9; 193.2)
+ *                             |   t = 24 s: (795.8; 41.3) (1054.0; 117.2)
+ *                             |   (1016.3; 258.3) (782.2; 161.2)
+ *                             |   (ordem: sup. esq., sup. dir., inf. dir.,
+ *                             |   inf. esq.) ~0.5-1 px para dentro: a orla
+ *                             |   da textura e suave
  *
- * [POR MEDIR — quando as rodas dentadas existirem:]
- * Numero de dentes de cada roda   | ... | contagem sobre a imagem | ...
- * Razoes de transmissao           | ... | dentes_saida / dentes_entrada | ...
- * Velocidade angular de cada roda | ... graus/s | ... | ...
- * Periodo da roda de Genebra      | ... s | ... | ...
- * Periodo da luz                  | ... s | ... | ...
+ * Tabuleiro (topo, a ~0.18 acima do chao)
+ * Cantos em t = 0 s           | (175.5; 369.5) (843; 216) (1199; 466) +-1 a 3 px
+ *                             |   o da frente-esquerda fica fora da imagem
+ * Cantos em t = 24 s          | (191.5; 328) (585; 192) (1182.5; 517.5) +-1 px
+ *                             |   o da frente-direita fica fora da imagem
+ * Dimensoes                   | ~19.4 x 12.6 ladrilhos (a cena usa 19 x 12.5)
+ * Confianca                   | MEDIA: nenhuma imagem mostra os 4 cantos;
+ *                             |   o 4o foi extrapolado e difere ~6 px do medido
+ *
+ * Cores
+ * Faixa do espetro            | #e4541f #e89a20 #c9c528 #55cc2a | amostragem
+ *                             |   visual da imagem de referencia | BAIXA
+ *
+ * Rodas dentadas (contagem sobre a imagem)
+ * Dentes                      | 20 (roda 1), 12 (roda 2), 24 e 16 (compostas,
+ *                             |   mesmo eixo), 15 (roda 5, a do braco)
+ * Roda de Genebra             | 4 ranhuras
+ * Razoes de transmissao       | dentes_motora / dentes_movida, sentido
+ *                             |   contrario em cada engrenamento:
+ *                             |   1 -> 2: 20/12; 2 -> 16: 12/16; 24 -> 5: 24/15
+ * Velocidade angular          | roda 1: -30 graus/s (anti-horario e positivo);
+ *                             |   roda 2: +50; 16 e 24: -37.5; roda 5: +60
+ *                             |   ESCOLHIDA, nao medida: serve para ver o
+ *                             |   movimento. Medir sobre o video.
+ *
+ * [POR MEDIR]
+ * Periodo da roda de Genebra  | ... s | ... | ...
+ * Periodo da luz              | ... s | ... | ...
  *
  * -----------------------------------------------------------------------------
  * 2. O QUE FICOU POR EXPLICAR
  * -----------------------------------------------------------------------------
- * [POR PREENCHER — o que se observou na cena original e nao se conseguiu
- *  explicar ou reproduzir, e o que se tentou.]
+ * Por reproduzir ate agora: HUD de tempo (t 0.00 s f 000), movimento da roda
+ * de Genebra (a parar e a avancar um quarto de volta a cada passagem do
+ * pino), peca branca e vermelha da roda de 20 dentes.
  *
- * Por reproduzir ate agora: rodas dentadas, roda de Genebra e braco motor,
- * textura de nuvens do ecra, HUD de tempo, e os movimentos.
+ * Passos dos dentes: as rodas que engrenam tem o raio por dente diferente
+ * (1 -> 2: 8 %; 2 -> 16: 13 %; 24 -> 5: 12 %), por isso os dentes sobrepoem-se
+ * ao rodar. As posicoes e as fases foram afinadas a mao para o frame 0. A
+ * alternativa e igualar o passo (raio = passo x dentes / 2 pi) e recalcular
+ * distancias e fases; fica por decidir, depende de como o movimento se vir.
  *
- * Posicao da camara: a imagem de referencia foi tirada de um ponto de vista
- * que nao foi possivel determinar. As posicoes do monitor sao aproximadas
- * por esse motivo. Tentou-se estimar por projecao inversa dos cantos do
- * tabuleiro, sem resultado conclusivo.
+ * Diferencas entre a cena e as medicoes:
+ *  - ecra da cena: 7 x 3.1, a ~1.5-4.6 de altura; medido: 7.5 x 3.4, a 2.3-5.7.
+ *  - tabuleiro da cena: 19 x 12.5; medido: ~19.4 x 12.6.
+ *
+ * Genebra: o pino nao entra nas ranhuras e a relacao r = R = a / raiz(2)
+ * nao se verifica, por isso a Genebra esta parada por agora.
+ *
+ * Camara: a posicao ja nao e estimada a olho. Usa-se a medida acima, com o
+ * fov de 45 graus; a perspetiva do tabuleiro bate com a referencia a menos
+ * de ~8 px nos cantos visiveis.
  *
  * -----------------------------------------------------------------------------
  * 3. FERRAMENTAS
@@ -48,7 +112,8 @@
  *                    calcular projeccoes de coordenadas.
  * Node             — scripts pontuais de calculo, usando Vector3.project() com
  *                    a mesma camara do projeto, para comparar tamanhos
- *                    aparentes e enquadramento.
+ *                    aparentes e enquadramento; e o ajuste da pose da camara
+ *                    aos cantos medidos.
  *
  * Como foi verificado:
  *  - Cada alteracao foi confirmada servindo o modulo pelo Vite e verificando
@@ -75,11 +140,13 @@ import { criaTexturaDegrade } from './objetos/degrade.js'
 import { criaTexturaNuvens } from './objetos/nuvens.js'
 import { criaRoda } from './objetos/roda.js'
 import { criaGenebra } from './objetos/genebra.js'
+import { atualizaRodas } from './objetos/animacao.js'
 
 const cena = new THREE.Scene()
 cena.background = new THREE.Color(0x202030)
 
 const camara = criaCamara({ proporcao: 16 / 9 })
+const relogio = new THREE.Clock()
 
 const renderer = new THREE.WebGLRenderer({ antialias: true })
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -111,9 +178,9 @@ cena.add(
 // monitor: moldura
 cena.add(
   criaParalelepipedo({
-    x: -9.5,
+    x: -10,
     y: 0, // base
-    z: -0.8,
+    z: 0,
     largura: 0.3,
     altura: 5,
     profundidade: 8.5, // a largura vista cai no eixo Z
@@ -124,9 +191,9 @@ cena.add(
 // monitor: faixa do espetro de cor
 cena.add(
   criaRetangulo({
-    x: -9.34,
+    x: -9.7,
     y: 0.4, // base
-    z: -0.8,
+    z: 0,
     largura: 7,
     altura: 0.55,
     rotacaoYGraus: 90,
@@ -139,9 +206,9 @@ cena.add(
 // monitor: ecra
 cena.add(
   criaRetangulo({
-    x: -9.34,
+    x: -9.7,
     y: 1.55, // base
-    z: -0.8,
+    z: 0,
     largura: 7,
     altura: 3.1,
     rotacaoYGraus: 90,
@@ -166,7 +233,7 @@ for (const pilar of [
   )
 }
 
-cena.add(criaEsfera({ x: 1.2, y: 0.1, z: 9.5, raio: 1.5 }))
+cena.add(criaEsfera({ x: 1.2, y: 0.1, z: 9.5, raio: 1.25 }))
 
 // rodas dentadas
 const ELEVACAO_RODAS = 0.1 // quanto todas as rodas estao acima de onde pousariam no tabuleiro
@@ -188,84 +255,79 @@ const EIXO_COMPOSTO_Z = -1.2
 const EIXO_RODA_5_X = 2.6
 const EIXO_RODA_5_Z = -3.2
 //roda ponto vermelho
-cena.add(
-  criaRoda({
-    x: EIXO_RODA_1_X,
-    y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS, // eixo da roda dentada de cima, acima do tabuleiro
-    z: EIXO_RODA_1_Z,
-    dentes: 20,
-    rotacaoYGraus: 90, // fase da roda, em torno do eixo vertical
-    raio: 2.6, // ligeiramente menor que a terceira roda (raio 2.978)
-    cor: 0xdcb04a,
-    espessura: ESPESSURA_RODAS_DENTADAS,
-    pontoCor: 0x98443e,
-  }),
-)
+const roda1 = criaRoda({
+  x: EIXO_RODA_1_X,
+  y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS, // eixo da roda dentada de cima, acima do tabuleiro
+  z: EIXO_RODA_1_Z,
+  dentes: 20,
+  rotacaoYGraus: 90, // fase da roda, em torno do eixo vertical
+  raio: 2.6, // ligeiramente menor que a terceira roda (raio 2.978)
+  cor: 0xdcb04a,
+  espessura: ESPESSURA_RODAS_DENTADAS,
+  pontoCor: 0x98443e,
+})
+cena.add(roda1)
 // roda ponto azul
-cena.add(
-  criaRoda({
-    x: EIXO_RODA_2_X,
-    y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS + 0.02, // um nadinha acima das outras do mesmo plano
-    z: EIXO_RODA_2_Z,
-    dentes: 12,
-    rotacaoYGraus: -32, // fase da roda, em torno do eixo vertical
-    raio: 1.69,
-    cor: 0xbebebe,
-    espessura: ESPESSURA_RODAS_DENTADAS,
-    pontoCor: 0x4474a7,
-  }),
-)
+const roda2 = criaRoda({
+  x: EIXO_RODA_2_X,
+  y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS + 0.02, // um nadinha acima das outras do mesmo plano
+  z: EIXO_RODA_2_Z,
+  dentes: 12,
+  rotacaoYGraus: -32, // fase da roda, em torno do eixo vertical
+  raio: 1.69,
+  cor: 0xbebebe,
+  espessura: ESPESSURA_RODAS_DENTADAS,
+  pontoCor: 0x4474a7,
+})
+cena.add(roda2)
 // roda de baixo, eixo abaixo do tabuleiro, roda de 24 dentes
-cena.add(
-  criaRoda({
-    x: EIXO_COMPOSTO_X,
-    y: Y_RODAS_DENTADAS_DE_BAIXO,
-    z: EIXO_COMPOSTO_Z,
-    dentes: 24,
-    rotacaoYGraus: 22, // fase da roda, em torno do eixo vertical
-    raio: 2.978,
-    cor: 0xdcb04a,
-    espessura: ESPESSURA_RODAS_DENTADAS,
-  }),
-)
+const roda24 = criaRoda({
+  x: EIXO_COMPOSTO_X,
+  y: Y_RODAS_DENTADAS_DE_BAIXO,
+  z: EIXO_COMPOSTO_Z,
+  dentes: 24,
+  rotacaoYGraus: 22, // fase da roda, em torno do eixo vertical
+  raio: 2.978,
+  cor: 0xdcb04a,
+  espessura: ESPESSURA_RODAS_DENTADAS,
+})
+cena.add(roda24)
 // empilhada sobre a de 24: mesmo eixo, por isso rodam juntas
 //roda ponto verde
-cena.add(
-  criaRoda({
-    x: EIXO_COMPOSTO_X,
-    y: Y_RODAS_DENTADAS_DE_BAIXO + ESPESSURA_RODAS_DENTADAS, // assenta na face de cima da de 24
-    z: EIXO_COMPOSTO_Z,
-    dentes: 16,
-    rotacaoYGraus: 30, // fase da roda, em torno do eixo vertical
-    raio: 1.985,
-    cor: 0xdcb04a,
-    pontoCor: 0x447d3b,
-  }),
-)
+const roda16 = criaRoda({
+  x: EIXO_COMPOSTO_X,
+  y: Y_RODAS_DENTADAS_DE_BAIXO + ESPESSURA_RODAS_DENTADAS, // assenta na face de cima da de 24
+  z: EIXO_COMPOSTO_Z,
+  dentes: 16,
+  rotacaoYGraus: 30, // fase da roda, em torno do eixo vertical
+  raio: 1.985,
+  cor: 0xdcb04a,
+  pontoCor: 0x447d3b,
+})
+cena.add(roda16)
 // roda ponto rosa
-cena.add(
-  criaRoda({
-    x: EIXO_RODA_5_X,
-    y: Y_RODAS_DENTADAS_DE_BAIXO,
-    z: EIXO_RODA_5_Z,
-    dentes: 15,
-    rotacaoYGraus: 183, // fase da roda, em torno do eixo vertical
-    raio: 2.09,
-    cor: 0xaeaeb2,
-    espessura: ESPESSURA_RODAS_DENTADAS,
-    pontoCor: 0xb3569c,
-    // Braco motor da roda de Genebra. Numa Genebra de 4 ranhuras o pino
-    // gira a (distancia entre eixos) x sen(45), que da o mesmo valor que
-    // o raio da propria Genebra: r = R = 1.6.
-    // O angulo mede-se a partir da marca rosa, que esta no dente 0:
-    // Esta roda tem 15 dentes, cada um vale 24 graus. O braco fica no
-    // espaco entre dentes: o centro de um vale esta meio dente depois do
-    // centro do dente anterior, por isso 1.5 dentes a partir da marca e o
-    // vale a seguir ao dente 1, o mais longe da bola. Negativo iria para o
-    // outro lado da bola.
-    braco: { raioPino: 1.6, anguloGraus: (1.5 * 360) / 15 },
-  }),
-)
+const roda5 = criaRoda({
+  x: EIXO_RODA_5_X,
+  y: Y_RODAS_DENTADAS_DE_BAIXO,
+  z: EIXO_RODA_5_Z,
+  dentes: 15,
+  rotacaoYGraus: 183, // fase da roda, em torno do eixo vertical
+  raio: 2.09,
+  cor: 0xaeaeb2,
+  espessura: ESPESSURA_RODAS_DENTADAS,
+  pontoCor: 0xb3569c,
+  // Braco motor da roda de Genebra. Numa Genebra de 4 ranhuras o pino
+  // gira a (distancia entre eixos) x sen(45), que da o mesmo valor que
+  // o raio da propria Genebra: r = R = 1.6.
+  // O angulo mede-se a partir da marca rosa, que esta no dente 0:
+  // Esta roda tem 15 dentes, cada um vale 24 graus. O braco fica no
+  // espaco entre dentes: o centro de um vale esta meio dente depois do
+  // centro do dente anterior, por isso 1.5 dentes a partir da marca e o
+  // vale a seguir ao dente 1, o mais longe da bola. Negativo iria para o
+  // outro lado da bola.
+  braco: { raioPino: 1.6, anguloGraus: (1.5 * 360) / 15 },
+})
+cena.add(roda5)
 
 // Roda de Genebra: as ranhuras recebem o pino do braco motor da roda rosa.
 // Fica a 4 unidades do eixo da rosa — distancia que o braco tera de respeitar.
@@ -331,5 +393,13 @@ function ajustaTamanho() {
 }
 
 renderer.setAnimationLoop(() => {
+  atualizaRodas({
+    tempo: relogio.getElapsedTime(),
+    roda1,
+    roda2,
+    roda16,
+    roda24,
+    roda5,
+  })
   renderer.render(cena, camara)
 })

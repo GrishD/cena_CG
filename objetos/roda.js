@@ -84,6 +84,7 @@ export function criaRoda({
   roda.rotation.x = -Math.PI / 2
   roda.rotation.z = (rotacaoYGraus * Math.PI) / 180 // o three usa radianos
   roda.position.set(x, y, z)
+  roda.userData = { dentes, fase: roda.rotation.z } // para a animacao
   roda.castShadow = true
   roda.receiveShadow = true
 
