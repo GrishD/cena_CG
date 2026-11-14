@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { criaCilindro } from './cilindro.js'
+import { criaParalelepipedo } from './paralelepipedo.js'
 import { MARCA_RAIO, MARCA_ESPESSURA } from '../marca.js'
 
 // proporcoes do dente, em fracao do raio exterior
@@ -24,6 +25,19 @@ const BRILHO = 8
 // fixa, e igual em todas. Esta mistura fica a meio: varia so 1.15x.
 const MARCA_FOLGA_FIXA = 0.6
 const MARCA_FOLGA_FRACAO_RAIO = 0.12
+
+// Bandeirinha: haste preta fina com uma barra por cima, metade branca e metade
+// vermelha, ao lado da marca. Filha da roda: gira com ela. As medidas vieram
+// da referencia, em unidades da cena.
+const BANDEIRA_AFASTAMENTO = 0.2 // da marca, para fora (para o lado dos dentes)
+const BANDEIRA_RAIO_HASTE = 0.05
+const BANDEIRA_ALTURA_HASTE = 0.5
+const BANDEIRA_COMPRIMENTO = 0.9 // da barra, metade de cada cor
+const BANDEIRA_LARGURA = 0.32
+const BANDEIRA_ESPESSURA = 0.08
+const BANDEIRA_COR_HASTE = 0x1a1a1a
+const BANDEIRA_COR_BRANCA = 0xf4f4f4
+const BANDEIRA_COR_VERMELHA = 0xe8674c
 
 // Braco motor: pilar preto ao centro, barra por cima e pino na ponta.
 // Tambem entra como filho da roda, por isso gira com ela.
@@ -61,6 +75,7 @@ export function criaRoda({
   cor = 0xc9a227,
   pontoCor,
   braco,
+  bandeira = false,
   rotacaoYGraus = 0,
 }) {
   const roda = new THREE.Mesh(
@@ -93,11 +108,64 @@ export function criaRoda({
   if (pontoCor !== undefined) {
     roda.add(criaPonto({ dentes, raio, espessura, cor: pontoCor }))
   }
+  if (bandeira) {
+    roda.add(criaBandeira({ dentes, raio, espessura }))
+  }
   if (braco !== undefined) {
     roda.add(criaBraco({ dentes, espessura, ...braco }))
   }
 
   return roda
+}
+
+// Haste e barra, no referencial da roda (plano XY, espessura em Z). A haste
+// fica ao lado da marca, junto ao dente 0. A barra fica centrada na haste,
+// ao longo do eixo X da roda (na referencia nao segue o raio): a metade
+// branca de um lado, a vermelha do outro.
+function criaBandeira({ dentes, raio, espessura }) {
+  const bandeira = new THREE.Group()
+  const anguloDente = calculaAnguloDente0({ dentes })
+  const distancia =
+    raio -
+    (MARCA_FOLGA_FIXA + MARCA_FOLGA_FRACAO_RAIO * raio) +
+    BANDEIRA_AFASTAMENTO
+  bandeira.position.set(
+    Math.cos(anguloDente) * distancia,
+    Math.sin(anguloDente) * distancia,
+    espessura,
+  )
+
+  const haste = criaCilindro({
+    x: 0,
+    y: 0,
+    z: 0,
+    raio: BANDEIRA_RAIO_HASTE,
+    altura: BANDEIRA_ALTURA_HASTE,
+    cor: BANDEIRA_COR_HASTE,
+  })
+  haste.rotation.x = Math.PI / 2 // o eixo passa de Y para Z
+  bandeira.add(haste)
+
+  const meio = BANDEIRA_COMPRIMENTO / 2
+  for (const { cor, x } of [
+    { cor: BANDEIRA_COR_BRANCA, x: -meio / 2 },
+    { cor: BANDEIRA_COR_VERMELHA, x: meio / 2 },
+  ]) {
+    const metade = criaParalelepipedo({
+      x,
+      y: 0,
+      z: 0,
+      largura: meio,
+      altura: BANDEIRA_ESPESSURA, // vira-se para Z logo a seguir
+      profundidade: BANDEIRA_LARGURA,
+      cor,
+    })
+    metade.rotation.x = Math.PI / 2
+    metade.position.z = BANDEIRA_ALTURA_HASTE
+    bandeira.add(metade)
+  }
+
+  return bandeira
 }
 
 // Centro do topo do dente 0, em radianos. E onde fica a marca de cor, e a

@@ -57,7 +57,7 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | `retangulo.js` | `criaRetangulo` | `x, y, z, largura, altura, cor, textura, rotacaoYGraus = 0` |
 | `cilindro.js` | `criaCilindro` | `x, y, z, raio, altura, cor, brilhante = false` |
 | `esfera.js` | `criaEsfera` | `x, y, z, raio` |
-| `roda.js` | `criaRoda` | `x, y, z, dentes = 20, raio, espessura = 0.4, cor, pontoCor, braco, rotacaoYGraus = 0` |
+| `roda.js` | `criaRoda` | `x, y, z, dentes = 20, raio, espessura = 0.4, cor, pontoCor, braco, bandeira = false, rotacaoYGraus = 0` |
 | `genebra.js` | `criaGenebra` | `x, y, z, raio, espessura = 0.3, cor, pontoCor, rotacaoYGraus = 0` |
 | `animacoes/rodas.js` | `atualizaRodas` | `tempo, roda1, roda2, roda16, roda24, roda5` |
 | `animacoes/camara.js` | `atualizaCamara` | `camara, progresso` |

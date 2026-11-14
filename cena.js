@@ -109,7 +109,7 @@
  * -----------------------------------------------------------------------------
  * Por reproduzir ate agora: movimento da roda
  * de Genebra (a parar e a avancar um quarto de volta a cada passagem do
- * pino), peca branca e vermelha da roda de 20 dentes.
+ * pino).
  *
  * Passos dos dentes: as rodas que engrenam tem o raio por dente diferente
  * (1 -> 2: 8 %; 2 -> 16: 13 %; 24 -> 5: 12 %), por isso os dentes sobrepoem-se
@@ -307,6 +307,7 @@ const roda1 = criaRoda({
   cor: 0xdcb04a,
   espessura: ESPESSURA_RODAS_DENTADAS,
   pontoCor: 0x98443e,
+  bandeira: true, // haste preta com barra branca e vermelha ao lado da marca
 })
 cena.add(roda1)
 // roda ponto azul
