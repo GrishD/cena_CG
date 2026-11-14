@@ -29,7 +29,7 @@ cena.js  — só montagem, nenhuma geometria
   +-- animacoes/rodas.js ........ atualizaRodas({ tempo, roda1, ... })
   +-- animacoes/camara.js ....... atualizaCamara({ camara, progresso })
   +-- animacoes/genebra.js ...... atualizaGenebra({ genebra, roda5 })
-  +-- animacoes/luz.js .......... atualizaLuz({ luz, tempo })  (por ligar: a luz esta parada)
+  +-- animacoes/luz.js .......... atualizaLuz({ luz, tempo })
   |
   +-- painelInformativo.js ...... criaPainelInformativo(), atualizaPainelInformativo(...)
   +-- degrade.js ................ criaTexturaDegrade({ cores }) -> Texture

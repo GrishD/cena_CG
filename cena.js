@@ -94,6 +94,9 @@
  *                             |   medido, direcao (0.85, 0, -0.53), amplitude
  *                             |   5.7 ladrilhos, periodo 6 s, em t = 0 no
  *                             |   centro a ir para tras-direita | ALTA
+ *                             |   confirmado: sobre o centro em t = 0 e 3 s, atras-direita
+ *                             |   aos 1.5 s, frente-esquerda aos 4.5 s; o minimo de
+ *                             |   luminancia repete-se aos 25.5 s, o que confirma a fase
  * Altura                      | ~5.7 ladrilhos, constante | BAIXA
  * Sombras                     | so os postes e a esfera as projetam, e so o chao as
  *                             |   recebe: o tabuleiro, o monitor e as rodas nao
@@ -177,6 +180,7 @@ import { criaGenebra } from './solidos/genebra.js'
 import { atualizaRodas } from './animacoes/rodas.js'
 import { atualizaCamara } from './animacoes/camara.js'
 import { atualizaGenebra } from './animacoes/genebra.js'
+import { atualizaLuz } from './animacoes/luz.js'
 import { criaPainelInformativo, atualizaPainelInformativo } from './painelInformativo.js'
 
 const cena = new THREE.Scene()
@@ -205,7 +209,8 @@ document.body.appendChild(palco)
 ajustaTamanho()
 
 // montagem da cena
-cena.add(criaLuz())
+const luz = criaLuz()
+cena.add(luz)
 cena.add(criaPainel({ renderer }))
 
 // tabuleiro
@@ -477,5 +482,6 @@ renderer.setAnimationLoop(() => {
     roda5,
   })
   atualizaGenebra({ genebra, roda5 }) // depois das rodas: usa a rotacao da roda 5
+  atualizaLuz({ luz, tempo })
   renderer.render(cena, camara)
 })
