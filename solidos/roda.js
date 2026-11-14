@@ -102,10 +102,8 @@ export function criaRoda({
   roda.rotation.z = (rotacaoYGraus * Math.PI) / 180 // o three usa radianos
   roda.position.set(x, y, z)
   roda.userData = { dentes, fase: roda.rotation.z } // para a animacao
-  // sem sombras: na referencia so os postes e a esfera as projetam, e so o
-  // chao as recebe (o tabuleiro e as rodas ficam sem sombras)
-  roda.castShadow = false
-  roda.receiveShadow = false
+  // sem sombras (castShadow e receiveShadow ficam em false, por omissao): na
+  // referencia so os postes e a esfera as projetam, e so o chao as recebe
 
   if (pontoCor !== undefined) {
     roda.add(criaPonto({ dentes, raio, espessura, cor: pontoCor }))
@@ -262,7 +260,6 @@ function criaBraco({
   pino.position.set(raioPino, 0, topoPino - comprimentoPino)
   grupo.add(pino)
 
-  for (const peca of grupo.children) peca.castShadow = false
   grupo.rotation.z =
     calculaAnguloDente0({ dentes }) + (anguloGraus * Math.PI) / 180
 

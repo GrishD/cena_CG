@@ -258,12 +258,9 @@ const ecra = criaRetangulo({
   textura: criaTexturaNuvens({ cores: ['#d6b87a', '#2a6384', '#e4c88c'] }),
 })
 
-// O monitor nao projeta sombra no chao (na referencia nao ha). Os retangulos
-// ja nascem sem sombra; a moldura e que a projetaria.
-for (const peca of [moldura, faixa, ecra]) {
-  peca.castShadow = false
-  cena.add(peca)
-}
+// O monitor nao projeta sombra no chao: na referencia nao ha, e estes solidos
+// nascem sem sombras.
+cena.add(moldura, faixa, ecra)
 
 // pilares
 for (const pilar of [

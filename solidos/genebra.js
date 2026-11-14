@@ -50,8 +50,6 @@ export function criaGenebra({
   genebra.rotation.z = (rotacaoYGraus * Math.PI) / 180 // o three usa radianos
   genebra.position.set(x, y, z)
   genebra.userData = { raio, fase: genebra.rotation.z } // para a animacao
-  genebra.castShadow = false // ver roda.js
-  genebra.receiveShadow = false
 
   if (pontoCor !== undefined) {
     genebra.add(criaPonto({ raio, espessura, cor: pontoCor }))
@@ -79,7 +77,6 @@ function criaPonto({ raio, espessura, cor }) {
     Math.sin(anguloPonto) * raio * PONTO_FRACAO_RAIO,
     espessura + MARCA_ESPESSURA / 2,
   )
-  ponto.castShadow = false
   return ponto
 }
 

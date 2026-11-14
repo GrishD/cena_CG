@@ -32,7 +32,6 @@ export function criaLuz() {
   const brilho = criaLuzPontual({
     intensidade: BRILHO_INTENSIDADE,
     decay: BRILHO_DECAY,
-    sombra: false,
   })
   luz.add(base, brilho)
   // para a animacao mexer nas duas luzes e partir do centro
@@ -44,7 +43,7 @@ export function criaLuz() {
 // PointLight: emite em todas as direcoes, por isso a sombra e um mapa em cubo
 // (6 passagens por imagem). As sombras divergem a partir do ponto, como na
 // referencia.
-function criaLuzPontual({ intensidade, decay, sombra }) {
+function criaLuzPontual({ intensidade, decay, sombra = false }) {
   const luzPontual = new THREE.PointLight(
     LUZ_COR,
     intensidade,
