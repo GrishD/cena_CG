@@ -15,7 +15,7 @@ export function criaCamara({ proporcao }) {
   // abaixo disso o raio de cima do enquadramento aponta acima da horizontal,
   // nunca toca o chao, e fica sempre uma faixa de fundo no topo da imagem.
   // Estes 33.7 graus deixam margem sem a vista ficar demasiado a pique.
-  camara.position.set(1, 30, 0)
+  camara.position.set(30, 10, 5)
   camara.lookAt(0, 0, 0) // centro do tabuleiro
 
   return camara

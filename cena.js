@@ -125,9 +125,9 @@ cena.add(
 cena.add(
   criaRetangulo({
     x: -9.34,
-    y: 0.175, // base
+    y: 0.4, // base
     z: -0.8,
-    largura: 6.6,
+    largura: 7,
     altura: 0.55,
     rotacaoYGraus: 90,
     textura: criaTexturaDegrade({
@@ -142,7 +142,7 @@ cena.add(
     x: -9.34,
     y: 1.55, // base
     z: -0.8,
-    largura: 6.6,
+    largura: 7,
     altura: 3.1,
     rotacaoYGraus: 90,
     textura: criaTexturaNuvens({ cores: ['#d8c48a', '#2d6b9c'] }),
@@ -169,11 +169,12 @@ for (const pilar of [
 cena.add(criaEsfera({ x: 1.2, y: 0.1, z: 9.5, raio: 1.5 }))
 
 // rodas dentadas
-const ELEVACAO_RODAS = 0.8 // quanto todas as rodas estao acima de onde pousariam no tabuleiro
-const Y_RODAS_DENTADAS_DE_CIMA = 0.3 + ELEVACAO_RODAS // eixo das rodas dentadas, acima do tabuleiro
-const ESPESSURA_RODAS_DENTADAS = 0.3 // espessura de cada roda dentada, no eixo Y
-const Y_RODAS_DENTADAS_DE_BAIXO =
-  ESPESSURA_RODAS_DENTADAS / 2 + ALTURA_TABULEIRO / 2 + ELEVACAO_RODAS // eixo da roda dentada de baixo, abaixo do tabuleiro
+const ELEVACAO_RODAS = 0.1 // quanto todas as rodas estao acima de onde pousariam no tabuleiro
+const ESPESSURA_RODAS_DENTADAS = 0.2 // espessura de cada roda dentada, no eixo Y
+// Base das rodas de baixo: o topo do tabuleiro, mais a elevacao. As de cima
+// assentam em cima destas, a uma espessura de distancia.
+const Y_RODAS_DENTADAS_DE_BAIXO = ALTURA_TABULEIRO + ELEVACAO_RODAS
+const Y_RODAS_DENTADAS_DE_CIMA = ALTURA_TABULEIRO + ELEVACAO_RODAS
 
 // Eixo de cada roda. Tanto a roda como o seu ponto de cor leem daqui,
 // por isso nao e possivel deixar o ponto para tras ao mover a roda.
@@ -270,12 +271,15 @@ cena.add(
 // Fica a 4 unidades do eixo da rosa — distancia que o braco tera de respeitar.
 const EIXO_GENEBRA_X = 1.876
 const EIXO_GENEBRA_Z = -5.7
+// A Genebra fica um pouco acima do plano das rodas de cima: o pilar dela
+// cresce o mesmo, porque vai do tabuleiro ate a sua base.
+const ALTURA_EXTRA_GENEBRA = 0.3
 cena.add(
   criaGenebra({
     x: EIXO_GENEBRA_X,
     // plano de cima: o braco assenta no topo da roda rosa, e o pino
     // so alcanca as ranhuras se a genebra estiver a essa altura
-    y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS,
+    y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS + ALTURA_EXTRA_GENEBRA,
     z: EIXO_GENEBRA_Z,
     espessura: ESPESSURA_RODAS_DENTADAS,
     rotacaoYGraus: 45, // fase da roda, em torno do eixo vertical
@@ -295,7 +299,11 @@ cena.add(
     y: ALTURA_TABULEIRO,
     z: EIXO_GENEBRA_Z,
     raio: PILAR_GENEBRA_RAIO,
-    altura: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS - ALTURA_TABULEIRO,
+    altura:
+      Y_RODAS_DENTADAS_DE_CIMA +
+      ESPESSURA_RODAS_DENTADAS +
+      ALTURA_EXTRA_GENEBRA -
+      ALTURA_TABULEIRO,
     cor: 0x1a1a1a, // preto
   }),
 )
