@@ -97,6 +97,9 @@
  *                             |   confirmado: sobre o centro em t = 0 e 3 s, atras-direita
  *                             |   aos 1.5 s, frente-esquerda aos 4.5 s; o minimo de
  *                             |   luminancia repete-se aos 25.5 s, o que confirma a fase
+ *                             |   Pausa: para de repente aos 12.0 s (sobre o centro) e retoma
+ *                             |   aos 24.0 s na mesma fase (pausa de 2 periodos); so a luz
+ *                             |   para, as rodas e a Genebra continuam
  * Altura                      | ~5.7 ladrilhos, constante | BAIXA
  * Sombras                     | so os postes e a esfera as projetam, e so o chao as
  *                             |   recebe: o tabuleiro, o monitor e as rodas nao
