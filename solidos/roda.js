@@ -53,11 +53,9 @@ const BRACO_BARRA_ESPESSURA = 0.12
 // Genebra). Com 1.55 chegava a borda dela, que ficava a ~2.6 do eixo: era de
 // mais, so se usa um quarto.
 const BRACO_BARRA_RECUO = 0.4
-const BRACO_PINO_RAIO = 0.12
-// Altura do pino em fracao da altura do pilar em que a barra gira. Medido na
-// referencia: o pino desce cerca de 45 px, o pilar cerca de 80 px, logo ~55%.
-const BRACO_PINO_FRACAO_DO_PILAR = 0.55
-const BRACO_PINO_ENCURTA = 0.08 // o pino comeca na barra; antes assomava isto por cima
+// Metade da largura das ranhuras da Genebra (0.16 do raio 1.672, ver genebra.js):
+// o pino cabe na ranhura sem folga nem aperto.
+const BRACO_PINO_RAIO = 0.13
 
 // Reparticao do passo angular de cada dente: sobe, topo, desce, vale.
 // A base do dente (0 a DESCE, 61%) e um pouco mais estreita que o vale, para
@@ -117,6 +115,12 @@ export function criaRoda({
   }
   if (braco !== undefined) {
     roda.add(criaBraco({ dentes, espessura, ...braco }))
+    // para a animacao da Genebra saber onde fica o pino, em torno do eixo
+    roda.userData.braco = {
+      raio: braco.raioPino,
+      angulo:
+        calculaAnguloDente0({ dentes }) + ((braco.anguloGraus ?? 0) * Math.PI) / 180,
+    }
   }
 
   return roda
@@ -185,6 +189,7 @@ function criaBraco({
   dentes,
   espessura,
   raioPino,
+  alturaFundoPino, // z do fundo do pino, a partir da base da roda (como a barra)
   anguloGraus = 0,
   corBarra = 0xe8e8e8, // branco
   corPilar = 0x6a6a6e, // cinzento escuro, nao preto
@@ -201,7 +206,6 @@ function criaBraco({
   const topoPilar = topoBarra + BRACO_CABECA_ESPESSURA
 
   // pilar central: da face de cima da roda ate ao topo da barra
-  const alturaPilar = topoPilar - espessura
   const pilar = criaCilindro({
     x: 0,
     y: 0,
@@ -241,11 +245,10 @@ function criaBraco({
   barra.position.set((raioPino - BRACO_BARRA_RECUO) / 2, 0, zBarra)
   grupo.add(barra)
 
-  // pino na ponta: comeca na face de cima da barra e desce ate ao plano da
-  // roda de Genebra, onde ja chegava antes de encurtar
+  // pino na ponta: comeca na face de cima da barra e desce ate alturaFundoPino,
+  // que passa um pouco da face de baixo da roda de Genebra
   const topoPino = topoBarra
-  const comprimentoPino =
-    alturaPilar * BRACO_PINO_FRACAO_DO_PILAR - BRACO_PINO_ENCURTA
+  const comprimentoPino = topoBarra - alturaFundoPino
   const pino = criaCilindro({
     x: 0,
     y: 0,

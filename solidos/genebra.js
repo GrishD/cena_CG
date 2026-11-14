@@ -49,6 +49,7 @@ export function criaGenebra({
   genebra.rotation.x = -Math.PI / 2
   genebra.rotation.z = (rotacaoYGraus * Math.PI) / 180 // o three usa radianos
   genebra.position.set(x, y, z)
+  genebra.userData = { raio, fase: genebra.rotation.z } // para a animacao
   genebra.castShadow = false // ver roda.js
   genebra.receiveShadow = false
 

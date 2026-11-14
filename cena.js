@@ -107,9 +107,9 @@
  * -----------------------------------------------------------------------------
  * 2. O QUE FICOU POR EXPLICAR
  * -----------------------------------------------------------------------------
- * Por reproduzir ate agora: movimento da roda
- * de Genebra (a parar e a avancar um quarto de volta a cada passagem do
- * pino).
+ * Por medir: em que instantes a roda de Genebra avanca no video. Hoje avanca
+ * um quarto de volta a cada volta da roda rosa (6 s), pelo que decorre da
+ * fase das rodas em t = 0 e nao de uma medicao.
  *
  * Passos dos dentes: as rodas que engrenam tem o raio por dente diferente
  * (1 -> 2: 8 %; 2 -> 16: 13 %; 24 -> 5: 12 %), por isso os dentes sobrepoem-se
@@ -122,8 +122,14 @@
  *    5.70, barra a 1.1 abaixo). A posicao em X do monitor ficou como estava.
  *  - tabuleiro da cena: 19 x 12.5; medido: ~19.4 x 12.6.
  *
- * Genebra: o pino nao entra nas ranhuras e a relacao r = R = a / raiz(2)
- * nao se verifica, por isso a Genebra esta parada por agora.
+ * Genebra: o pino do braco (raio 0.13, a largura da ranhura) desce ate 0.05 abaixo
+ * da face de baixo da Genebra. O braco mede r = 1.84 = a / raiz(2), com a = 2.6:
+ * a relacao ideal de uma Genebra de 4 ranhuras, em que o pino varre 89.4 graus
+ * e a Genebra arranca e para sem solavancos (7 a 146 graus/s, 1.3 s por passo).
+ * Posicao da Genebra: a mesma linha do eixo X da roda rosa, a r x raiz(2) = 2.6 dela,
+ * com a orientacao de t = 0 (45 graus): o pino entra na ranhura a 315 e a
+ * Genebra deixa-a a 225. Primeiro passo entre os 2.67 s e os 3.99 s. A posicao
+ * medida na referencia era (1.876, -5.7); mudou 0.72 em x, para o engate ser exato.
  *
  * Camara: a posicao ja nao e estimada a olho. Usa-se a medida acima, com o
  * fov de 45 graus; a perspetiva do tabuleiro bate com a referencia a menos
@@ -170,6 +176,7 @@ import { criaRoda } from './solidos/roda.js'
 import { criaGenebra } from './solidos/genebra.js'
 import { atualizaRodas } from './animacoes/rodas.js'
 import { atualizaCamara } from './animacoes/camara.js'
+import { atualizaGenebra } from './animacoes/genebra.js'
 import { criaPainelInformativo, atualizaPainelInformativo } from './painelInformativo.js'
 
 const cena = new THREE.Scene()
@@ -177,7 +184,7 @@ cena.background = new THREE.Color(0x202030)
 
 const camara = criaCamara({ proporcao: 16 / 9 })
 const relogio = new THREE.Clock()
-const PARAR_NO_T0 = true // true: tudo fica em t = 0, para comparar com a referencia
+const PARAR_NO_T0 = false // true: tudo fica em t = 0, para comparar com a referencia
 const DURACAO_VIDEO_S = 30 // f 000 a f 899, a 30 fps: ao chegar ao fim, recomeca
 const INICIO_CAMARA_S = 12.05 // a orbita da camara: antes fica parada no inicio,
 const DURACAO_CAMARA_S = 12 // e termina aos 24.05 s, onde fica parada ate ao fim
@@ -296,6 +303,26 @@ const EIXO_COMPOSTO_X = -1.70
 const EIXO_COMPOSTO_Z = -1.2
 const EIXO_RODA_5_X = 2.6
 const EIXO_RODA_5_Z = -3.2
+// Genebra: eixo e altura. Ficam aqui em cima porque o pino do braco da roda 5
+// desce ate a roda de Genebra, e precisa de saber onde ela esta.
+// Posicao: a roda de Genebra de 4 ranhuras so engata bem se a distancia entre
+// eixos for raio do pino x raiz(2), e se a linha entre os eixos for paralela
+// a um dos eixos da cena: com a Genebra a 45 graus, as ranhuras ficam entao a
+// meio caminho dessa linha e o pino entra nelas de topo. Fica atras da roda 5,
+// do lado do -Z (a direita na imagem), com a orientacao que tinha em t = 0.
+const RAIO_PINO_BRACO = 1.84
+const DISTANCIA_GENEBRA = RAIO_PINO_BRACO * Math.SQRT2
+const EIXO_GENEBRA_X = EIXO_RODA_5_X
+const EIXO_GENEBRA_Z = EIXO_RODA_5_Z - DISTANCIA_GENEBRA
+const ALTURA_EXTRA_GENEBRA = 0.4
+// z da face de baixo da Genebra, a partir da base da roda 5 (o z local, que
+// e o mesmo da barra do braco)
+const Z_BASE_GENEBRA_NA_RODA_5 =
+  Y_RODAS_DENTADAS_DE_CIMA +
+  ESPESSURA_RODAS_DENTADAS +
+  ALTURA_EXTRA_GENEBRA -
+  Y_RODAS_DENTADAS_DE_BAIXO
+const PINO_ABAIXO_DA_GENEBRA = 0.05 // quanto o pino passa da face de baixo
 //roda ponto vermelho
 const roda1 = criaRoda({
   x: EIXO_RODA_1_X,
@@ -368,29 +395,27 @@ const roda5 = criaRoda({
   // centro do dente anterior, a 1.5, 2.5, 3.5... dentes da marca. Usa-se o de
   // 2.5 dentes: em t = 0 a referencia tem o braco quase horizontal, para a
   // esquerda, e o de 1.5 apontava uns 20 graus mais para tras.
-  braco: { raioPino: 1.63, anguloGraus: (2.5 * 360) / 15 },
+  braco: {
+    raioPino: RAIO_PINO_BRACO,
+    alturaFundoPino: Z_BASE_GENEBRA_NA_RODA_5 - PINO_ABAIXO_DA_GENEBRA,
+    anguloGraus: (2.5 * 360) / 15,
+  },
 })
 cena.add(roda5)
 
 // Roda de Genebra: as ranhuras recebem o pino do braco motor da roda rosa.
-// Fica a 4 unidades do eixo da rosa — distancia que o braco tera de respeitar.
-const EIXO_GENEBRA_X = 1.876
-const EIXO_GENEBRA_Z = -5.7
-// A Genebra fica um pouco acima do plano das rodas de cima: o pilar dela
-// cresce o mesmo, porque vai do tabuleiro ate a sua base.
-const ALTURA_EXTRA_GENEBRA = 0.3
-cena.add(
-  criaGenebra({
-    x: EIXO_GENEBRA_X,
-    // plano de cima: o braco assenta no topo da roda rosa, e o pino
-    // so alcanca as ranhuras se a genebra estiver a essa altura
-    y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS + ALTURA_EXTRA_GENEBRA,
-    z: EIXO_GENEBRA_Z,
-    espessura: ESPESSURA_RODAS_DENTADAS,
-    rotacaoYGraus: 45, // fase da roda, em torno do eixo vertical
-    pontoCor: 0xa37043, // laranja
-  }),
-)
+// Fica a DISTANCIA_GENEBRA (~2.6) do eixo da rosa, o que o braco tem de respeitar.
+const genebra = criaGenebra({
+  x: EIXO_GENEBRA_X,
+  // plano de cima: o braco assenta no topo da roda rosa, e o pino
+  // so alcanca as ranhuras se a genebra estiver a essa altura
+  y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS + ALTURA_EXTRA_GENEBRA,
+  z: EIXO_GENEBRA_Z,
+  espessura: ESPESSURA_RODAS_DENTADAS,
+  rotacaoYGraus: 45, // fase da roda, em torno do eixo vertical
+  pontoCor: 0xa37043, // laranja
+})
+cena.add(genebra)
 
 // Pilar da roda de Genebra: e o eixo em torno do qual ela gira, e tambem
 // o que a segura — por baixo dela so ha ar ate ao tabuleiro.
@@ -454,5 +479,6 @@ renderer.setAnimationLoop(() => {
     roda24,
     roda5,
   })
+  atualizaGenebra({ genebra, roda5 }) // depois das rodas: usa a rotacao da roda 5
   renderer.render(cena, camara)
 })

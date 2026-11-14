@@ -28,6 +28,7 @@ cena.js  — só montagem, nenhuma geometria
   |
   +-- animacoes/rodas.js ........ atualizaRodas({ tempo, roda1, ... })
   +-- animacoes/camara.js ....... atualizaCamara({ camara, progresso })
+  +-- animacoes/genebra.js ...... atualizaGenebra({ genebra, roda5 })
   +-- animacoes/luz.js .......... atualizaLuz({ luz, tempo })  (por ligar: a luz esta parada)
   |
   +-- painelInformativo.js ...... criaPainelInformativo(), atualizaPainelInformativo(...)
@@ -61,6 +62,7 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | `genebra.js` | `criaGenebra` | `x, y, z, raio, espessura = 0.3, cor, pontoCor, rotacaoYGraus = 0` |
 | `animacoes/rodas.js` | `atualizaRodas` | `tempo, roda1, roda2, roda16, roda24, roda5` |
 | `animacoes/camara.js` | `atualizaCamara` | `camara, progresso` |
+| `animacoes/genebra.js` | `atualizaGenebra` | `genebra, roda5` |
 | `animacoes/luz.js` | `atualizaLuz` | `luz, tempo` |
 | `painelInformativo.js` (raiz) | `criaPainelInformativo`, `atualizaPainelInformativo` | —, `painelInformativo, tempo` |
 | `eixos.js` | `criaEixos` | `tamanho` |
@@ -111,7 +113,8 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 
 `atualizaRodas` põe a roda 1 a rodar e deriva as outras pela razão de dentes
 (`ω_movida = −ω_motora · N_motora / N_movida`). A de 16 e a de 24 dentes
-partilham o eixo e rodam juntas. A Genebra ainda não se mexe.
+partilham o eixo e rodam juntas. A Genebra avança um quarto de volta de cada
+vez que o pino da roda 5 passa por ela (`animacoes/genebra.js`).
 
 ## Pontas soltas
 
@@ -120,5 +123,5 @@ partilham o eixo e rodam juntas. A Genebra ainda não se mexe.
   monitor obriga a mexer no `x` em três sítios.
 - **Passos dos dentes diferentes** entre rodas que engrenam (ver o cabeçalho do
   `cena.js`): os dentes sobrepõem-se ao rodar.
-- **Falta** o movimento da Genebra e o bloco de
+- **Falta** o bloco de
   constantes numéricas no topo do `cena.js`.
