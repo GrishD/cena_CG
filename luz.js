@@ -1,43 +1,50 @@
 import * as THREE from 'three'
 
+const AMBIENTE_COR = 0xaec3ff // azulada e fraca: so evita o lado escuro preto
 const AMBIENTE_INTENSIDADE = 0.5
-const FOCO_ALTURA_U = 14
-const FOCO_INTENSIDADE = 400 // candela: cai com o quadrado da distancia
-// Luz dispersa, mas com foco no centro: cone largo, para chegar a todo o
-// tabuleiro, e penumbra maxima (1), para a intensidade descer suavemente
-// desde o centro em vez de acabar num corte. A 45 graus as bordas ficam a
-// ~1/9 do centro (a 51 eram 1/3; com penumbra 0.3 ficavam a 0.9 e a luz
-// parecia chapada). Mais apertado que isto a esfera deixa de ter brilho.
-const FOCO_ANGULO_GRAUS = 45 // meia-abertura do cone, em graus
-const FOCO_PENUMBRA = 1 // 0 corta a direito, 1 esbate ate ao centro
+const LUZ_COR = 0xfff4e0 // branca, ligeiramente quente
+// Posicao em t = 0: por cima do centro da oscilacao (ver animacoes/luz.js).
+const LUZ_X = 0.44
+const LUZ_ALTURA_U = 7 // confianca baixa: medida a olho
+const LUZ_Z = 0.42
+// candela: cai com o quadrado da distancia (decay 2). Uma PointLight nao tem
+// cone: o "foco" no centro vem so de o centro ficar mais perto do ponto do
+// que os cantos do tabuleiro.
+const LUZ_INTENSIDADE = 210
+const LUZ_DECAY = 2
 const SOMBRA_RESOLUCAO = 2048
 
 // Num Group para o cena.js ter uma linha so. O grupo nao afeta a iluminacao.
 export function criaLuz() {
   const luz = new THREE.Group()
 
-  // sem direcao nem sombra: so evita que o lado escuro fique preto
-  luz.add(new THREE.AmbientLight(0xffffff, AMBIENTE_INTENSIDADE))
+  luz.add(new THREE.AmbientLight(AMBIENTE_COR, AMBIENTE_INTENSIDADE))
 
-  // SpotLight e nao PointLight: da a poca de luz e as sombras com um render
-  // por imagem, contra os seis que uma PointLight precisaria (cubo).
-  const foco = new THREE.SpotLight(
-    0xffffff,
-    FOCO_INTENSIDADE,
-    0, // distancia 0 = sem corte
-    (FOCO_ANGULO_GRAUS * Math.PI) / 180, // o three usa radianos
-    FOCO_PENUMBRA,
-  )
-  foco.position.set(0, FOCO_ALTURA_U, 0)
-
-  foco.castShadow = true
-  foco.shadow.mapSize.set(SOMBRA_RESOLUCAO, SOMBRA_RESOLUCAO)
-  foco.shadow.camera.near = 1
-  foco.shadow.camera.far = FOCO_ALTURA_U * 3
-  foco.shadow.normalBias = 0.02 // evita riscas de sombra (shadow acne)
-
-  luz.add(foco)
-  luz.add(foco.target) // alvo na origem: aponta a pique
+  const luzPontual = criaLuzPontual()
+  luz.add(luzPontual)
+  // para a animacao mexer so na luz pontual e partir do centro
+  luz.userData = { luzPontual, centro: luzPontual.position.clone() }
 
   return luz
+}
+
+// PointLight: emite em todas as direcoes, por isso a sombra e um mapa em cubo
+// (6 passagens por imagem, contra 1 da SpotLight). Em troca, as sombras
+// divergem a partir do ponto, como na referencia.
+function criaLuzPontual() {
+  const luzPontual = new THREE.PointLight(
+    LUZ_COR,
+    LUZ_INTENSIDADE,
+    0, // distancia 0 = sem corte
+    LUZ_DECAY,
+  )
+  luzPontual.position.set(LUZ_X, LUZ_ALTURA_U, LUZ_Z)
+
+  luzPontual.castShadow = true
+  luzPontual.shadow.mapSize.set(SOMBRA_RESOLUCAO, SOMBRA_RESOLUCAO)
+  luzPontual.shadow.camera.near = 1
+  luzPontual.shadow.camera.far = 40 // alcanca o chao e os postes ao longe
+  luzPontual.shadow.normalBias = 0.02 // evita riscas de sombra (shadow acne)
+
+  return luzPontual
 }

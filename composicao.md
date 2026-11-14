@@ -28,6 +28,7 @@ cena.js  — só montagem, nenhuma geometria
   |
   +-- animacoes/rodas.js ........ atualizaRodas({ tempo, roda1, ... })
   +-- animacoes/camara.js ....... atualizaCamara({ camara, progresso })
+  +-- animacoes/luz.js .......... atualizaLuz({ luz, tempo })  (por ligar: a luz esta parada)
   |
   +-- painelInformativo.js ...... criaPainelInformativo(), atualizaPainelInformativo(...)
   +-- degrade.js ................ criaTexturaDegrade({ cores }) -> Texture
@@ -60,6 +61,7 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | `genebra.js` | `criaGenebra` | `x, y, z, raio, espessura = 0.3, cor, pontoCor, rotacaoYGraus = 0` |
 | `animacoes/rodas.js` | `atualizaRodas` | `tempo, roda1, roda2, roda16, roda24, roda5` |
 | `animacoes/camara.js` | `atualizaCamara` | `camara, progresso` |
+| `animacoes/luz.js` | `atualizaLuz` | `luz, tempo` |
 | `painelInformativo.js` (raiz) | `criaPainelInformativo`, `atualizaPainelInformativo` | —, `painelInformativo, tempo` |
 | `eixos.js` | `criaEixos` | `tamanho` |
 | `degrade.js` | `criaTexturaDegrade` | `cores` (array de CSS) |
@@ -83,8 +85,9 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | Módulo | Constante | Valor |
 |---|---|---|
 | `camara.js` | fov | 45° |
-| `luz.js` | `AMBIENTE_INTENSIDADE`, `FOCO_ALTURA_U`, `FOCO_INTENSIDADE` | 0.5, 14, 400 |
-| `luz.js` | `FOCO_ANGULO_GRAUS`, `FOCO_PENUMBRA`, `SOMBRA_RESOLUCAO` | 45, 1, 2048 |
+| `luz.js` | `AMBIENTE_INTENSIDADE`, `LUZ_ALTURA_U`, `LUZ_INTENSIDADE`, `LUZ_DECAY` | 0.5, 7, 210, 2 |
+| `luz.js` | `SOMBRA_RESOLUCAO` | 2048 |
+| `animacoes/luz.js` | `AMPLITUDE_U`, `PERIODO_S` | 5.7, 6 |
 | `painel.js` | `TAMANHO` | 2000 |
 | `cilindro.js` | `LADOS` | 32 |
 | `esfera.js` | `MERIDIANOS`, `PARALELOS` | 16, 12 |

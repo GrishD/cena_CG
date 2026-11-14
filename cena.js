@@ -81,9 +81,19 @@
  *                             |   ESCOLHIDA, nao medida: serve para ver o
  *                             |   movimento. Medir sobre o video.
  *
+ * Luz
+ * Tipo                        | PointLight branca ou ligeiramente quente,
+ *                             |   decay 2, com sombras; mais uma AmbientLight
+ *                             |   azulada e fraca de preenchimento
+ * Trajetoria horizontal       | oscila numa reta: centro (x -0.42, z 0.44)
+ *                             |   medido, direcao (0.85, 0, -0.53), amplitude
+ *                             |   5.7 ladrilhos, periodo 6 s, em t = 0 no
+ *                             |   centro a ir para tras-direita | ALTA
+ * Altura                      | ~7 ladrilhos, constante | BAIXA
+ * Intensidade                 | ajustada a olho: o amarelo das rodas satura no centro
+ *
  * [POR MEDIR]
  * Periodo da roda de Genebra  | ... s | ... | ...
- * Periodo da luz              | ... s | ... | ...
  *
  * -----------------------------------------------------------------------------
  * 2. O QUE FICOU POR EXPLICAR
@@ -158,6 +168,7 @@ cena.background = new THREE.Color(0x202030)
 
 const camara = criaCamara({ proporcao: 16 / 9 })
 const relogio = new THREE.Clock()
+const PARAR_NO_T0 = true // true: tudo fica em t = 0, para comparar com a referencia
 const DURACAO_VIDEO_S = 30 // f 000 a f 899, a 30 fps: ao chegar ao fim, recomeca
 const INICIO_CAMARA_S = 12.05 // a orbita da camara: antes fica parada no inicio,
 const DURACAO_CAMARA_S = 12 // e termina aos 24.05 s, onde fica parada ate ao fim
@@ -196,45 +207,46 @@ cena.add(
 )
 
 // monitor: moldura
-cena.add(
-  criaParalelepipedo({
-    x: -10,
-    y: 0, // base
-    z: 0,
-    largura: 0.3,
-    altura: 5.95, // topo do ecra (5.7) mais 0.25 de moldura
-    profundidade: 8.5, // a largura vista cai no eixo Z: 7.5 de ecra e 0.5 de moldura de cada lado
-    cor: 0x555555, // cinzento medio
-  }),
-)
+const moldura = criaParalelepipedo({
+  x: -10,
+  y: 0, // base
+  z: 0,
+  largura: 0.3,
+  altura: 5.95, // topo do ecra (5.7) mais 0.25 de moldura
+  profundidade: 8.5, // a largura vista cai no eixo Z: 7.5 de ecra e 0.5 de moldura de cada lado
+  cor: 0x555555, // cinzento medio
+})
 
 // monitor: faixa do espetro de cor
-cena.add(
-  criaRetangulo({
-    x: -9.7,
-    y: 0.42, // base: o topo (1.15) fica 1.1 abaixo do ecra
-    z: 0,
-    largura: 7.5, // a mesma do ecra
-    altura: 0.81,
-    rotacaoYGraus: 90,
-    textura: criaTexturaDegrade({
-      cores: ['#e4541f', '#e89a20', '#c9c528', '#55cc2a'],
-    }),
+const faixa = criaRetangulo({
+  x: -9.7,
+  y: 0.42, // base: o topo (1.15) fica 1.1 abaixo do ecra
+  z: 0,
+  largura: 7.5, // a mesma do ecra
+  altura: 0.81,
+  rotacaoYGraus: 90,
+  textura: criaTexturaDegrade({
+    cores: ['#e4541f', '#e89a20', '#c9c528', '#55cc2a'],
   }),
-)
+})
 
 // monitor: ecra
-cena.add(
-  criaRetangulo({
-    x: -9.7,
-    y: 2.26, // base
-    z: 0,
-    largura: 7.5,
-    altura: 3.44,
-    rotacaoYGraus: 90,
-    textura: criaTexturaNuvens({ cores: ['#d8c48a', '#2d6b9c'] }),
-  }),
-)
+const ecra = criaRetangulo({
+  x: -9.7,
+  y: 2.26, // base
+  z: 0,
+  largura: 7.5,
+  altura: 3.44,
+  rotacaoYGraus: 90,
+  textura: criaTexturaNuvens({ cores: ['#d8c48a', '#2d6b9c'] }),
+})
+
+// O monitor nao projeta sombra no chao (na referencia nao ha). Os retangulos
+// ja nascem sem sombra; a moldura e que a projetaria.
+for (const peca of [moldura, faixa, ecra]) {
+  peca.castShadow = false
+  cena.add(peca)
+}
 
 // pilares
 for (const pilar of [
@@ -414,7 +426,7 @@ function ajustaTamanho() {
 }
 
 renderer.setAnimationLoop(() => {
-  const tempo = relogio.getElapsedTime() % DURACAO_VIDEO_S
+  const tempo = PARAR_NO_T0 ? 0 : relogio.getElapsedTime() % DURACAO_VIDEO_S
   atualizaPainelInformativo({ painelInformativo, tempo })
   atualizaCamara({
     camara,
