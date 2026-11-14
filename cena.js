@@ -154,6 +154,7 @@ cena.background = new THREE.Color(0x202030)
 const camara = criaCamara({ proporcao: 16 / 9 })
 const relogio = new THREE.Clock()
 const DURACAO_VIDEO_S = 30 // f 000 a f 899, a 30 fps: ao chegar ao fim, recomeca
+const DURACAO_CAMARA_S = 12 // a orbita da camara; depois fica parada no fim
 
 const renderer = new THREE.WebGLRenderer({ antialias: true })
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -409,7 +410,7 @@ function ajustaTamanho() {
 renderer.setAnimationLoop(() => {
   const tempo = relogio.getElapsedTime() % DURACAO_VIDEO_S
   atualizaPainelInformativo({ painelInformativo, tempo })
-  atualizaCamara({ camara, progresso: tempo / DURACAO_VIDEO_S })
+  atualizaCamara({ camara, progresso: Math.min(tempo / DURACAO_CAMARA_S, 1) })
   atualizaRodas({
     tempo,
     roda1,

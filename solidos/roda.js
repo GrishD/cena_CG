@@ -8,8 +8,8 @@ import { MARCA_RAIO, MARCA_ESPESSURA } from '../marca.js'
 const ALTURA_DENTE = 0.42
 const FRACAO_FURO = 0.06 // furo do eixo
 
-// Rodas metalicas: reflexo especular branco e concentrado.
-const RODA_BRILHO_COR = 0xffffff
+// Rodas metalicas, mas bacas: reflexo especular fraco e concentrado.
+const RODA_BRILHO_COR = 0x2e2e2e
 const RODA_BRILHO = 80
 
 // Pecas pequenas do braco: reflexo escuro e pouco concentrado.
