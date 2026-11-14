@@ -44,16 +44,20 @@ const BANDEIRA_COR_VERMELHA = 0xe8674c
 const BRACO_PILAR_RAIO = 0.13
 // Cabeca do pilar, como a de um prego: disco mais largo e achatado, pousado
 // em cima da barra. Na referencia tem cerca do dobro da largura do pilar.
-const BRACO_CABECA_RAIO = 0.25
+const BRACO_CABECA_RAIO = 0.18
 const BRACO_CABECA_ESPESSURA = 0.08
-const BRACO_ALTURA_BARRA = 0.65 // altura da barra acima da roda
+const BRACO_ALTURA_BARRA = 0.85 // altura da barra acima da roda
 const BRACO_BARRA_LARGURA = 0.22
 const BRACO_BARRA_ESPESSURA = 0.12
+// A barra passa um pouco do pilar para o lado de tras (o lado da roda de
+// Genebra). Com 1.55 chegava a borda dela, que ficava a ~2.6 do eixo: era de
+// mais, so se usa um quarto.
+const BRACO_BARRA_RECUO = 0.4
 const BRACO_PINO_RAIO = 0.12
 // Altura do pino em fracao da altura do pilar em que a barra gira. Medido na
 // referencia: o pino desce cerca de 45 px, o pilar cerca de 80 px, logo ~55%.
 const BRACO_PINO_FRACAO_DO_PILAR = 0.55
-const BRACO_PINO_SALIENCIA = 0.08 // quanto assoma acima da barra
+const BRACO_PINO_ENCURTA = 0.08 // o pino comeca na barra; antes assomava isto por cima
 
 // Reparticao do passo angular de cada dente: sobe, topo, desce, vale.
 // A base do dente (0 a DESCE, 61%) e um pouco mais estreita que o vale, para
@@ -225,19 +229,23 @@ function criaBraco({
   cabeca.position.set(0, 0, topoBarra)
   grupo.add(cabeca)
 
-  // barra, do eixo ate ao pino
+  // barra: do recuo, atras do pilar, ate ao pino
   const barra = new THREE.Mesh(
-    new THREE.BoxGeometry(raioPino, BRACO_BARRA_LARGURA, BRACO_BARRA_ESPESSURA),
+    new THREE.BoxGeometry(
+      raioPino + BRACO_BARRA_RECUO,
+      BRACO_BARRA_LARGURA,
+      BRACO_BARRA_ESPESSURA,
+    ),
     material(corBarra),
   )
-  barra.position.set(raioPino / 2, 0, zBarra)
+  barra.position.set((raioPino - BRACO_BARRA_RECUO) / 2, 0, zBarra)
   grupo.add(barra)
 
-  // pino na ponta: atravessa a barra, assoma por cima e desce ate
-  // ao plano da roda de Genebra
-  const topoPino =
-    zBarra + BRACO_BARRA_ESPESSURA / 2 + BRACO_PINO_SALIENCIA
-  const comprimentoPino = alturaPilar * BRACO_PINO_FRACAO_DO_PILAR
+  // pino na ponta: comeca na face de cima da barra e desce ate ao plano da
+  // roda de Genebra, onde ja chegava antes de encurtar
+  const topoPino = topoBarra
+  const comprimentoPino =
+    alturaPilar * BRACO_PINO_FRACAO_DO_PILAR - BRACO_PINO_ENCURTA
   const pino = criaCilindro({
     x: 0,
     y: 0,

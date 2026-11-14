@@ -365,10 +365,10 @@ const roda5 = criaRoda({
   // O angulo mede-se a partir da marca rosa, que esta no dente 0:
   // Esta roda tem 15 dentes, cada um vale 24 graus. O braco fica no
   // espaco entre dentes: o centro de um vale esta meio dente depois do
-  // centro do dente anterior, por isso 1.5 dentes a partir da marca e o
-  // vale a seguir ao dente 1, o mais longe da bola. Negativo iria para o
-  // outro lado da bola.
-  braco: { raioPino: 1.6, anguloGraus: (1.5 * 360) / 15 },
+  // centro do dente anterior, a 1.5, 2.5, 3.5... dentes da marca. Usa-se o de
+  // 2.5 dentes: em t = 0 a referencia tem o braco quase horizontal, para a
+  // esquerda, e o de 1.5 apontava uns 20 graus mais para tras.
+  braco: { raioPino: 1.63, anguloGraus: (2.5 * 360) / 15 },
 })
 cena.add(roda5)
 
