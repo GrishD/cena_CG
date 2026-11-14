@@ -112,7 +112,7 @@
  *                    no package.json, sem intervalo, para nao derivar.
  * Vite 8           — servidor de desenvolvimento, recarga automatica.
  * Claude Code      — assistente (Anthropic). Usado para escrever e rever os
- *                    modulos de objetos/, explicar a API do three.js, e
+ *                    modulos de solidos/, explicar a API do three.js, e
  *                    calcular projeccoes de coordenadas.
  * Node             — scripts pontuais de calculo, usando Vector3.project() com
  *                    a mesma camara do projeto, para comparar tamanhos
@@ -132,18 +132,18 @@
  */
 
 import * as THREE from 'three'
-import { criaCamara } from './objetos/camara.js'
-import { criaLuz } from './objetos/luz.js'
-import { criaPainel } from './objetos/painel.js'
-import { criaParalelepipedo } from './objetos/paralelepipedo.js'
-import { criaCilindro } from './objetos/cilindro.js'
-import { criaEsfera } from './objetos/esfera.js'
-import { criaEixos } from './objetos/eixos.js'
-import { criaRetangulo } from './objetos/retangulo.js'
+import { criaCamara } from './camara.js'
+import { criaLuz } from './luz.js'
+import { criaPainel } from './solidos/painel.js'
+import { criaParalelepipedo } from './solidos/paralelepipedo.js'
+import { criaCilindro } from './solidos/cilindro.js'
+import { criaEsfera } from './solidos/esfera.js'
+import { criaEixos } from './solidos/eixos.js'
+import { criaRetangulo } from './solidos/retangulo.js'
 import { criaTexturaDegrade } from './degrade.js'
 import { criaTexturaNuvens } from './nuvens.js'
-import { criaRoda } from './objetos/roda.js'
-import { criaGenebra } from './objetos/genebra.js'
+import { criaRoda } from './solidos/roda.js'
+import { criaGenebra } from './solidos/genebra.js'
 import { atualizaRodas } from './animacoes/rodas.js'
 import { atualizaCamara } from './animacoes/camara.js'
 import { criaPainelInformativo, atualizaPainelInformativo } from './painelInformativo.js'

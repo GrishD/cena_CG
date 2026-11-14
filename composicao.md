@@ -9,21 +9,22 @@ cena.js  — só montagem, nenhuma geometria
   |
   +-- three
   |
-  +-- objetos/camara.js ......... criaCamara({ proporcao })
-  +-- objetos/luz.js ............ criaLuz()                     -> Group
-  +-- objetos/painel.js ......... criaPainel({ renderer })
+  +-- solidos/painel.js ......... criaPainel({ renderer })
   |      `-- criaTexturaXadrez({ renderer })          (privada)
-  +-- objetos/paralelepipedo.js . criaParalelepipedo({ ... })
-  +-- objetos/retangulo.js ...... criaRetangulo({ ... })
-  +-- objetos/cilindro.js ....... criaCilindro({ ... })
-  +-- objetos/esfera.js ......... criaEsfera({ ... })
-  +-- objetos/roda.js ........... criaRoda({ ... })
+  +-- solidos/paralelepipedo.js . criaParalelepipedo({ ... })
+  +-- solidos/retangulo.js ...... criaRetangulo({ ... })
+  +-- solidos/cilindro.js ....... criaCilindro({ ... })
+  +-- solidos/esfera.js ......... criaEsfera({ ... })
+  +-- solidos/roda.js ........... criaRoda({ ... })
   |      `-- criaPonto, criaBraco, desenhaPerfilDentado (privadas)
-  |      `-- usa objetos/cilindro.js e marca.js
-  +-- objetos/genebra.js ........ criaGenebra({ ... })
+  |      `-- usa solidos/cilindro.js e marca.js
+  +-- solidos/genebra.js ........ criaGenebra({ ... })
   |      `-- usa marca.js
-  +-- objetos/eixos.js .......... criaEixos({ tamanho })        -> Group
+  +-- solidos/eixos.js .......... criaEixos({ tamanho })        -> Group
   |      (auxiliar de desenvolvimento: remover antes de entregar)
+  |
+  +-- camara.js ................. criaCamara({ proporcao })
+  +-- luz.js .................... criaLuz()                     -> Group
   |
   +-- animacoes/rodas.js ........ atualizaRodas({ tempo, roda1, ... })
   +-- animacoes/camara.js ....... atualizaCamara({ camara, progresso })
@@ -34,7 +35,7 @@ cena.js  — só montagem, nenhuma geometria
   `-- marca.js .................. constantes MARCA_RAIO, MARCA_ESPESSURA
 ```
 
-Em `objetos/` só há objetos da cena. O que não é objeto (texturas, o painel
+Em `solidos/` só há sólidos da cena. O que não é objeto (texturas, o painel
 informativo em HTML, constantes partilhadas) fica na raiz.
 Ligações horizontais: `roda.js` importa `cilindro.js` e `../marca.js`;
 `genebra.js` importa `../marca.js`. O resto liga-se pelo `cena.js`:
@@ -98,7 +99,7 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 - Parâmetros sempre num objeto, desestruturado na assinatura.
 - Função pública no topo do ficheiro, auxiliares privadas em baixo.
 - Quem devolve mais do que uma peça devolve um `THREE.Group` (`luz`, `eixos`).
-- A animação não vive nos objetos: `criaRoda` só guarda `dentes` e `fase` em
+- A animação não vive nos sólidos: `criaRoda` só guarda `dentes` e `fase` em
   `userData`, e é `atualizaRodas` que muda a rotação, chamada pelo loop do `cena.js`.
 
 ## Animação
