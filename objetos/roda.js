@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { criaCilindro } from './cilindro.js'
+import { MARCA_RAIO, MARCA_ESPESSURA } from './marca.js'
 
 // proporcoes do dente, em fracao do raio exterior
 // Altura do dente em unidades, nao em fracao do raio: assim o dente e
@@ -14,18 +15,27 @@ const BRILHO = 8
 
 // Marca: cilindro achatado em cima da roda, alinhado com o dente 0.
 // Entra como filho da roda, por isso acompanha-a ao mover e ao girar.
-const PONTO_ESPESSURA = 0.06
-const PONTO_FRACAO_RAIO = 0.6 // distancia ao eixo, em fracao do raio
+// Folga da marca ao topo do dente = FIXA + FRACAO * raio.
+// Puramente proporcional ao raio, a folga varia 1.7x entre a roda maior e a
+// mais pequena (o dente tem altura fixa, pesa mais numa roda pequena). Puramente
+// fixa, e igual em todas. Esta mistura fica a meio: varia so 1.15x.
+const MARCA_FOLGA_FIXA = 0.6
+const MARCA_FOLGA_FRACAO_RAIO = 0.12
 
 // Braco motor: pilar preto ao centro, barra por cima e pino na ponta.
 // Tambem entra como filho da roda, por isso gira com ela.
 const BRACO_PILAR_RAIO = 0.13
-const BRACO_PILAR_SALIENCIA = 0.1 // quanto o pilar assoma acima da barra
+// Cabeca do pilar, como a de um prego: disco mais largo e achatado, pousado
+// em cima da barra. Na referencia tem cerca do dobro da largura do pilar.
+const BRACO_CABECA_RAIO = 0.25
+const BRACO_CABECA_ESPESSURA = 0.08
 const BRACO_ALTURA_BARRA = 0.65 // altura da barra acima da roda
 const BRACO_BARRA_LARGURA = 0.22
 const BRACO_BARRA_ESPESSURA = 0.12
 const BRACO_PINO_RAIO = 0.12
-const BRACO_PINO_COMPRIMENTO = 0.75
+// Altura do pino em fracao da altura do pilar em que a barra gira. Medido na
+// referencia: o pino desce cerca de 45 px, o pilar cerca de 80 px, logo ~55%.
+const BRACO_PINO_FRACAO_DO_PILAR = 0.55
 const BRACO_PINO_SALIENCIA = 0.08 // quanto assoma acima da barra
 
 // Reparticao do passo angular de cada dente: sobe, topo, desce, vale.
@@ -78,18 +88,26 @@ export function criaRoda({
     roda.add(criaPonto({ dentes, raio, espessura, cor: pontoCor }))
   }
   if (braco !== undefined) {
-    roda.add(criaBraco({ espessura, ...braco }))
+    roda.add(criaBraco({ dentes, espessura, ...braco }))
   }
 
   return roda
 }
 
+// Centro do topo do dente 0, em radianos. E onde fica a marca de cor, e a
+// partir daqui medem-se os dentes seguintes (positivo) e anteriores (negativo).
+function calculaAnguloDente0({ dentes }) {
+  return ((2 * Math.PI) / dentes) * ((SOBE + TOPO) / 2)
+}
+
 // Pilar + barra + pino, no referencial da roda (plano XY, espessura em Z).
-// O angulo mede-se a partir do ponto de cor, que esta em 0.
+// O angulo mede-se em graus a partir da marca, ou seja, do dente 0:
+// positivo vai para os dentes seguintes, negativo para os anteriores.
 function criaBraco({
+  dentes,
   espessura,
   raioPino,
-  angulo = 0,
+  anguloGraus = 0,
   corBarra = 0xe8e8e8, // branco
   corPilar = 0x6a6a6e, // cinzento escuro, nao preto
   corPino = 0xe8e8e8, // branco, como a barra
@@ -98,24 +116,40 @@ function criaBraco({
   const material = (cor) =>
     new THREE.MeshPhongMaterial({ color: cor, specular: BRILHO_COR, shininess: BRILHO })
 
-  // A barra fica a esta altura; o pilar atravessa-a e assoma por cima.
+  // A barra fica a esta altura; o pilar sobe ate ao topo dela e a cabeca
+  // assenta por cima.
   const zBarra = espessura + BRACO_ALTURA_BARRA + BRACO_BARRA_ESPESSURA / 2
-  const topoPilar = zBarra + BRACO_BARRA_ESPESSURA / 2 + BRACO_PILAR_SALIENCIA
+  const topoBarra = zBarra + BRACO_BARRA_ESPESSURA / 2
+  const topoPilar = topoBarra + BRACO_CABECA_ESPESSURA
 
-  // pilar central: da face de cima da roda ate acima da barra
+  // pilar central: da face de cima da roda ate ao topo da barra
   const alturaPilar = topoPilar - espessura
   const pilar = criaCilindro({
     x: 0,
     y: 0,
     z: 0,
     raio: BRACO_PILAR_RAIO,
-    altura: alturaPilar,
+    altura: topoBarra - espessura,
     cor: corPilar,
     reageALuz: true,
   })
   pilar.rotation.x = Math.PI / 2
   pilar.position.set(0, 0, espessura)
   grupo.add(pilar)
+
+  // cabeca: mais larga que o pilar, e achatada
+  const cabeca = criaCilindro({
+    x: 0,
+    y: 0,
+    z: 0,
+    raio: BRACO_CABECA_RAIO,
+    altura: BRACO_CABECA_ESPESSURA,
+    cor: corPilar,
+    reageALuz: true,
+  })
+  cabeca.rotation.x = Math.PI / 2
+  cabeca.position.set(0, 0, topoBarra)
+  grupo.add(cabeca)
 
   // barra, do eixo ate ao pino
   const barra = new THREE.Mesh(
@@ -129,21 +163,23 @@ function criaBraco({
   // ao plano da roda de Genebra
   const topoPino =
     zBarra + BRACO_BARRA_ESPESSURA / 2 + BRACO_PINO_SALIENCIA
+  const comprimentoPino = alturaPilar * BRACO_PINO_FRACAO_DO_PILAR
   const pino = criaCilindro({
     x: 0,
     y: 0,
     z: 0,
     raio: BRACO_PINO_RAIO,
-    altura: BRACO_PINO_COMPRIMENTO,
+    altura: comprimentoPino,
     cor: corPino,
     reageALuz: true,
   })
   pino.rotation.x = Math.PI / 2
-  pino.position.set(raioPino, 0, topoPino - BRACO_PINO_COMPRIMENTO)
+  pino.position.set(raioPino, 0, topoPino - comprimentoPino)
   grupo.add(pino)
 
   for (const peca of grupo.children) peca.castShadow = true
-  grupo.rotation.z = angulo
+  grupo.rotation.z =
+    calculaAnguloDente0({ dentes }) + (anguloGraus * Math.PI) / 180
 
   return grupo
 }
@@ -156,16 +192,16 @@ function criaPonto({ dentes, raio, espessura, cor }) {
     x: 0,
     y: 0,
     z: 0,
-    raio: raio * FRACAO_FURO, // do tamanho do furo do eixo
-    altura: PONTO_ESPESSURA,
+    raio: MARCA_RAIO,
+    altura: MARCA_ESPESSURA,
     cor,
     reageALuz: true,
   })
   // Alinhada com o dente 0: o topo dele ocupa de SOBE a TOPO do passo,
   // logo o centro esta a meio desses dois. Assim a marca diz onde a roda
   // tem o primeiro dente, em vez de ficar num angulo qualquer.
-  const anguloDente = ((2 * Math.PI) / dentes) * ((SOBE + TOPO) / 2)
-  const distancia = raio * PONTO_FRACAO_RAIO
+  const anguloDente = calculaAnguloDente0({ dentes })
+  const distancia = raio - (MARCA_FOLGA_FIXA + MARCA_FOLGA_FRACAO_RAIO * raio)
 
   // o criaCilindro cria-o ao longo do Y, com a base na origem; aqui o
   // eixo tem de ficar em Z, e a base assenta na face de cima da roda

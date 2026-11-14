@@ -1,8 +1,9 @@
 import * as THREE from 'three'
+import { MARCA_RAIO, MARCA_ESPESSURA } from './marca.js'
 
-// O disco e um pouco menor que a roda dentada que o aciona (raio 2),
-// para os dentes dela nao roçarem a periferia.
-const RAIO = 1.6
+// O disco e um pouco menor que a roda dentada que o aciona (raio 2.2): 80%,
+// a mesma proporcao que tinha quando essa roda tinha raio 2 e a Genebra 1.6.
+const RAIO = 1.76
 
 const RANHURAS = 4 // ranhuras radiais, a 90 graus
 const FRACAO_LARGURA = 0.16 // largura da ranhura, em fracao do raio
@@ -11,7 +12,6 @@ const FRACAO_FURO = 0.08 // furo do eixo
 
 // Ponto de marca: filho da roda, por isso acompanha-a ao mover e ao girar.
 // A 45 graus para cair entre duas ranhuras, nao dentro de uma.
-const PONTO_ESPESSURA = 0.06
 const PONTO_FRACAO_RAIO = 0.7
 const PONTO_ANGULO = Math.PI / 4
 
@@ -29,6 +29,7 @@ export function criaGenebra({
   espessura = 0.3,
   cor = 0xc0c0c0,
   pontoCor,
+  rotacaoYGraus = 0,
 }) {
   const genebra = new THREE.Mesh(
     new THREE.ExtrudeGeometry(desenhaPerfilGenebra({ raio }), {
@@ -42,7 +43,11 @@ export function criaGenebra({
     }),
   )
 
-  genebra.rotation.x = -Math.PI / 2 // deitar: a espessura cresce em Y
+  // Deitar: a espessura cresce em Y. A rotacao pedida e em torno do eixo
+  // vertical do mundo, mas vai para o Z local, que e o que fica vertical
+  // depois de deitar (a ordem XYZ aplica o Z primeiro).
+  genebra.rotation.x = -Math.PI / 2
+  genebra.rotation.z = (rotacaoYGraus * Math.PI) / 180 // o three usa radianos
   genebra.position.set(x, y, z)
   genebra.castShadow = true
   genebra.receiveShadow = true
@@ -62,16 +67,15 @@ export function calculaRaioFuroGenebra({ raio }) {
 // No referencial da roda o plano e o XY e a espessura cresce em Z: o
 // cilindro leva rotacao em X para o eixo dele ficar em Z.
 function criaPonto({ raio, espessura, cor }) {
-  const raioPonto = raio * FRACAO_FURO
   const ponto = new THREE.Mesh(
-    new THREE.CylinderGeometry(raioPonto, raioPonto, PONTO_ESPESSURA, 16),
+    new THREE.CylinderGeometry(MARCA_RAIO, MARCA_RAIO, MARCA_ESPESSURA, 16),
     new THREE.MeshPhongMaterial({ color: cor, specular: BRILHO_COR, shininess: BRILHO }),
   )
   ponto.rotation.x = Math.PI / 2
   ponto.position.set(
     Math.cos(PONTO_ANGULO) * raio * PONTO_FRACAO_RAIO,
     Math.sin(PONTO_ANGULO) * raio * PONTO_FRACAO_RAIO,
-    espessura + PONTO_ESPESSURA / 2,
+    espessura + MARCA_ESPESSURA / 2,
   )
   ponto.castShadow = true
   return ponto
