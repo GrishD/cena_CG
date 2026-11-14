@@ -19,11 +19,11 @@
  *                             |   autocalibracao por homografias do chao ao
  *                             |   longo da orbita: 46.0; cantos do ecra
  *                             |   triangulados (t = 0 e 24 s): consistente
- *                             |   com 45 
+ *                             |   com 45 | ALTA. 50 e 60 ficam excluidos
  * Posicao em t = 0 s          | (13.18, 12.42, 6.70)
  *                             |   triangulacao dos cantos do ecra e do
- *                             |   tabuleiro nas imagens de 0 s e 24 s 
- * Alvo do lookAt              | (-0.77, 1.18, 0.01) 
+ *                             |   tabuleiro nas imagens de 0 s e 24 s | MEDIA
+ * Alvo do lookAt              | (-0.77, 1.18, 0.01) | idem | MEDIA
  * Verificacao                 | cantos do tabuleiro e do ecra da cena,
  *                             |   projetados com esta camara, ficam a menos
  *                             |   de ~8 px dos medidos (imagem de 1280x720);
@@ -61,6 +61,10 @@
  * Faixa do espetro            | #e4541f #e89a20 #c9c528 #55cc2a | amostragem
  *                             |   visual da imagem de referencia | BAIXA
  *
+ * Video
+ * Duracao                     | 30 s, 900 frames (f 000 a f 899) a 30 fps
+ *                             |   f 720 aos 24 s | ALTA
+ *
  * Rodas dentadas (contagem sobre a imagem)
  * Dentes                      | 20 (roda 1), 12 (roda 2), 24 e 16 (compostas,
  *                             |   mesmo eixo), 15 (roda 5, a do braco)
@@ -80,7 +84,7 @@
  * -----------------------------------------------------------------------------
  * 2. O QUE FICOU POR EXPLICAR
  * -----------------------------------------------------------------------------
- * Por reproduzir ate agora: HUD de tempo (t 0.00 s f 000), movimento da roda
+ * Por reproduzir ate agora: movimento da roda
  * de Genebra (a parar e a avancar um quarto de volta a cada passagem do
  * pino), peca branca e vermelha da roda de 20 dentes.
  *
@@ -108,7 +112,7 @@
  *                    no package.json, sem intervalo, para nao derivar.
  * Vite 8           — servidor de desenvolvimento, recarga automatica.
  * Claude Code      — assistente (Anthropic). Usado para escrever e rever os
- *                    modulos de objetos/, explicar a API do three.js, e
+ *                    modulos de entidades/, explicar a API do three.js, e
  *                    calcular projeccoes de coordenadas.
  * Node             — scripts pontuais de calculo, usando Vector3.project() com
  *                    a mesma camara do projeto, para comparar tamanhos
@@ -128,32 +132,40 @@
  */
 
 import * as THREE from 'three'
-import { criaCamara } from './objetos/camara.js'
-import { criaLuz } from './objetos/luz.js'
-import { criaPainel } from './objetos/painel.js'
-import { criaParalelepipedo } from './objetos/paralelepipedo.js'
-import { criaCilindro } from './objetos/cilindro.js'
-import { criaEsfera } from './objetos/esfera.js'
-import { criaEixos } from './objetos/eixos.js'
-import { criaRetangulo } from './objetos/retangulo.js'
-import { criaTexturaDegrade } from './objetos/degrade.js'
-import { criaTexturaNuvens } from './objetos/nuvens.js'
-import { criaRoda } from './objetos/roda.js'
-import { criaGenebra } from './objetos/genebra.js'
-import { atualizaRodas } from './objetos/animacao.js'
+import { criaCamara } from './entidades/camara.js'
+import { criaLuz } from './entidades/luz.js'
+import { criaPainel } from './entidades/painel.js'
+import { criaParalelepipedo } from './entidades/paralelepipedo.js'
+import { criaCilindro } from './entidades/cilindro.js'
+import { criaEsfera } from './entidades/esfera.js'
+import { criaEixos } from './entidades/eixos.js'
+import { criaRetangulo } from './entidades/retangulo.js'
+import { criaTexturaDegrade } from './entidades/degrade.js'
+import { criaTexturaNuvens } from './entidades/nuvens.js'
+import { criaRoda } from './entidades/roda.js'
+import { criaGenebra } from './entidades/genebra.js'
+import { atualizaRodas } from './entidades/animacao.js'
+import { criaPainelInformativo, atualizaPainelInformativo } from './entidades/painelInformativo.js'
 
 const cena = new THREE.Scene()
 cena.background = new THREE.Color(0x202030)
 
 const camara = criaCamara({ proporcao: 16 / 9 })
 const relogio = new THREE.Clock()
+const DURACAO_VIDEO_S = 30 // f 000 a f 899, a 30 fps: ao chegar ao fim, recomeca
 
 const renderer = new THREE.WebGLRenderer({ antialias: true })
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 // sombras: desligadas por omissao. PCFSoft suaviza os contornos.
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFSoftShadowMap
-document.body.appendChild(renderer.domElement)
+// palco: o canvas com o painel informativo por cima, para o painel informativo ficar no canto do canvas
+// e nao no da janela (que tem barras pretas a volta)
+const palco = document.createElement('div')
+palco.id = 'palco'
+const painelInformativo = criaPainelInformativo()
+palco.append(renderer.domElement, painelInformativo)
+document.body.appendChild(palco)
 ajustaTamanho()
 
 // montagem da cena
@@ -184,7 +196,7 @@ cena.add(
     largura: 0.3,
     altura: 5,
     profundidade: 8.5, // a largura vista cai no eixo Z
-    cor: 0x1a110a,
+    cor: 0x555555, // cinzento medio
   }),
 )
 
@@ -313,7 +325,7 @@ const roda5 = criaRoda({
   dentes: 15,
   rotacaoYGraus: 183, // fase da roda, em torno do eixo vertical
   raio: 2.09,
-  cor: 0xaeaeb2,
+  cor: 0x8e8e92,
   espessura: ESPESSURA_RODAS_DENTADAS,
   pontoCor: 0xb3569c,
   // Braco motor da roda de Genebra. Numa Genebra de 4 ranhuras o pino
@@ -389,12 +401,15 @@ function ajustaTamanho() {
   }
 
   renderer.setSize(largura, altura)
+  palco.style.fontSize = `${largura * 0.0125}px` // o painel informativo escala com o canvas
   // o aspect nao muda, por isso nao e preciso updateProjectionMatrix()
 }
 
 renderer.setAnimationLoop(() => {
+  const tempo = relogio.getElapsedTime() % DURACAO_VIDEO_S
+  atualizaPainelInformativo({ painelInformativo, tempo })
   atualizaRodas({
-    tempo: relogio.getElapsedTime(),
+    tempo,
     roda1,
     roda2,
     roda16,
