@@ -183,7 +183,7 @@ const EIXO_RODA_1_X = -1.35
 const EIXO_RODA_1_Z = 4.9
 const EIXO_RODA_2_X = -3.6
 const EIXO_RODA_2_Z = 1.6
-const EIXO_COMPOSTO_X = -1.65
+const EIXO_COMPOSTO_X = -1.70
 const EIXO_COMPOSTO_Z = -1.2
 const EIXO_RODA_5_X = 2.6
 const EIXO_RODA_5_Z = -3.2
@@ -208,7 +208,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS + 0.02, // um nadinha acima das outras do mesmo plano
     z: EIXO_RODA_2_Z,
     dentes: 12,
-    rotacaoYGraus: -30, // fase da roda, em torno do eixo vertical
+    rotacaoYGraus: -32, // fase da roda, em torno do eixo vertical
     raio: 1.69,
     cor: 0xdcdcdc,
     espessura: ESPESSURA_RODAS_DENTADAS,
@@ -222,7 +222,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_BAIXO,
     z: EIXO_COMPOSTO_Z,
     dentes: 24,
-    rotacaoYGraus: 0, // fase da roda, em torno do eixo vertical
+    rotacaoYGraus: 22, // fase da roda, em torno do eixo vertical
     raio: 2.978,
     cor: 0xc9a86b,
     espessura: ESPESSURA_RODAS_DENTADAS,
@@ -236,7 +236,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_BAIXO + ESPESSURA_RODAS_DENTADAS, // assenta na face de cima da de 24
     z: EIXO_COMPOSTO_Z,
     dentes: 16,
-    rotacaoYGraus: 50, // fase da roda, em torno do eixo vertical
+    rotacaoYGraus: 30, // fase da roda, em torno do eixo vertical
     raio: 1.985,
     cor: 0xc9a86b,
     pontoCor: 0x447d3b,
@@ -249,7 +249,7 @@ cena.add(
     y: Y_RODAS_DENTADAS_DE_BAIXO,
     z: EIXO_RODA_5_Z,
     dentes: 15,
-    rotacaoYGraus: 220, // fase da roda, em torno do eixo vertical
+    rotacaoYGraus: 183, // fase da roda, em torno do eixo vertical
     raio: 2.09,
     cor: 0xaeaeb2,
     espessura: ESPESSURA_RODAS_DENTADAS,
