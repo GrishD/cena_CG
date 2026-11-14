@@ -82,15 +82,24 @@
  *                             |   movimento. Medir sobre o video.
  *
  * Luz
- * Tipo                        | PointLight branca ou ligeiramente quente,
- *                             |   decay 2, com sombras; mais uma AmbientLight
- *                             |   azulada e fraca de preenchimento
+ * Tipo                        | duas PointLight no mesmo ponto, brancas ou
+ *                             |   ligeiramente quentes: uma de base (decay 0,
+ *                             |   com sombras, ilumina o chao e os postes) e
+ *                             |   um brilho central (decay 2, sem sombras, a
+ *                             |   poca de luz no tabuleiro); mais uma
+ *                             |   AmbientLight fraca e so ligeiramente azulada
+ *                             |   (com um unico decay 2 as sombras ficavam
+ *                             |   fracas, e com decay 0 nao havia brilho)
  * Trajetoria horizontal       | oscila numa reta: centro (x -0.42, z 0.44)
  *                             |   medido, direcao (0.85, 0, -0.53), amplitude
  *                             |   5.7 ladrilhos, periodo 6 s, em t = 0 no
  *                             |   centro a ir para tras-direita | ALTA
- * Altura                      | ~7 ladrilhos, constante | BAIXA
- * Intensidade                 | ajustada a olho: o amarelo das rodas satura no centro
+ * Altura                      | ~5.7 ladrilhos, constante | BAIXA
+ * Sombras                     | so os postes e a esfera as projetam, e so o chao as
+ *                             |   recebe: o tabuleiro, o monitor e as rodas nao
+ *                             |   tem sombras (comparado com a referencia)
+ * Intensidade                 | ajustada comparando o brilho do chao e das rodas com
+ *                             |   a referencia (render e imagem com o mesmo tamanho)
  *
  * [POR MEDIR]
  * Periodo da roda de Genebra  | ... s | ... | ...
@@ -175,9 +184,10 @@ const DURACAO_CAMARA_S = 12 // e termina aos 24.05 s, onde fica parada ate ao fi
 
 const renderer = new THREE.WebGLRenderer({ antialias: true })
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-// sombras: desligadas por omissao. PCFSoft suaviza os contornos.
+// sombras: desligadas por omissao. PCFShadowMap e o tipo por omissao:
+// contornos mais definidos que os da PCFSoftShadowMap.
 renderer.shadowMap.enabled = true
-renderer.shadowMap.type = THREE.PCFSoftShadowMap
+renderer.shadowMap.type = THREE.PCFShadowMap
 // palco: o canvas com o painel informativo por cima, para o painel informativo ficar no canto do canvas
 // e nao no da janela (que tem barras pretas a volta)
 const palco = document.createElement('div')
@@ -250,9 +260,9 @@ for (const peca of [moldura, faixa, ecra]) {
 
 // pilares
 for (const pilar of [
-  { x: -6.5, z: 10 },
-  { x: -4.5, z: -10.5 },
-  { x: 2.4, z: -11.2 },
+  { x: -6.5, z: 10, altura: 2.94 }, // esquerda-tras
+  { x: -4.5, z: -10.5, altura: 3.35 }, // direita-tras
+  { x: 2.4, z: -11.2, altura: 2.38 }, // direita
 ]) {
   cena.add(
     criaCilindro({
@@ -260,7 +270,7 @@ for (const pilar of [
       y: 0, // base
       z: pilar.z,
       raio: 0.33,
-      altura: 2.6,
+      altura: pilar.altura,
     }),
   )
 }
@@ -269,7 +279,7 @@ cena.add(criaEsfera({ x: 1.2, y: 0.1, z: 9.5, raio: 1.25 }))
 
 // rodas dentadas
 const ELEVACAO_RODAS = 0.1 // quanto todas as rodas estao acima de onde pousariam no tabuleiro
-const ESPESSURA_RODAS_DENTADAS = 0.2 // espessura de cada roda dentada, no eixo Y
+const ESPESSURA_RODAS_DENTADAS = 0.3 // espessura de cada roda dentada, no eixo Y
 // Base das rodas de baixo: o topo do tabuleiro, mais a elevacao. As de cima
 // assentam em cima destas, a uma espessura de distancia.
 const Y_RODAS_DENTADAS_DE_BAIXO = ALTURA_TABULEIRO + ELEVACAO_RODAS

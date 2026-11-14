@@ -10,12 +10,14 @@ const DIRECAO_Z = -0.85
 // amplitude * sen(2 pi t / periodo) * direcao. Em t = 0 esta no centro, a
 // seguir para tras e para a direita.
 export function atualizaLuz({ luz, tempo }) {
-  const { luzPontual, centro } = luz.userData
+  const { luzes, centro } = luz.userData
   const desvio = AMPLITUDE_U * Math.sin((2 * Math.PI * tempo) / PERIODO_S)
 
-  luzPontual.position.set(
-    centro.x + desvio * DIRECAO_X,
-    centro.y,
-    centro.z + desvio * DIRECAO_Z,
-  )
+  for (const luzPontual of luzes) {
+    luzPontual.position.set(
+      centro.x + desvio * DIRECAO_X,
+      centro.y,
+      centro.z + desvio * DIRECAO_Z,
+    )
+  }
 }

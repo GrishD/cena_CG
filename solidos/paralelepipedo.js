@@ -20,8 +20,9 @@ export function criaParalelepipedo({
     new THREE.MeshLambertMaterial({ color: cor }), // difuso, sem brilho
   )
   paralelepipedo.position.set(x, y, z)
-  paralelepipedo.castShadow = true
-  paralelepipedo.receiveShadow = true
+  // sem sombras: na referencia nem o tabuleiro nem o monitor as projetam
+  paralelepipedo.castShadow = false
+  paralelepipedo.receiveShadow = false
 
   return paralelepipedo
 }

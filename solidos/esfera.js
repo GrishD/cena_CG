@@ -20,7 +20,7 @@ export function criaEsfera({ x, y, z, raio }) {
     new THREE.MeshPhongMaterial({
       color: 0xffffff,
       specular: 0xffffff, // cor do reflexo
-      shininess: 90, // alto = brilho pequeno e concentrado
+      shininess: 1500, // alto = brilho pequeno e concentrado
     }),
   )
   esfera.position.set(x, y, z) // ocupa de y a y + 2 * raio

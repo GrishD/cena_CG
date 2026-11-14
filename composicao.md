@@ -85,7 +85,9 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | Módulo | Constante | Valor |
 |---|---|---|
 | `camara.js` | fov | 45° |
-| `luz.js` | `AMBIENTE_INTENSIDADE`, `LUZ_ALTURA_U`, `LUZ_INTENSIDADE`, `LUZ_DECAY` | 0.5, 7, 210, 2 |
+| `luz.js` | `AMBIENTE_INTENSIDADE`, `LUZ_ALTURA_U` | 0.12, 5.7 |
+| `luz.js` | `BASE_INTENSIDADE`, `BASE_DECAY` | 2.2, 0 |
+| `luz.js` | `BRILHO_INTENSIDADE`, `BRILHO_DECAY` | 80, 2 |
 | `luz.js` | `SOMBRA_RESOLUCAO` | 2048 |
 | `animacoes/luz.js` | `AMPLITUDE_U`, `PERIODO_S` | 5.7, 6 |
 | `painel.js` | `TAMANHO` | 2000 |
