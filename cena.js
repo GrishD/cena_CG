@@ -40,6 +40,10 @@
  * Altura                      | centro do ecra a ~4.0 do chao; de 2.3 a 5.7
  * Inclinacao                  | ~2 graus, dentro do erro: vertical
  * Orientacao                  | paralelo ao lado comprido, virado a frente
+ * Moldura                    | assenta no chao, sem pe visivel; margem de ~0.5
+ *                             |   de cada lado e ~0.25 em cima; barra e ecra
+ *                             |   com a mesma largura (7.5); ~1.1 de moldura
+ *                             |   entre a barra e o ecra
  * Pixeis medidos (1280x720)   | t = 0 s: (357.3; 66.4) (631.0; 30.9)
  *                             |   (631.0; 148.0) (381.9; 193.2)
  *                             |   t = 24 s: (795.8; 41.3) (1054.0; 117.2)
@@ -95,7 +99,8 @@
  * distancias e fases; fica por decidir, depende de como o movimento se vir.
  *
  * Diferencas entre a cena e as medicoes:
- *  - ecra da cena: 7 x 3.1, a ~1.5-4.6 de altura; medido: 7.5 x 3.4, a 2.3-5.7.
+ *  - ecra e barra: ja ajustados as medidas (7.5 de largura, ecra de 2.26 a
+ *    5.70, barra a 1.1 abaixo). A posicao em X do monitor ficou como estava.
  *  - tabuleiro da cena: 19 x 12.5; medido: ~19.4 x 12.6.
  *
  * Genebra: o pino nao entra nas ranhuras e a relacao r = R = a / raiz(2)
@@ -154,7 +159,8 @@ cena.background = new THREE.Color(0x202030)
 const camara = criaCamara({ proporcao: 16 / 9 })
 const relogio = new THREE.Clock()
 const DURACAO_VIDEO_S = 30 // f 000 a f 899, a 30 fps: ao chegar ao fim, recomeca
-const DURACAO_CAMARA_S = 12 // a orbita da camara; depois fica parada no fim
+const INICIO_CAMARA_S = 12.05 // a orbita da camara: antes fica parada no inicio,
+const DURACAO_CAMARA_S = 12 // e termina aos 24.05 s, onde fica parada ate ao fim
 
 const renderer = new THREE.WebGLRenderer({ antialias: true })
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -196,8 +202,8 @@ cena.add(
     y: 0, // base
     z: 0,
     largura: 0.3,
-    altura: 5,
-    profundidade: 8.5, // a largura vista cai no eixo Z
+    altura: 5.95, // topo do ecra (5.7) mais 0.25 de moldura
+    profundidade: 8.5, // a largura vista cai no eixo Z: 7.5 de ecra e 0.5 de moldura de cada lado
     cor: 0x555555, // cinzento medio
   }),
 )
@@ -206,10 +212,10 @@ cena.add(
 cena.add(
   criaRetangulo({
     x: -9.7,
-    y: 0.4, // base
+    y: 0.42, // base: o topo (1.15) fica 1.1 abaixo do ecra
     z: 0,
-    largura: 7,
-    altura: 0.55,
+    largura: 7.5, // a mesma do ecra
+    altura: 0.81,
     rotacaoYGraus: 90,
     textura: criaTexturaDegrade({
       cores: ['#e4541f', '#e89a20', '#c9c528', '#55cc2a'],
@@ -221,10 +227,10 @@ cena.add(
 cena.add(
   criaRetangulo({
     x: -9.7,
-    y: 1.55, // base
+    y: 2.26, // base
     z: 0,
-    largura: 7,
-    altura: 3.1,
+    largura: 7.5,
+    altura: 3.44,
     rotacaoYGraus: 90,
     textura: criaTexturaNuvens({ cores: ['#d8c48a', '#2d6b9c'] }),
   }),
@@ -410,7 +416,13 @@ function ajustaTamanho() {
 renderer.setAnimationLoop(() => {
   const tempo = relogio.getElapsedTime() % DURACAO_VIDEO_S
   atualizaPainelInformativo({ painelInformativo, tempo })
-  atualizaCamara({ camara, progresso: Math.min(tempo / DURACAO_CAMARA_S, 1) })
+  atualizaCamara({
+    camara,
+    progresso: Math.min(
+      Math.max((tempo - INICIO_CAMARA_S) / DURACAO_CAMARA_S, 0),
+      1,
+    ),
+  })
   atualizaRodas({
     tempo,
     roda1,
