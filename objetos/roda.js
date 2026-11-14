@@ -8,8 +8,11 @@ import { MARCA_RAIO, MARCA_ESPESSURA } from './marca.js'
 const ALTURA_DENTE = 0.42
 const FRACAO_FURO = 0.06 // furo do eixo
 
-// Reflexo escuro e pouco concentrado: superficie mate, como na referencia.
-// Com specular igual a cor da roda, o metal ficava lustroso de mais.
+// Rodas metalicas: reflexo especular branco e concentrado.
+const RODA_BRILHO_COR = 0xffffff
+const RODA_BRILHO = 80
+
+// Pecas pequenas do braco: reflexo escuro e pouco concentrado.
 const BRILHO_COR = 0x1e1e1e
 const BRILHO = 8
 
@@ -67,8 +70,8 @@ export function criaRoda({
     }),
     new THREE.MeshPhongMaterial({
       color: cor,
-      specular: BRILHO_COR,
-      shininess: BRILHO,
+      specular: RODA_BRILHO_COR,
+      shininess: RODA_BRILHO,
     }),
   )
 
@@ -131,7 +134,7 @@ function criaBraco({
     raio: BRACO_PILAR_RAIO,
     altura: topoBarra - espessura,
     cor: corPilar,
-    reageALuz: true,
+    brilhante: true,
   })
   pilar.rotation.x = Math.PI / 2
   pilar.position.set(0, 0, espessura)
@@ -145,7 +148,7 @@ function criaBraco({
     raio: BRACO_CABECA_RAIO,
     altura: BRACO_CABECA_ESPESSURA,
     cor: corPilar,
-    reageALuz: true,
+    brilhante: true,
   })
   cabeca.rotation.x = Math.PI / 2
   cabeca.position.set(0, 0, topoBarra)
@@ -171,7 +174,7 @@ function criaBraco({
     raio: BRACO_PINO_RAIO,
     altura: comprimentoPino,
     cor: corPino,
-    reageALuz: true,
+    brilhante: true,
   })
   pino.rotation.x = Math.PI / 2
   pino.position.set(raioPino, 0, topoPino - comprimentoPino)
@@ -195,7 +198,6 @@ function criaPonto({ dentes, raio, espessura, cor }) {
     raio: MARCA_RAIO,
     altura: MARCA_ESPESSURA,
     cor,
-    reageALuz: true,
   })
   // Alinhada com o dente 0: o topo dele ocupa de SOBE a TOPO do passo,
   // logo o centro esta a meio desses dois. Assim a marca diz onde a roda

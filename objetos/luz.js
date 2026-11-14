@@ -2,9 +2,14 @@ import * as THREE from 'three'
 
 const AMBIENTE_INTENSIDADE = 0.5
 const FOCO_ALTURA_U = 14
-const FOCO_INTENSIDADE = 500 // candela: cai com o quadrado da distancia
-const FOCO_ANGULO = Math.PI / 3.5 // meia-abertura do cone
-const FOCO_PENUMBRA = 0.3 // 0 corta a direito, 1 esbate ate ao centro
+const FOCO_INTENSIDADE = 400 // candela: cai com o quadrado da distancia
+// Luz dispersa, mas com foco no centro: cone largo, para chegar a todo o
+// tabuleiro, e penumbra maxima (1), para a intensidade descer suavemente
+// desde o centro em vez de acabar num corte. A 45 graus as bordas ficam a
+// ~1/9 do centro (a 51 eram 1/3; com penumbra 0.3 ficavam a 0.9 e a luz
+// parecia chapada). Mais apertado que isto a esfera deixa de ter brilho.
+const FOCO_ANGULO_GRAUS = 45 // meia-abertura do cone, em graus
+const FOCO_PENUMBRA = 1 // 0 corta a direito, 1 esbate ate ao centro
 const SOMBRA_RESOLUCAO = 2048
 
 // Num Group para o cena.js ter uma linha so. O grupo nao afeta a iluminacao.
@@ -20,7 +25,7 @@ export function criaLuz() {
     0xffffff,
     FOCO_INTENSIDADE,
     0, // distancia 0 = sem corte
-    FOCO_ANGULO,
+    (FOCO_ANGULO_GRAUS * Math.PI) / 180, // o three usa radianos
     FOCO_PENUMBRA,
   )
   foco.position.set(0, FOCO_ALTURA_U, 0)

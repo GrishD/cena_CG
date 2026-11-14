@@ -15,19 +15,14 @@ const CASA_PX = 64 // resolucao de cada casa na textura
 const LINHA_PX = 3 // espessura da separadora, em pixeis
 const MALHA_PX = 4 // espessura da malha, em pixeis
 
-const BRILHO_COR = 0x33333a // reflexo discreto, bem mais fraco que o das rodas
-const BRILHO = 12
-
 // Chao em xadrez: uma textura pequena repetida, nao 1024 objetos.
 export function criaPainel({ renderer }) {
   const chao = new THREE.Mesh(
     new THREE.PlaneGeometry(TAMANHO, TAMANHO),
-    // Phong e nao Basic: o shader do Basic nao chama getShadowMask(),
-    // por isso um chao Basic nunca receberia sombra
-    new THREE.MeshPhongMaterial({
+    // Difuso (Lambert), sem brilho. Nao Basic: o shader do Basic nao chama
+    // getShadowMask(), por isso um chao Basic nunca receberia sombra.
+    new THREE.MeshLambertMaterial({
       map: criaTexturaXadrez({ renderer }),
-      specular: BRILHO_COR,
-      shininess: BRILHO,
     }),
   )
   chao.receiveShadow = true

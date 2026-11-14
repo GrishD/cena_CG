@@ -15,7 +15,7 @@ export function criaCilindro({
   raio,
   altura,
   cor = 0xc9ad85,
-  reageALuz = false,
+  brilhante = false,
 }) {
   const geometria = new THREE.CylinderGeometry(raio, raio, altura, LADOS)
   // a CylinderGeometry nasce centrada: subir meia altura poe a origem na base
@@ -23,16 +23,15 @@ export function criaCilindro({
 
   const cilindro = new THREE.Mesh(
     geometria,
-    // Basic por omissao, para os pilares do chao ficarem como sempre
-    // estiveram. Quem reutiliza este cilindro em pecas pequenas — os
-    // pontos de cor, o braco — pede reageALuz para ter sombreado.
-    reageALuz
+    // Difuso (Lambert) por omissao: postes e marcadores nao tem brilho.
+    // As pecas metalicas do braco pedem brilhante.
+    brilhante
       ? new THREE.MeshPhongMaterial({
           color: cor,
           specular: BRILHO_COR,
           shininess: BRILHO,
         })
-      : new THREE.MeshBasicMaterial({ color: cor }),
+      : new THREE.MeshLambertMaterial({ color: cor }),
   )
   cilindro.position.set(x, y, z)
   cilindro.castShadow = true // projetar nao depende do material

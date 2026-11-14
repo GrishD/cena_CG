@@ -17,7 +17,7 @@ export function criaParalelepipedo({
 
   const paralelepipedo = new THREE.Mesh(
     geometria,
-    new THREE.MeshPhongMaterial({ color: cor, shininess: 10 }), // mate
+    new THREE.MeshLambertMaterial({ color: cor }), // difuso, sem brilho
   )
   paralelepipedo.position.set(x, y, z)
   paralelepipedo.castShadow = true

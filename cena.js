@@ -104,7 +104,7 @@ cena.add(
     largura: 12.5 * LADO_CASA,
     altura: ALTURA_TABULEIRO,
     profundidade: 19 * LADO_CASA,
-    cor: 0x4a3522,
+    cor: 0x6c5c4d,
   }),
 )
 
@@ -196,7 +196,7 @@ cena.add(
     dentes: 20,
     rotacaoYGraus: 90, // fase da roda, em torno do eixo vertical
     raio: 2.6, // ligeiramente menor que a terceira roda (raio 2.978)
-    cor: 0xc9a86b,
+    cor: 0xdcb04a,
     espessura: ESPESSURA_RODAS_DENTADAS,
     pontoCor: 0x98443e,
   }),
@@ -210,7 +210,7 @@ cena.add(
     dentes: 12,
     rotacaoYGraus: -32, // fase da roda, em torno do eixo vertical
     raio: 1.69,
-    cor: 0xdcdcdc,
+    cor: 0xbebebe,
     espessura: ESPESSURA_RODAS_DENTADAS,
     pontoCor: 0x4474a7,
   }),
@@ -224,7 +224,7 @@ cena.add(
     dentes: 24,
     rotacaoYGraus: 22, // fase da roda, em torno do eixo vertical
     raio: 2.978,
-    cor: 0xc9a86b,
+    cor: 0xdcb04a,
     espessura: ESPESSURA_RODAS_DENTADAS,
   }),
 )
@@ -238,7 +238,7 @@ cena.add(
     dentes: 16,
     rotacaoYGraus: 30, // fase da roda, em torno do eixo vertical
     raio: 1.985,
-    cor: 0xc9a86b,
+    cor: 0xdcb04a,
     pontoCor: 0x447d3b,
   }),
 )

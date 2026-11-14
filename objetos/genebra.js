@@ -13,7 +13,7 @@ const FRACAO_FURO = 0.08 // furo do eixo
 // Ponto de marca: filho da roda, por isso acompanha-a ao mover e ao girar.
 // A 45 graus para cair entre duas ranhuras, nao dentro de uma.
 const PONTO_FRACAO_RAIO = 0.7
-const PONTO_ANGULO = Math.PI / 4
+const PONTO_ANGULO_GRAUS = 45
 
 const BRILHO_COR = 0x1e1e1e // mate, como as rodas dentadas
 const BRILHO = 8
@@ -69,12 +69,13 @@ export function calculaRaioFuroGenebra({ raio }) {
 function criaPonto({ raio, espessura, cor }) {
   const ponto = new THREE.Mesh(
     new THREE.CylinderGeometry(MARCA_RAIO, MARCA_RAIO, MARCA_ESPESSURA, 16),
-    new THREE.MeshPhongMaterial({ color: cor, specular: BRILHO_COR, shininess: BRILHO }),
+    new THREE.MeshLambertMaterial({ color: cor }), // marcador: difuso
   )
+  const anguloPonto = (PONTO_ANGULO_GRAUS * Math.PI) / 180 // o three usa radianos
   ponto.rotation.x = Math.PI / 2
   ponto.position.set(
-    Math.cos(PONTO_ANGULO) * raio * PONTO_FRACAO_RAIO,
-    Math.sin(PONTO_ANGULO) * raio * PONTO_FRACAO_RAIO,
+    Math.cos(anguloPonto) * raio * PONTO_FRACAO_RAIO,
+    Math.sin(anguloPonto) * raio * PONTO_FRACAO_RAIO,
     espessura + MARCA_ESPESSURA / 2,
   )
   ponto.castShadow = true
