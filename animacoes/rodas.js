@@ -1,4 +1,4 @@
-const VELOCIDADE_RODA_1_GRAUS_POR_SEGUNDO = -30 // positivo: anti-horario visto de cima
+const VELOCIDADE_RODA_1_GRAUS_POR_SEGUNDO = -36 // positivo: anti-horario visto de cima
 
 // Roda 1 manda; as outras seguem pela ordem em que engrenam.
 // A de 16 e a de 24 partilham o eixo, por isso rodam juntas.

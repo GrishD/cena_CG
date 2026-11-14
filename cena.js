@@ -76,10 +76,11 @@
  * Razoes de transmissao       | dentes_motora / dentes_movida, sentido
  *                             |   contrario em cada engrenamento:
  *                             |   1 -> 2: 20/12; 2 -> 16: 12/16; 24 -> 5: 24/15
- * Velocidade angular          | roda 1: -30 graus/s (anti-horario e positivo);
- *                             |   roda 2: +50; 16 e 24: -37.5; roda 5: +60
- *                             |   ESCOLHIDA, nao medida: serve para ver o
- *                             |   movimento. Medir sobre o video.
+ * Velocidade angular          | roda 1: -36 graus/s (anti-horario e positivo);
+ *                             |   roda 2: +60; 16 e 24: -45; roda 5: +72
+ *                             |   Calculada a partir do video: a Genebra avanca de
+ *                             |   5 em 5 s (dois passos separados por 5 periodos de
+ *                             |   5 s), logo a roda 5 da uma volta em 5 s.
  *
  * Luz
  * Tipo                        | duas PointLight no mesmo ponto, brancas ou
@@ -114,7 +115,7 @@
  * 2. O QUE FICOU POR EXPLICAR
  * -----------------------------------------------------------------------------
  * Por medir: em que instantes a roda de Genebra avanca no video. Hoje avanca
- * um quarto de volta a cada volta da roda rosa (6 s), pelo que decorre da
+ * um quarto de volta a cada volta da roda rosa (5 s), pelo que decorre da
  * fase das rodas em t = 0 e nao de uma medicao.
  *
  * Passos dos dentes: as rodas que engrenam tem o raio por dente diferente
@@ -131,10 +132,10 @@
  * Genebra: o pino do braco (raio 0.13, a largura da ranhura) desce ate 0.05 abaixo
  * da face de baixo da Genebra. O braco mede r = 1.84 = a / raiz(2), com a = 2.6:
  * a relacao ideal de uma Genebra de 4 ranhuras, em que o pino varre 89.4 graus
- * e a Genebra arranca e para sem solavancos (7 a 146 graus/s, 1.3 s por passo).
+ * e a Genebra arranca e para sem solavancos (8 a 175 graus/s, 1.1 s por passo).
  * Posicao da Genebra: a mesma linha do eixo X da roda rosa, a r x raiz(2) = 2.6 dela,
  * com a orientacao de t = 0 (45 graus): o pino entra na ranhura a 315 e a
- * Genebra deixa-a a 225. Primeiro passo entre os 2.67 s e os 3.99 s. A posicao
+ * Genebra deixa-a a 225. Primeiro passo entre os 2.22 s e os 3.33 s, depois de 5 em 5 s. A posicao
  * medida na referencia era (1.876, -5.7); mudou 0.72 em x, para o engate ser exato.
  *
  * Camara: a posicao ja nao e estimada a olho. Usa-se a medida acima, com o
@@ -228,7 +229,7 @@ cena.add(
     largura: 12.5 * LADO_CASA,
     altura: ALTURA_TABULEIRO,
     profundidade: 19 * LADO_CASA,
-    cor: 0x6c5c4d,
+    cor: 0x5c4d3f,
   }),
 )
 
@@ -284,15 +285,18 @@ for (const pilar of [
       z: pilar.z,
       raio: 0.33,
       altura: pilar.altura,
+      cor: 0xd9bc95,
     }),
   )
 }
 
-cena.add(criaEsfera({ x: 1.2, y: 0.1, z: 9.5, raio: 1.25 }))
+cena.add(criaEsfera({ x: 1.2, y: 0.1, z: 9.5, raio: 1.25, cor: 0xf4ebde }))
 
 // rodas dentadas
 const ELEVACAO_RODAS = 0.1 // quanto todas as rodas estao acima de onde pousariam no tabuleiro
 const ESPESSURA_RODAS_DENTADAS = 0.3 // espessura de cada roda dentada, no eixo Y
+const COR_RODAS_DOURADAS = 0xffc063 // a roda 1 e as duas compostas (24 e 16 dentes)
+const COR_RODAS_PRATEADAS = 0xd8d9d4 // as rodas 2 e 5 e a roda de Genebra
 // Base das rodas de baixo: o topo do tabuleiro, mais a elevacao. As de cima
 // assentam em cima destas, a uma espessura de distancia.
 const Y_RODAS_DENTADAS_DE_BAIXO = ALTURA_TABULEIRO + ELEVACAO_RODAS
@@ -337,7 +341,7 @@ const roda1 = criaRoda({
   dentes: 20,
   rotacaoYGraus: 90, // fase da roda, em torno do eixo vertical
   raio: 2.6, // ligeiramente menor que a terceira roda (raio 2.978)
-  cor: 0xdcb04a,
+  cor: COR_RODAS_DOURADAS,
   espessura: ESPESSURA_RODAS_DENTADAS,
   pontoCor: 0x98443e,
   bandeira: true, // haste preta com barra branca e vermelha ao lado da marca
@@ -351,7 +355,7 @@ const roda2 = criaRoda({
   dentes: 12,
   rotacaoYGraus: -32, // fase da roda, em torno do eixo vertical
   raio: 1.69,
-  cor: 0xbebebe,
+  cor: COR_RODAS_PRATEADAS,
   espessura: ESPESSURA_RODAS_DENTADAS,
   pontoCor: 0x4474a7,
 })
@@ -364,7 +368,7 @@ const roda24 = criaRoda({
   dentes: 24,
   rotacaoYGraus: 22, // fase da roda, em torno do eixo vertical
   raio: 2.978,
-  cor: 0xdcb04a,
+  cor: COR_RODAS_DOURADAS,
   espessura: ESPESSURA_RODAS_DENTADAS,
 })
 cena.add(roda24)
@@ -377,7 +381,7 @@ const roda16 = criaRoda({
   dentes: 16,
   rotacaoYGraus: 30, // fase da roda, em torno do eixo vertical
   raio: 1.985,
-  cor: 0xdcb04a,
+  cor: COR_RODAS_DOURADAS,
   pontoCor: 0x447d3b,
 })
 cena.add(roda16)
@@ -389,7 +393,7 @@ const roda5 = criaRoda({
   dentes: 15,
   rotacaoYGraus: 183, // fase da roda, em torno do eixo vertical
   raio: 2.09,
-  cor: 0x8e8e92,
+  cor: COR_RODAS_PRATEADAS,
   espessura: ESPESSURA_RODAS_DENTADAS,
   pontoCor: 0xb3569c,
   // Braco motor da roda de Genebra. Numa Genebra de 4 ranhuras o pino
@@ -419,6 +423,7 @@ const genebra = criaGenebra({
   z: EIXO_GENEBRA_Z,
   espessura: ESPESSURA_RODAS_DENTADAS,
   rotacaoYGraus: 45, // fase da roda, em torno do eixo vertical
+  cor: COR_RODAS_PRATEADAS,
   pontoCor: 0xa37043, // laranja
 })
 cena.add(genebra)
