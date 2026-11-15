@@ -31,10 +31,12 @@ cena.js  — só montagem, nenhuma geometria
   +-- animacoes/genebra.js ...... atualizaGenebra({ genebra, roda5 })
   +-- animacoes/bandeira.js ..... atualizaBandeira({ roda })
   +-- animacoes/nuvens.js ....... atualizaNuvens({ textura, tempo })
+  +-- animacoes/luz.js .......... atualizaLuz({ luz, tempo, limites })
   |
   +-- painelInformativo.js ...... criaPainelInformativo(), atualizaPainelInformativo(...)
   +-- degrade.js ................ criaTexturaDegrade({ cores }) -> Texture
   +-- nuvens.js ................. criaTexturaNuvens({ cores })  -> Texture
+  +-- materialAco.js ............ criaMaterialAco({ cor }) -> Material
   `-- marca.js .................. constantes MARCA_RAIO, MARCA_ESPESSURA
 ```
 
@@ -55,7 +57,7 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | `camara.js` | `criaCamara` | `proporcao` |
 | `luz.js` | `criaLuz` | — |
 | `painel.js` | `criaPainel` | `renderer` |
-| `paralelepipedo.js` | `criaParalelepipedo` | `x, y, z, largura, altura, profundidade, cor` |
+| `paralelepipedo.js` | `criaParalelepipedo` | `x, y, z, largura, altura, profundidade, cor, recebeLuz = 1, rugosidade` |
 | `retangulo.js` | `criaRetangulo` | `x, y, z, largura, altura, cor, textura, rotacaoYGraus = 0` |
 | `cilindro.js` | `criaCilindro` | `x, y, z, raio, altura, cor, brilhante = false` |
 | `esfera.js` | `criaEsfera` | `x, y, z, raio` |
@@ -66,6 +68,7 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | `animacoes/genebra.js` | `atualizaGenebra` | `genebra, roda5` |
 | `animacoes/bandeira.js` | `atualizaBandeira` | `roda` |
 | `animacoes/nuvens.js` | `atualizaNuvens` | `textura, tempo` |
+| `animacoes/luz.js` | `atualizaLuz` | `luz, tempo, limites` |
 | `painelInformativo.js` (raiz) | `criaPainelInformativo`, `atualizaPainelInformativo` | —, `painelInformativo, tempo` |
 | `eixos.js` | `criaEixos` | `tamanho` |
 | `degrade.js` | `criaTexturaDegrade` | `cores` (array de CSS) |
@@ -76,12 +79,12 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | Módulo | Geometria | Material |
 |---|---|---|
 | `painel.js` | `PlaneGeometry` | `MeshLambert` + textura xadrez (recebe sombra) |
-| `paralelepipedo.js` | `BoxGeometry` | `MeshLambert` (difuso) |
+| `paralelepipedo.js` | `BoxGeometry` | `MeshLambert` por omissao (moldura: parte emissiva, `recebeLuz`); `MeshStandard` com `rugosidade` (tabuleiro, reflete um pouco) |
 | `retangulo.js` | `PlaneGeometry` | `MeshBasic`, cor **ou** textura (ecrã e faixa) |
 | `cilindro.js` | `CylinderGeometry` | `MeshLambert`; `MeshPhong` se `brilhante` |
-| `esfera.js` | `SphereGeometry` | `MeshPhong`, branco, `shininess` 90 |
-| `roda.js` | `ExtrudeGeometry` | `MeshPhong`, especular branco, `shininess` 80 (metálica); marcadores `MeshLambert` |
-| `genebra.js` | `ExtrudeGeometry` | `MeshPhong`, reflexo escuro; marcador `MeshLambert` |
+| `esfera.js` | `SphereGeometry` | `MeshPhong`, `shininess` 1500 (ponto de brilho pequeno) |
+| `roda.js` | `ExtrudeGeometry` | prateadas (`aco`): `MeshStandard` metalico acetinado (`materialAco.js`); douradas (`latao`): `MeshStandard` metalico; ambos usam o mapa de ambiente da cena; marcadores `MeshLambert` |
+| `genebra.js` | `ExtrudeGeometry` | `MeshStandard` metalico acetinado (`materialAco.js`); marcador `MeshLambert` |
 | `eixos.js` | `AxesHelper` + `Sprite` | `depthTest: false` |
 
 ## Constantes de módulo
@@ -89,14 +92,13 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | Módulo | Constante | Valor |
 |---|---|---|
 | `camara.js` | fov | 45° |
-| `luz.js` | `AMBIENTE_INTENSIDADE`, `LUZ_ALTURA_U` | 0.12, 5.7 |
-| `luz.js` | `BASE_INTENSIDADE`, `BASE_DECAY` | 2.2, 0 |
-| `luz.js` | `BRILHO_INTENSIDADE`, `BRILHO_DECAY` | 80, 2 |
+| `luz.js` | `AMBIENTE_INTENSIDADE`, `LUZ_ALTURA_U` | 0.3, 4.5 |
+| `luz.js` | `LUZ_INTENSIDADE`, `LUZ_DECAY` | 46, 1.2 |
 | `luz.js` | `SOMBRA_RESOLUCAO` | 2048 |
 | `painel.js` | `TAMANHO` | 2000 |
 | `cilindro.js` | `LADOS` | 32 |
 | `esfera.js` | `MERIDIANOS`, `PARALELOS` | 16, 12 |
-| `roda.js` | `RODA_BRILHO`, `ALTURA_DENTE` | 80, 0.42 |
+| `roda.js` | `RODA_BRILHO`, `ALTURA_DENTE` | 80, 0.46 |
 | `genebra.js` | `RANHURAS`, `FRACAO_FUNDO` | 4, 0.414 |
 | `animacoes/rodas.js` | `VELOCIDADE_RODA_1_GRAUS_POR_SEGUNDO` | -30 |
 | `painelInformativo.js` (raiz) | `FPS_VIDEO` | 30 |

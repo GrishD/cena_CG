@@ -89,16 +89,14 @@
  *                             |   5 s), logo a roda 5 da uma volta em 5 s.
  *
  * Luz
- * Tipo                        | duas PointLight no mesmo ponto, brancas ou
- *                             |   ligeiramente quentes: uma de base (decay 0,
- *                             |   com sombras, ilumina o chao e os postes) e
- *                             |   um brilho central (decay 2, sem sombras, a
- *                             |   poca de luz no tabuleiro); mais uma
- *                             |   AmbientLight fraca e so ligeiramente azulada
- *                             |   (com um unico decay 2 as sombras ficavam
- *                             |   fracas, e com decay 0 nao havia brilho)
- * Trajetoria horizontal       | NAO REPRODUZIDA: a luz esta fixa no centro (x -0.42,
- *                             |   z 0.44). Medido no video: oscila numa reta: centro
+ * Tipo                        | uma PointLight branca ou ligeiramente quente, com
+ *                             |   decay 1.2 e sombras; mais uma AmbientLight
+ *                             |   fraca e so ligeiramente azulada de preenchimento.
+ *                             |   O decay 1 da a poca de luz no centro e sombras compridas
+ *                             |   que se esbatem ao longe (com 2 quase desapareciam)
+ * Trajetoria horizontal       | PARCIAL: a luz anda de canto a canto do tabuleiro ate aos
+ *                             |   12 s (3 movimentos) e fica no centro. Medido no video:
+ *                             |   oscila numa reta: centro (x -0.42, z 0.44)
  *                             |   medido, direcao (0.85, 0, -0.53), amplitude
  *                             |   5.7 ladrilhos, periodo 6 s, em t = 0 no
  *                             |   centro a ir para tras-direita | ALTA
@@ -107,8 +105,10 @@
  *                             |   luminancia repete-se aos 25.5 s, o que confirma a fase
  *                             |   Pausa: para de repente aos 12.0 s (sobre o centro) e retoma
  *                             |   aos 24.0 s na mesma fase (pausa de 2 periodos); so a luz
- *                             |   para, as rodas e a Genebra continuam
- * Altura                      | ~5.7 ladrilhos, constante | BAIXA
+ *                             |   para, as rodas e a Genebra continuam. POR REPRODUZIR a
+ *                             |   retoma: por agora a luz anda ate aos 12 s e fica no centro
+ * Altura                      | ~4.5 ladrilhos, constante (ajustada para as sombras dos
+ *                             |   postes e a poca do tabuleiro baterem com a referencia) | BAIXA
  * Sombras                     | so os postes e a esfera as projetam, e so o chao as
  *                             |   recebe: o tabuleiro, o monitor e as rodas nao
  *                             |   tem sombras (comparado com a referencia)
@@ -176,6 +176,7 @@
  */
 
 import * as THREE from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { criaCamara } from './camara.js'
 import { criaLuz } from './luz.js'
 import { criaPainel } from './solidos/painel.js'
@@ -193,14 +194,16 @@ import { atualizaCamara } from './animacoes/camara.js'
 import { atualizaGenebra } from './animacoes/genebra.js'
 import { atualizaBandeira } from './animacoes/bandeira.js'
 import { atualizaNuvens } from './animacoes/nuvens.js'
+import { atualizaLuz } from './animacoes/luz.js'
 import { criaPainelInformativo, atualizaPainelInformativo } from './painelInformativo.js'
 
 const cena = new THREE.Scene()
 cena.background = new THREE.Color(0x202030)
 
-const camara = criaCamara({ proporcao: 16 / 9 })
+const CAMARA_DE_CIMA = false // true: vista a pique e sem orbita, para ver a disposicao
+const camara = criaCamara({ proporcao: 16 / 9, deCima: CAMARA_DE_CIMA })
 const relogio = new THREE.Clock()
-const PARAR_NO_T0 = false // true: tudo fica em t = 0, para comparar com a referencia
+const PARAR_NO_T0 = true // true: tudo fica em t = 0, para comparar com a referencia
 const DURACAO_VIDEO_S = 30 // f 000 a f 899, a 30 fps: ao chegar ao fim, recomeca
 const INICIO_CAMARA_S = 12.05 // a orbita da camara: antes fica parada no inicio,
 const DURACAO_CAMARA_S = 12 // e termina aos 24.05 s, onde fica parada ate ao fim
@@ -220,23 +223,41 @@ palco.append(renderer.domElement, painelInformativo)
 document.body.appendChild(palco)
 ajustaTamanho()
 
+// Mapa de ambiente: so as pecas metalicas (o latao) o usam, para terem o que
+// refletir. Nao acrescenta luz as pecas difusas nem ao chao.
+cena.environment = new THREE.PMREMGenerator(renderer).fromScene(
+  new RoomEnvironment(),
+  0.04,
+).texture
+cena.environmentIntensity = 1
+
 // montagem da cena
-cena.add(criaLuz())
+const luz = criaLuz()
+cena.add(luz)
 cena.add(criaPainel({ renderer }))
 
 // tabuleiro
 const LADO_CASA = 1 // uma casa do xadrez do chao = 1 unidade da cena
+const LARGURA_TABULEIRO = 12.5 * LADO_CASA // em X
+const PROFUNDIDADE_TABULEIRO = 19 * LADO_CASA // em Z
+// cantos entre os quais a luz anda (ver animacoes/luz.js)
+const LIMITES_TABULEIRO = {
+  xMin: -LARGURA_TABULEIRO / 2,
+  xMax: LARGURA_TABULEIRO / 2,
+  zMin: -PROFUNDIDADE_TABULEIRO / 2,
+  zMax: PROFUNDIDADE_TABULEIRO / 2,
+}
 const ALTURA_TABULEIRO = 0.3
 cena.add(
   criaParalelepipedo({
     x: 0,
     y: 0, // base
     z: 0,
-    largura: 12.5 * LADO_CASA,
+    largura: LARGURA_TABULEIRO,
     altura: ALTURA_TABULEIRO,
-    profundidade: 19 * LADO_CASA,
-    cor: 0x40362c, // #5C4D3F escurecido 30%
-    rugosidade: 0.5, // superficie polida, com reflexo da luz
+    profundidade: PROFUNDIDADE_TABULEIRO,
+    cor: 0x4a3e33, // #5C4D3F escurecido 20%
+    rugosidade: 0.75, // reflete um pouco
   }),
 )
 
@@ -248,7 +269,8 @@ const moldura = criaParalelepipedo({
   largura: 0.3,
   altura: 5.95, // topo do ecra (5.7) mais 0.25 de moldura
   profundidade: 8.5, // a largura vista cai no eixo Z: 7.5 de ecra e 0.5 de moldura de cada lado
-  cor: 0x3a3a3f, // cinzento quase preto, ligeiramente frio
+  cor: 0x2e2f33, // cinzento quase preto, sem sombreado (medido na referencia)
+  recebeLuz: 0.4, // a moldura do monitor so aproveita parte da luz
 })
 
 // monitor: faixa do espetro de cor
@@ -306,8 +328,8 @@ cena.add(criaEsfera({ x: 1.2, y: 0.1, z: 9.5, raio: 1.25, cor: 0xf4ebde }))
 // rodas dentadas
 const ELEVACAO_RODAS = 0.1 // quanto todas as rodas estao acima de onde pousariam no tabuleiro
 const ESPESSURA_RODAS_DENTADAS = 0.3 // espessura de cada roda dentada, no eixo Y
-const COR_RODAS_DOURADAS = 0xffc063 // a roda 1 e as duas compostas (24 e 16 dentes)
-const COR_RODAS_PRATEADAS = 0xd8d9d4 // as rodas 2 e 5 e a roda de Genebra
+const COR_RODAS_DOURADAS = 0xd9a94c // a roda 1 e as duas compostas (24 e 16 dentes)
+const COR_RODAS_PRATEADAS = 0xc4c6c7 // as rodas 2 e 5 e a roda de Genebra
 // Base das rodas de baixo: o topo do tabuleiro, mais a elevacao. As de cima
 // assentam em cima destas, a uma espessura de distancia.
 const Y_RODAS_DENTADAS_DE_BAIXO = ALTURA_TABULEIRO + ELEVACAO_RODAS
@@ -353,6 +375,7 @@ const roda1 = criaRoda({
   rotacaoYGraus: 90, // fase da roda, em torno do eixo vertical
   raio: 2.6, // ligeiramente menor que a terceira roda (raio 2.978)
   cor: COR_RODAS_DOURADAS,
+  latao: true,
   espessura: ESPESSURA_RODAS_DENTADAS,
   pontoCor: 0x98443e,
   bandeira: true, // haste preta com barra branca e vermelha ao lado da marca
@@ -367,6 +390,7 @@ const roda2 = criaRoda({
   rotacaoYGraus: -32, // fase da roda, em torno do eixo vertical
   raio: 1.69,
   cor: COR_RODAS_PRATEADAS,
+  aco: true,
   espessura: ESPESSURA_RODAS_DENTADAS,
   pontoCor: 0x4474a7,
 })
@@ -380,6 +404,7 @@ const roda24 = criaRoda({
   rotacaoYGraus: 22, // fase da roda, em torno do eixo vertical
   raio: 2.978,
   cor: COR_RODAS_DOURADAS,
+  latao: true,
   espessura: ESPESSURA_RODAS_DENTADAS,
 })
 cena.add(roda24)
@@ -393,6 +418,7 @@ const roda16 = criaRoda({
   rotacaoYGraus: 30, // fase da roda, em torno do eixo vertical
   raio: 1.985,
   cor: COR_RODAS_DOURADAS,
+  latao: true,
   pontoCor: 0x447d3b,
 })
 cena.add(roda16)
@@ -405,6 +431,7 @@ const roda5 = criaRoda({
   rotacaoYGraus: 183, // fase da roda, em torno do eixo vertical
   raio: 2.09,
   cor: COR_RODAS_PRATEADAS,
+  aco: true,
   espessura: ESPESSURA_RODAS_DENTADAS,
   pontoCor: 0xb3569c,
   // Braco motor da roda de Genebra. Numa Genebra de 4 ranhuras o pino
@@ -486,13 +513,15 @@ function ajustaTamanho() {
 renderer.setAnimationLoop(() => {
   const tempo = PARAR_NO_T0 ? 0 : relogio.getElapsedTime() % DURACAO_VIDEO_S
   atualizaPainelInformativo({ painelInformativo, tempo })
-  atualizaCamara({
-    camara,
-    progresso: Math.min(
-      Math.max((tempo - INICIO_CAMARA_S) / DURACAO_CAMARA_S, 0),
-      1,
-    ),
-  })
+  if (!CAMARA_DE_CIMA) {
+    atualizaCamara({
+      camara,
+      progresso: Math.min(
+        Math.max((tempo - INICIO_CAMARA_S) / DURACAO_CAMARA_S, 0),
+        1,
+      ),
+    })
+  }
   atualizaRodas({
     tempo,
     roda1,
@@ -504,5 +533,6 @@ renderer.setAnimationLoop(() => {
   atualizaBandeira({ roda: roda1 }) // depois das rodas: usa a rotacao da roda 1
   atualizaGenebra({ genebra, roda5 }) // depois das rodas: usa a rotacao da roda 5
   atualizaNuvens({ textura: texturaNuvens, tempo })
+  atualizaLuz({ luz, tempo, limites: LIMITES_TABULEIRO })
   renderer.render(cena, camara)
 })

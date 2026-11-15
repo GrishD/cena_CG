@@ -2,16 +2,21 @@ import * as THREE from 'three'
 import { criaCilindro } from './cilindro.js'
 import { criaParalelepipedo } from './paralelepipedo.js'
 import { MARCA_RAIO, MARCA_ESPESSURA } from '../marca.js'
+import { criaMaterialAco } from '../materialAco.js'
 
 // proporcoes do dente, em fracao do raio exterior
 // Altura do dente em unidades, nao em fracao do raio: assim o dente e
 // igual em todas as rodas, em vez de encolher com as mais pequenas.
-const ALTURA_DENTE = 0.42
+const ALTURA_DENTE = 0.46
 const FRACAO_FURO = 0.06 // furo do eixo
 
 // Rodas metalicas, mas bacas: reflexo especular fraco e concentrado.
 const RODA_BRILHO_COR = 0x2e2e2e
 const RODA_BRILHO = 80
+
+// Latao: metal polido, mas nao espelho.
+const LATAO_METALICO = 0.85
+const LATAO_RUGOSIDADE = 0.35
 
 // Pecas pequenas do braco: reflexo escuro e pouco concentrado.
 const BRILHO_COR = 0x1e1e1e
@@ -78,6 +83,8 @@ export function criaRoda({
   pontoCor,
   braco,
   bandeira = false,
+  latao = false,
+  aco = false,
   rotacaoYGraus = 0,
 }) {
   const roda = new THREE.Mesh(
@@ -85,11 +92,7 @@ export function criaRoda({
       depth: espessura,
       bevelEnabled: false, // dentes de aresta viva
     }),
-    new THREE.MeshPhongMaterial({
-      color: cor,
-      specular: RODA_BRILHO_COR,
-      shininess: RODA_BRILHO,
-    }),
+    criaMaterial({ cor, latao, aco }),
   )
 
   // Deitar a roda: a espessura passa a crescer em Y.
@@ -325,4 +328,22 @@ function juntaPonto({ perfil, raio, angulo, primeiro = false }) {
   const py = Math.sin(angulo) * raio
   if (primeiro) perfil.moveTo(px, py)
   else perfil.lineTo(px, py)
+}
+
+// Phong por omissao. O latao e um Standard metalico: so mostra o que reflete,
+// por isso precisa do mapa de ambiente da cena (ver cena.js), senao saia preto.
+function criaMaterial({ cor, latao, aco }) {
+  if (aco) return criaMaterialAco({ cor })
+  if (latao) {
+    return new THREE.MeshStandardMaterial({
+      color: cor,
+      metalness: LATAO_METALICO,
+      roughness: LATAO_RUGOSIDADE,
+    })
+  }
+  return new THREE.MeshPhongMaterial({
+    color: cor,
+    specular: RODA_BRILHO_COR,
+    shininess: RODA_BRILHO,
+  })
 }

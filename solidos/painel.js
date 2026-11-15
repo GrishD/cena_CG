@@ -3,12 +3,13 @@ import * as THREE from 'three'
 const TAMANHO = 2000 // lado do chao, em unidades
 const CASA = 1 // lado de cada casa do xadrez
 
-// amostradas na referencia: dois cinzentos proximos, nao preto-e-branco
-const CASA_CLARA = '#6e6e72'
-const CASA_ESCURA = '#56565a'
-const LINHA_COR = '#8e8e94' // separadora, mais clara que as duas casas
+// amostradas na referencia e aclaradas dois tons (~23%): dois cinzentos proximos,
+// nao preto-e-branco
+const CASA_CLARA = '#909097'
+const CASA_ESCURA = '#75757a'
+const LINHA_COR = '#a2a2aa' // separadora, mais clara que as duas casas
 
-const MALHA_COR = '#a8a8ae' // malha: mais clara e grossa que a separadora, mas baca
+const MALHA_COR = '#c0c0c7' // malha: mais clara e grossa que a separadora, mas baca
 const MALHA_CASAS = 2 // uma linha de malha a cada 2 casas: 2 escuras + 2 claras por celula
 
 const CASA_PX = 64 // resolucao de cada casa na textura

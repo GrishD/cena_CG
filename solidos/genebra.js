@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { MARCA_RAIO, MARCA_ESPESSURA } from '../marca.js'
+import { criaMaterialAco } from '../materialAco.js'
 
 // O disco e um pouco menor que a roda dentada que o aciona (raio 2.09): 80%,
 // a mesma proporcao que tinha quando essa roda tinha raio 2 e a Genebra 1.6.
@@ -14,9 +15,6 @@ const FRACAO_FURO = 0.08 // furo do eixo
 // A 45 graus para cair entre duas ranhuras, nao dentro de uma.
 const PONTO_FRACAO_RAIO = 0.7
 const PONTO_ANGULO_GRAUS = 45
-
-const BRILHO_COR = 0x1e1e1e // mate, como as rodas dentadas
-const BRILHO = 8
 
 // Roda de Genebra: disco com ranhuras radiais abertas na periferia.
 // Um pino do braco motor entra numa ranhura, roda o disco um quarto de
@@ -36,11 +34,7 @@ export function criaGenebra({
       depth: espessura,
       bevelEnabled: false,
     }),
-    new THREE.MeshPhongMaterial({
-      color: cor,
-      specular: BRILHO_COR,
-      shininess: BRILHO,
-    }),
+    criaMaterialAco({ cor }), // aco acetinado, como as rodas prateadas
   )
 
   // Deitar: a espessura cresce em Y. A rotacao pedida e em torno do eixo
