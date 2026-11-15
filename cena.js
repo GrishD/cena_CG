@@ -206,6 +206,19 @@ const PARAR_NO_T0 = false // true: tudo fica em t = 0, para comparar com a refer
 const DURACAO_VIDEO_S = 30 // f 000 a f 899, a 30 fps: ao chegar ao fim, recomeca
 const INICIO_CAMARA_S = 12.05 // a orbita da camara: antes fica parada no inicio,
 const DURACAO_CAMARA_S = 12 // e termina aos 24.05 s, onde fica parada ate ao fim
+const FIM_CAMARA_S = INICIO_CAMARA_S + DURACAO_CAMARA_S
+// Fases do movimento da luz, todas com o mesmo padrao: meia ida, idas
+// completas e meia ida, ou seja, voltas inteiras (centro, minimo, centro,
+// maximo, centro) de `periodo` segundos. Entre fases a luz fica no centro.
+// A segunda ocupa o resto do video e tem uma volta, para acabar no centro.
+const FASES_LUZ = [
+  { inicio: 0, fim: 12, periodo: 6 }, // ate a camara comecar a mexer-se
+  {
+    inicio: FIM_CAMARA_S,
+    fim: DURACAO_VIDEO_S,
+    periodo: DURACAO_VIDEO_S - FIM_CAMARA_S, // uma volta so
+  }, // depois de a camara parar
+]
 
 const renderer = new THREE.WebGLRenderer({ antialias: true })
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -530,6 +543,11 @@ renderer.setAnimationLoop(() => {
   atualizaBandeira({ roda: roda1 }) // depois das rodas: usa a rotacao da roda 1
   atualizaGenebra({ genebra, roda5 }) // depois das rodas: usa a rotacao da roda 5
   atualizaNuvens({ textura: texturaNuvens, tempo })
-  atualizaLuz({ luz, tempo, limites: LIMITES_LUZ })
+  atualizaLuz({
+    luz,
+    tempo,
+    limites: LIMITES_LUZ,
+    fases: FASES_LUZ,
+  })
   renderer.render(cena, camara)
 })

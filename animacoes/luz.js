@@ -1,23 +1,24 @@
-// Conta-se so a ida (do minimo ao maximo): a luz sai do centro e faz meia ida
-// ate ao minimo, depois 3 idas completas (com o regresso entre elas, que nao
-// conta) e acaba com meia ida do maximo ao centro, aos 12 s, quando a camera
-// comeca a mexer-se. Cada ida dura 2 s, logo o periodo da oscilacao e 4 s.
-const PERIODO_S = 6
-const FIM_MOVIMENTO_S = 12
-
-// A luz vai e volta em linha reta, na diagonal do tabuleiro, a altura
-// constante: parte do centro, vai ao canto de x e z minimos, atravessa ate ao
-// de x e z maximos, e assim por diante. Em t = 0 esta no centro.
+// A luz anda por fases (ver FASES_LUZ no cena.js). Em cada uma faz voltas
+// inteiras de `periodo` segundos, a partir do centro e a acabar nele: meia ida
+// ate ao minimo, idas completas do minimo ao maximo (com o regresso entre elas)
+// e meia ida ate ao centro. Fora de todas as fases a luz fica no centro.
+//
+// Posicao = centro + percurso * sen(2 pi tempoLocal / periodo), a altura
+// constante, na diagonal do tabuleiro. tempoLocal conta desde o inicio da fase,
+// por isso cada fase parte do centro, qualquer que seja a hora a que comece.
 // limites: { xMin, xMax, zMin, zMax }, os cantos do percurso (ver cena.js).
-export function atualizaLuz({ luz, tempo, limites }) {
+export function atualizaLuz({ luz, tempo, limites, fases }) {
   const { luzes, centro } = luz.userData
-  const fase = Math.sin((2 * Math.PI * calculaTempoDaLuz({ tempo })) / PERIODO_S)
+  const fase = calculaFase({ tempo, fases })
+  const seno = fase
+    ? Math.sin((2 * Math.PI * (tempo - fase.inicio)) / fase.periodo)
+    : 0
 
-  // fase > 0: caminho do centro ao canto minimo; fase < 0: ao maximo. Assim
+  // seno > 0: caminho do centro ao canto minimo; seno < 0: ao maximo. Assim
   // chega exatamente aos cantos, mesmo com o centro um pouco fora de (0, 0).
-  const x = fase > 0 ? limites.xMin : limites.xMax
-  const z = fase > 0 ? limites.zMin : limites.zMax
-  const distancia = Math.abs(fase)
+  const x = seno > 0 ? limites.xMin : limites.xMax
+  const z = seno > 0 ? limites.zMin : limites.zMax
+  const distancia = Math.abs(seno)
 
   for (const luzPontual of luzes) {
     luzPontual.position.set(
@@ -28,7 +29,7 @@ export function atualizaLuz({ luz, tempo, limites }) {
   }
 }
 
-// O tempo da luz para quando o movimento acaba: a luz fica no centro.
-function calculaTempoDaLuz({ tempo }) {
-  return Math.min(tempo, FIM_MOVIMENTO_S)
+// A fase em que o tempo cai, ou undefined se estiver entre duas.
+function calculaFase({ tempo, fases }) {
+  return fases.find((fase) => tempo >= fase.inicio && tempo < fase.fim)
 }

@@ -31,7 +31,7 @@ cena.js  — só montagem, nenhuma geometria
   +-- animacoes/genebra.js ...... atualizaGenebra({ genebra, roda5 })
   +-- animacoes/bandeira.js ..... atualizaBandeira({ roda })
   +-- animacoes/nuvens.js ....... atualizaNuvens({ textura, tempo })
-  +-- animacoes/luz.js .......... atualizaLuz({ luz, tempo, limites })
+  +-- animacoes/luz.js .......... atualizaLuz({ luz, tempo, limites, fases })
   |
   +-- painelInformativo.js ...... criaPainelInformativo(), atualizaPainelInformativo(...)
   +-- degrade.js ................ criaTexturaDegrade({ cores }) -> Texture
@@ -68,7 +68,7 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | `animacoes/genebra.js` | `atualizaGenebra` | `genebra, roda5` |
 | `animacoes/bandeira.js` | `atualizaBandeira` | `roda` |
 | `animacoes/nuvens.js` | `atualizaNuvens` | `textura, tempo` |
-| `animacoes/luz.js` | `atualizaLuz` | `luz, tempo, limites` |
+| `animacoes/luz.js` | `atualizaLuz` | `luz, tempo, limites, fases` |
 | `painelInformativo.js` (raiz) | `criaPainelInformativo`, `atualizaPainelInformativo` | —, `painelInformativo, tempo` |
 | `eixos.js` | `criaEixos` | `tamanho` |
 | `degrade.js` | `criaTexturaDegrade` | `cores` (array de CSS) |
