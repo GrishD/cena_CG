@@ -31,7 +31,6 @@ cena.js  — só montagem, nenhuma geometria
   +-- animacoes/genebra.js ...... atualizaGenebra({ genebra, roda5 })
   +-- animacoes/bandeira.js ..... atualizaBandeira({ roda })
   +-- animacoes/nuvens.js ....... atualizaNuvens({ textura, tempo })
-  +-- animacoes/luz.js .......... atualizaLuz({ luz, tempo })
   |
   +-- painelInformativo.js ...... criaPainelInformativo(), atualizaPainelInformativo(...)
   +-- degrade.js ................ criaTexturaDegrade({ cores }) -> Texture
@@ -67,7 +66,6 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | `animacoes/genebra.js` | `atualizaGenebra` | `genebra, roda5` |
 | `animacoes/bandeira.js` | `atualizaBandeira` | `roda` |
 | `animacoes/nuvens.js` | `atualizaNuvens` | `textura, tempo` |
-| `animacoes/luz.js` | `atualizaLuz` | `luz, tempo` |
 | `painelInformativo.js` (raiz) | `criaPainelInformativo`, `atualizaPainelInformativo` | —, `painelInformativo, tempo` |
 | `eixos.js` | `criaEixos` | `tamanho` |
 | `degrade.js` | `criaTexturaDegrade` | `cores` (array de CSS) |
@@ -95,7 +93,6 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | `luz.js` | `BASE_INTENSIDADE`, `BASE_DECAY` | 2.2, 0 |
 | `luz.js` | `BRILHO_INTENSIDADE`, `BRILHO_DECAY` | 80, 2 |
 | `luz.js` | `SOMBRA_RESOLUCAO` | 2048 |
-| `animacoes/luz.js` | `AMPLITUDE_U`, `PERIODO_S` | 5.7, 6 |
 | `painel.js` | `TAMANHO` | 2000 |
 | `cilindro.js` | `LADOS` | 32 |
 | `esfera.js` | `MERIDIANOS`, `PARALELOS` | 16, 12 |

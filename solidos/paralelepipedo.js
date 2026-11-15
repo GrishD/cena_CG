@@ -10,6 +10,7 @@ export function criaParalelepipedo({
   altura, // Y
   profundidade, // Z
   cor,
+  rugosidade, // 0 (polido, brilha) a 1 (mate); sem ela, difuso (Lambert)
 }) {
   const geometria = new THREE.BoxGeometry(largura, altura, profundidade)
   // a BoxGeometry nasce centrada: subir meia altura poe a origem na base
@@ -17,7 +18,15 @@ export function criaParalelepipedo({
 
   const paralelepipedo = new THREE.Mesh(
     geometria,
-    new THREE.MeshLambertMaterial({ color: cor }), // difuso, sem brilho
+    // Difuso (Lambert) por omissao. Com rugosidade passa a Standard: quanto
+    // mais baixa, mais a luz deixa um reflexo concentrado na superficie.
+    rugosidade === undefined
+      ? new THREE.MeshLambertMaterial({ color: cor })
+      : new THREE.MeshStandardMaterial({
+          color: cor,
+          roughness: rugosidade,
+          metalness: 0,
+        }),
   )
   paralelepipedo.position.set(x, y, z)
   // sem sombras (castShadow e receiveShadow ficam em false, por omissao): na

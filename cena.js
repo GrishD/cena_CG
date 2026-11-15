@@ -97,7 +97,8 @@
  *                             |   AmbientLight fraca e so ligeiramente azulada
  *                             |   (com um unico decay 2 as sombras ficavam
  *                             |   fracas, e com decay 0 nao havia brilho)
- * Trajetoria horizontal       | oscila numa reta: centro (x -0.42, z 0.44)
+ * Trajetoria horizontal       | NAO REPRODUZIDA: a luz esta fixa no centro (x -0.42,
+ *                             |   z 0.44). Medido no video: oscila numa reta: centro
  *                             |   medido, direcao (0.85, 0, -0.53), amplitude
  *                             |   5.7 ladrilhos, periodo 6 s, em t = 0 no
  *                             |   centro a ir para tras-direita | ALTA
@@ -191,7 +192,6 @@ import { atualizaRodas } from './animacoes/rodas.js'
 import { atualizaCamara } from './animacoes/camara.js'
 import { atualizaGenebra } from './animacoes/genebra.js'
 import { atualizaBandeira } from './animacoes/bandeira.js'
-import { atualizaLuz } from './animacoes/luz.js'
 import { atualizaNuvens } from './animacoes/nuvens.js'
 import { criaPainelInformativo, atualizaPainelInformativo } from './painelInformativo.js'
 
@@ -221,8 +221,7 @@ document.body.appendChild(palco)
 ajustaTamanho()
 
 // montagem da cena
-const luz = criaLuz()
-cena.add(luz)
+cena.add(criaLuz())
 cena.add(criaPainel({ renderer }))
 
 // tabuleiro
@@ -236,7 +235,8 @@ cena.add(
     largura: 12.5 * LADO_CASA,
     altura: ALTURA_TABULEIRO,
     profundidade: 19 * LADO_CASA,
-    cor: 0x5c4d3f,
+    cor: 0x40362c, // #5C4D3F escurecido 30%
+    rugosidade: 0.5, // superficie polida, com reflexo da luz
   }),
 )
 
@@ -503,7 +503,6 @@ renderer.setAnimationLoop(() => {
   })
   atualizaBandeira({ roda: roda1 }) // depois das rodas: usa a rotacao da roda 1
   atualizaGenebra({ genebra, roda5 }) // depois das rodas: usa a rotacao da roda 5
-  atualizaLuz({ luz, tempo })
   atualizaNuvens({ textura: texturaNuvens, tempo })
   renderer.render(cena, camara)
 })

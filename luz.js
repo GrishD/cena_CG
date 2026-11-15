@@ -3,7 +3,7 @@ import * as THREE from 'three'
 const AMBIENTE_COR = 0xd6e4ff // so ligeiramente azulada: perto dos postes o chao fica neutro
 const AMBIENTE_INTENSIDADE = 0.12
 const LUZ_COR = 0xfff4e0 // branca, ligeiramente quente
-// Posicao em t = 0: por cima do centro da oscilacao (ver animacoes/luz.js).
+// Posicao: fixa, por cima do centro (a luz nao se mexe).
 const LUZ_X = 0.44
 const LUZ_ALTURA_U = 5.7 // confianca baixa: medida a olho
 const LUZ_Z = 0.42
@@ -14,8 +14,8 @@ const BASE_INTENSIDADE = 2.2
 const BASE_DECAY = 0
 // Brilho central: decay 2, perde forca com o quadrado da distancia e so
 // se nota perto do centro: a poca de luz no tabuleiro. Sem sombras.
-const BRILHO_INTENSIDADE = 80
-const BRILHO_DECAY = 2
+const BRILHO_INTENSIDADE = 35
+const BRILHO_DECAY = 1.5
 const SOMBRA_RESOLUCAO = 2048
 
 // Num Group para o cena.js ter uma linha so. O grupo nao afeta a iluminacao.
@@ -34,8 +34,6 @@ export function criaLuz() {
     decay: BRILHO_DECAY,
   })
   luz.add(base, brilho)
-  // para a animacao mexer nas duas luzes e partir do centro
-  luz.userData = { luzes: [base, brilho], centro: base.position.clone() }
 
   return luz
 }
