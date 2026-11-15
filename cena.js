@@ -265,7 +265,7 @@ const ecra = criaRetangulo({
   largura: 7.5,
   altura: 3.44,
   rotacaoYGraus: 90,
-  textura: criaTexturaNuvens({ cores: ['#d6b87a', '#2a6384', '#e4c88c'] }),
+  textura: criaTexturaNuvens({ cores: ['#e5c78d', '#2a6384', '#f0dba8'] }),
 })
 
 // O monitor nao projeta sombra no chao: na referencia nao ha, e estes solidos

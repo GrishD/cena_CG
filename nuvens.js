@@ -5,14 +5,14 @@ const ALTURA_PX = 256
 const PERSISTENCIA = 0.5 // peso de cada oitava face a anterior
 // Azul: manchas pequenas e muitas, espalhadas pelo ecra todo. Com uma escala
 // grande o ruido agrupava-as num so canto.
-const ESCALA_AZUL_PX = 52 // tamanho da maior mancha, em pixeis
-const OITAVAS_AZUL = 5 // camadas de ruido sobrepostas
+const ESCALA_AZUL_PX = 56 // tamanho da maior mancha, em pixeis
+const OITAVAS_AZUL = 3 // camadas de ruido sobrepostas
 // Creme: nuvens maiores e mais suaves, so para variar o tom.
-const ESCALA_CREME_PX = 68
-const OITAVAS_CREME = 6
-const FRACAO_NUVEM = 0.26 // fracao da area com a segunda cor (azul); o creme domina
-const SUAVIDADE_BORDA = 0.14 // largura da transicao, em unidades de densidade
-const CONTRASTE_CREME = 4 // quanto o creme varia entre o claro e o escuro
+const ESCALA_CREME_PX = 120
+const OITAVAS_CREME = 3
+const FRACAO_NUVEM = 0.1 // fracao da area com a segunda cor (azul); o creme domina
+const SUAVIDADE_BORDA = 0.36 // largura da transicao, em unidades de densidade
+const CONTRASTE_CREME = 0.9 // quanto o creme varia entre o claro e o escuro
 const DESLOCAMENTO_CREME = 500 // outro sitio do ruido: o creme nao segue o azul
 
 export function criaTexturaNuvens({ cores }) {
@@ -137,10 +137,14 @@ function calculaRuidoSuave({ x, y }) {
 }
 
 // determinista: o mesmo (x, y) devolve sempre o mesmo valor,
-// por isso a imagem e identica em cada recarga
+// por isso a imagem e identica em cada recarga.
+// Hash de inteiros e nao o sen(x * a + y * b) classico: esse pode sair com estrias
+// (as manchas esticam-se numa direcao); este mistura bem os dois eixos.
 function calculaAleatorio({ x, y }) {
-  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
-  return s - Math.floor(s)
+  let h = Math.imul(x, 374761393) + Math.imul(y, 668265263)
+  h = Math.imul(h ^ (h >>> 13), 1274126177)
+  h ^= h >>> 16
+  return (h >>> 0) / 4294967296 // 0 a 1, sem incluir o 1
 }
 
 function suaviza({ t }) {
