@@ -1,8 +1,9 @@
 import * as THREE from 'three'
 
-// Plano sem espessura: 2 triangulos, contra os 12 de uma caixa.
-// Pinta-se com cor (lisa) ou textura (imagem) — passar ambas multiplica-as.
-// Basic de proposito: um ecra emite luz, nao a recebe.
+/*
+ * plano sem espessura, com cor ou textura (ambas multiplicam-se). basic: um ecra emite luz, nao a
+ * recebe.
+ */
 export function criaRetangulo({
   x,
   y,
@@ -19,12 +20,11 @@ export function criaRetangulo({
 
   const retangulo = new THREE.Mesh(
     geometria,
-    // so se passa a propriedade que veio preenchida: enviar a outra a
-    // undefined funciona, mas o three avisa na consola por cada retangulo
+    // so se passa a propriedade preenchida: undefined da aviso na consola
     new THREE.MeshBasicMaterial(textura ? { map: textura } : { color: cor }),
   )
   retangulo.position.set(x, y, z)
-  // nasce virado a +Z; 90 graus vira-o a +X
+  // nasce virado a +z; 90 graus vira-o a +x
   retangulo.rotation.y = (rotacaoYGraus * Math.PI) / 180
 
   return retangulo

@@ -36,7 +36,6 @@ cena.js  — só montagem, nenhuma geometria
   +-- painelInformativo.js ...... criaPainelInformativo(), atualizaPainelInformativo(...)
   +-- degrade.js ................ criaTexturaDegrade({ cores }) -> Texture
   +-- nuvens.js ................. criaTexturaNuvens({ cores })  -> Texture
-  +-- materialAco.js ............ criaMaterialAco({ cor }) -> Material
   `-- marca.js .................. constantes MARCA_RAIO, MARCA_ESPESSURA
 ```
 
@@ -83,8 +82,8 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | `retangulo.js` | `PlaneGeometry` | `MeshBasic`, cor **ou** textura (ecrã e faixa) |
 | `cilindro.js` | `CylinderGeometry` | o que vier em `material` (postes, marcas e haste: `MeshLambert`; braco: `MeshPhong`) |
 | `esfera.js` | `SphereGeometry` | `MeshPhong`, `shininess` 1500 (ponto de brilho pequeno) |
-| `roda.js` | `ExtrudeGeometry` | prateadas (`aco`): `MeshStandard` metalico acetinado (`materialAco.js`); douradas (`latao`): `MeshStandard` metalico; ambos usam o mapa de ambiente da cena; marcadores `MeshLambert` |
-| `genebra.js` | `ExtrudeGeometry` | `MeshStandard` metalico acetinado (`materialAco.js`); marcador `MeshLambert` |
+| `roda.js` | `ExtrudeGeometry` | prateadas (`aco`): `MeshStandard` metalico acetinado; douradas (`latao`): `MeshStandard` metalico; ambos usam o mapa de ambiente da cena; marcadores `MeshLambert` |
+| `genebra.js` | `ExtrudeGeometry` | `MeshStandard` metalico acetinado (como as rodas prateadas); marcador `MeshLambert` |
 | `eixos.js` | `AxesHelper` + `Sprite` | `depthTest: false` |
 
 ## Constantes de módulo

@@ -1,7 +1,9 @@
 const VELOCIDADE_RODA_1_GRAUS_POR_SEGUNDO = -36 // positivo: anti-horario visto de cima
 
-// Roda 1 manda; as outras seguem pela ordem em que engrenam.
-// A de 16 e a de 24 partilham o eixo, por isso rodam juntas.
+/*
+ * a roda 1 manda; as outras seguem pela ordem em que engrenam. a de 16 e a de 24 partilham o eixo,
+ * por isso rodam juntas.
+ */
 export function atualizaRodas({ tempo, roda1, roda2, roda16, roda24, roda5 }) {
   const velocidade1 = VELOCIDADE_RODA_1_GRAUS_POR_SEGUNDO
   const velocidade2 = calculaVelocidadeEngrenada({
@@ -27,12 +29,12 @@ export function atualizaRodas({ tempo, roda1, roda2, roda16, roda24, roda5 }) {
   giraRoda({ roda: roda5, velocidade: velocidade5, tempo })
 }
 
-// Sentido contrario, e velocidade inversa ao numero de dentes.
+// sentido contrario, e velocidade inversa ao numero de dentes.
 function calculaVelocidadeEngrenada({ velocidade, motora, movida }) {
   return (-velocidade * motora.userData.dentes) / movida.userData.dentes
 }
 
-// Soma a rotacao a fase inicial, para t = 0 ficar como foi montado.
+// soma a rotacao a fase inicial, para t = 0 ficar como foi montado.
 function giraRoda({ roda, velocidade, tempo }) {
   const graus = velocidade * tempo
   roda.rotation.z = roda.userData.fase + (graus * Math.PI) / 180

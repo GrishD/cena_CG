@@ -1,13 +1,11 @@
 const GRAUS_POR_PASSO = 90 // 4 ranhuras: um quarto de volta de cada vez
 const PASSO_RAD = (GRAUS_POR_PASSO * Math.PI) / 180
 
-// A roda de Genebra so se mexe enquanto o pino do braco da roda 5 esta dentro
-// do circulo dela; a cada volta do braco avanca um quarto de volta, no sentido
-// em que o pino a arrasta, e fica parada o resto do tempo.
-//
-// Dentro da janela, o avanco acompanha o angulo do pino em torno da Genebra,
-// mas normalizado para acabar sempre nos 90 graus: com a geometria atual o
-// pino nao entra de topo na ranhura, e sem isto os passos nao fechavam.
+/*
+ * genebra so se mexe enquanto o pino do braco da roda 5 esta dentro do circulo dela: a cada volta
+ * do braco avanca um quarto de volta, no sentido em que o pino a arrasta. o avanco acompanha o
+ * angulo do pino mas fecha sempre nos 90 graus.
+ */
 export function atualizaGenebra({ genebra, roda5 }) {
   const { raio: raioGenebra, fase } = genebra.userData
   const geometria = calculaGeometria({ genebra, roda5, raioGenebra })
@@ -15,26 +13,26 @@ export function atualizaGenebra({ genebra, roda5 }) {
   const psi = calculaAnguloPino({ roda5, rotacao: roda5.rotation.z })
   const psiInicial = calculaAnguloPino({ roda5, rotacao: roda5.userData.fase })
 
-  // t = 0 fica como foi montado: conta-se so o avanco desde a fase inicial
+  // conta-se so o avanco desde a fase inicial (t = 0 fica como montado)
   const passos =
     calculaPassos({ psi, geometria }) -
     calculaPassos({ psi: psiInicial, geometria })
   genebra.rotation.z = fase + geometria.sentido * PASSO_RAD * passos
 }
 
-// Distancia entre eixos, janela do pino dentro da Genebra e sentido do avanco.
+// distancia entre eixos, janela do pino dentro da genebra e sentido do avanco
 function calculaGeometria({ genebra, roda5, raioGenebra }) {
   const dx = genebra.position.x - roda5.position.x
   const dz = genebra.position.z - roda5.position.z
   const distancia = Math.hypot(dx, dz)
   const raioPino = roda5.userData.braco.raio
 
-  // angulo do braco quando aponta para o eixo da Genebra (o mais perto)
+  // angulo do braco quando aponta para o eixo da genebra (o mais perto)
   const psiCentro = Math.atan2(-dz, dx)
-  // meia janela: o pino esta dentro do circulo da Genebra (raio dela)
+  // meia janela: o pino esta dentro do circulo da genebra (raio dela)
   const meiaJanela = Math.acos(
     (distancia ** 2 + raioPino ** 2 - raioGenebra ** 2) /
-      (2 * distancia * raioPino),
+    (2 * distancia * raioPino),
   )
 
   const geometria = {
@@ -58,8 +56,7 @@ function calculaGeometria({ genebra, roda5, raioGenebra }) {
   return geometria
 }
 
-// Voltas completas mais a fracao do passo em curso (0 a 1 dentro da janela,
-// 1 depois de sair, ate a proxima entrada).
+// voltas completas mais a fracao do passo em curso
 function calculaPassos({ psi, geometria }) {
   const volta = 2 * Math.PI
   const desdeEntrada = psi - geometria.psiEntrada
@@ -75,13 +72,12 @@ function calculaPassos({ psi, geometria }) {
   return voltas + Math.min(1, Math.max(0, fracao))
 }
 
-// Angulo do pino, em torno do eixo da roda 5, a uma dada rotacao da roda.
+// angulo do pino em torno do eixo da roda 5, a uma dada rotacao da roda
 function calculaAnguloPino({ roda5, rotacao }) {
   return roda5.userData.braco.angulo + rotacao
 }
 
-// Angulo do pino em torno do eixo da Genebra, na mesma convencao dos angulos
-// da cena: a direcao (cos, -sen) em (x, z).
+// angulo do pino em torno do eixo da genebra, na convencao da cena: a direcao (cos, -sen) em (x, z)
 function calculaAnguloEmTornoDaGenebra({ geometria, psi }) {
   const { roda5, genebra, raioPino } = geometria
   const pinoX = roda5.position.x + raioPino * Math.cos(psi)

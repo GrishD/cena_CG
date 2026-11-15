@@ -1,8 +1,7 @@
-const FPS_VIDEO = 30 // o video de referencia: f 720 aos 24 s
+const FPS_VIDEO = 30
 
-// Texto no canto de baixo, a esquerda, como no video: "t 0.00 s f 000".
-// Elemento HTML e nao objeto 3D: fica por cima da cena, sem perspetiva.
-// O tamanho do texto vem do palco que o contem (em em), para acompanhar o canvas.
+
+//texto "t 0.00 s f 000" no canto de baixo, a esquerda.
 export function criaPainelInformativo() {
   const painelInformativo = document.createElement('div')
   Object.assign(painelInformativo.style, {
@@ -21,8 +20,7 @@ export function criaPainelInformativo() {
   return painelInformativo
 }
 
-// O frame sai do tempo, nao dos frames desenhados: assim o painel informativo bate com o
-// video qualquer que seja a taxa de refrescamento do ecra.
+// o frame sai do tempo, nao dos frames desenhados: nao depende do ecra.
 export function atualizaPainelInformativo({ painelInformativo, tempo }) {
   const frame = Math.floor(tempo * FPS_VIDEO)
   painelInformativo.textContent = `t ${tempo.toFixed(2)} s f ${String(frame).padStart(3, '0')}`

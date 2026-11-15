@@ -1,9 +1,7 @@
 import * as THREE from 'three'
 import { MARCA_RAIO, MARCA_ESPESSURA } from '../marca.js'
-import { criaMaterialAco } from '../materialAco.js'
 
-// O disco e um pouco menor que a roda dentada que o aciona (raio 2.09): 80%,
-// a mesma proporcao que tinha quando essa roda tinha raio 2 e a Genebra 1.6.
+// um pouco menor (80%) que a roda dentada que o aciona (raio 2.09)
 const RAIO = 1.672
 
 const RANHURAS = 4 // ranhuras radiais, a 90 graus
@@ -11,14 +9,18 @@ const FRACAO_LARGURA = 0.16 // largura da ranhura, em fracao do raio
 const FRACAO_FUNDO = 0.414 // onde a ranhura acaba: ate onde o pino consegue descer
 const FRACAO_FURO = 0.08 // furo do eixo
 
-// Ponto de marca: filho da roda, por isso acompanha-a ao mover e ao girar.
-// A 45 graus para cair entre duas ranhuras, nao dentro de uma.
+// aco/aluminio acetinado: metal de rugosidade media
+const ACO_METALICO = 0.9
+const ACO_RUGOSIDADE = 0.5
+
+// ponto de marca, filho da roda; a 45 graus, entre duas ranhuras
 const PONTO_FRACAO_RAIO = 0.7
 const PONTO_ANGULO_GRAUS = 45
 
-// Roda de Genebra: disco com ranhuras radiais abertas na periferia.
-// Um pino do braco motor entra numa ranhura, roda o disco um quarto de
-// volta e sai — e o que transforma rotacao continua em passos.
+/*
+ * roda de genebra: disco com ranhuras radiais. o pino do braco motor entra numa, roda o disco um
+ * quarto de volta e sai.
+ */
 export function criaGenebra({
   x,
   y,
@@ -34,12 +36,15 @@ export function criaGenebra({
       depth: espessura,
       bevelEnabled: false,
     }),
-    criaMaterialAco({ cor }), // aco acetinado, como as rodas prateadas
+    new THREE.MeshStandardMaterial({
+      color: cor,
+      metalness: ACO_METALICO,
+      roughness: ACO_RUGOSIDADE,
+    }),
   )
 
-  // Deitar: a espessura cresce em Y. A rotacao pedida e em torno do eixo
-  // vertical do mundo, mas vai para o Z local, que e o que fica vertical
-  // depois de deitar (a ordem XYZ aplica o Z primeiro).
+
+  // o que fica vertical depois de deitar; a ordem xyz aplica o z primeiro
   genebra.rotation.x = -Math.PI / 2
   genebra.rotation.z = (rotacaoYGraus * Math.PI) / 180 // o three usa radianos
   genebra.position.set(x, y, z)
@@ -52,8 +57,7 @@ export function criaGenebra({
   return genebra
 }
 
-// No referencial da roda o plano e o XY e a espessura cresce em Z: o
-// cilindro leva rotacao em X para o eixo dele ficar em Z.
+// no referencial da roda a espessura cresce em z: o cilindro roda em x
 function criaPonto({ raio, espessura, cor }) {
   const ponto = new THREE.Mesh(
     new THREE.CylinderGeometry(MARCA_RAIO, MARCA_RAIO, MARCA_ESPESSURA, 16),
@@ -69,8 +73,7 @@ function criaPonto({ raio, espessura, cor }) {
   return ponto
 }
 
-// Contorno fechado: arco da periferia, mergulho numa ranhura, arco, etc.
-// As paredes da ranhura sao paralelas ao raio, afastadas meia largura.
+// contorno fechado: arco da periferia, mergulho numa ranhura, arco, etc.
 function desenhaPerfilGenebra({ raio }) {
   const perfil = new THREE.Shape()
   const passo = (Math.PI * 2) / RANHURAS

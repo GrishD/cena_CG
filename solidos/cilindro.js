@@ -1,11 +1,9 @@
 import * as THREE from 'three'
 
-// Numa GPU nao existe cilindro redondo, so um prisma de muitos lados.
-// A 32 cada faceta fica mais estreita que um pixel. Custo: 4 x LADOS triangulos.
+// prisma de 32 lados: cada faceta fica mais estreita que um pixel
 const LADOS = 32
 
-// Pilar. O y pedido e a BASE, nao o centro.
-// O material vem de fora: quem chama decide se e difuso, brilhante, etc.
+//  o material vem de fora.
 export function criaCilindro({ x, y, z, raio, altura, material }) {
   const geometria = new THREE.CylinderGeometry(raio, raio, altura, LADOS)
   // a CylinderGeometry nasce centrada: subir meia altura poe a origem na base
@@ -13,8 +11,7 @@ export function criaCilindro({ x, y, z, raio, altura, material }) {
 
   const cilindro = new THREE.Mesh(geometria, material)
   cilindro.position.set(x, y, z)
-  // sem sombras por omissao (castShadow = false): quem quiser que projete
-  // (os pilares) liga-o depois
+  // sem sombras: quem quiser liga o castShadow depois (os pilares)
 
   return cilindro
 }

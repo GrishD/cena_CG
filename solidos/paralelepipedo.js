@@ -1,21 +1,22 @@
 import * as THREE from 'three'
 
-// O ambiente da cena (feito para o metal) ilumina tambem as pecas Standard: no
-// tabuleiro so pode entrar um pouco, senao fica muito mais claro que a luz.
+/*
+ * o ambiente da cena (feito para o metal) tambem ilumina as pecas standard: no tabuleiro so pode
+ * entrar um pouco.
+ */
 const ENV_PARALELEPIPEDO = 0.12
 
-// Caixa generica: tabuleiro e moldura do monitor.
-// O y pedido e a BASE, nao o centro — ver a nota no geometria.translate().
+// tabuleiro e moldura do monitor. o y pedido e a base.
 export function criaParalelepipedo({
   x,
   y,
   z,
-  largura, // X
-  altura, // Y
-  profundidade, // Z
+  largura, // x
+  altura, // y
+  profundidade, // z
   cor,
-  recebeLuz = 1, // fracao da luz que a superficie aproveita: 1 difusa, 0 sem sombreado
-  rugosidade, // 0 polido a 1 mate; sem ela, difuso. Pouco refletor: 0.5 a 0.8
+  recebeLuz = 1, // fracao da luz aproveitada: 1 difusa, 0 sem sombreado
+  rugosidade, // 0 polido a 1 mate; sem ela, difuso
 }) {
   const geometria = new THREE.BoxGeometry(largura, altura, profundidade)
   // a BoxGeometry nasce centrada: subir meia altura poe a origem na base
@@ -26,18 +27,14 @@ export function criaParalelepipedo({
     criaMaterial({ cor, recebeLuz, rugosidade }),
   )
   paralelepipedo.position.set(x, y, z)
-  // sem sombras (castShadow e receiveShadow ficam em false, por omissao): na
-  // referencia nem o tabuleiro nem o monitor as projetam
+  // sem sombras: na referencia nem o tabuleiro nem o monitor as projetam
 
   return paralelepipedo
 }
 
-// Difuso (Lambert) por omissao. Com recebeLuz < 1, uma parte da cor passa a ser
-// emissiva (sai sempre igual) e so o resto reage a luz: a moldura do monitor
-// quase nao muda com a luz, mas ainda sente um pouco dela. Com 0 e Basic.
+// lambert por omissao. com recebeLuz < 1 parte da cor e emissiva (a moldura); com 0, basic.
 function criaMaterial({ cor, recebeLuz, rugosidade }) {
-  // Com rugosidade passa a Standard: reflete um pouco a luz e o ambiente, tanto
-  // mais quanto mais baixa. Metalness 0: e um dieletrico (madeira, verniz).
+  // com rugosidade: standard dieletrico (metalness 0)
   if (rugosidade !== undefined) {
     return new THREE.MeshStandardMaterial({
       color: cor,

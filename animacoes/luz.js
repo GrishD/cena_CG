@@ -1,12 +1,8 @@
-// A luz anda por fases (ver FASES_LUZ no cena.js). Em cada uma faz voltas
-// inteiras de `periodo` segundos, a partir do centro e a acabar nele: meia ida
-// ate ao minimo, idas completas do minimo ao maximo (com o regresso entre elas)
-// e meia ida ate ao centro. Fora de todas as fases a luz fica no centro.
-//
-// Posicao = centro + percurso * sen(2 pi tempoLocal / periodo), a altura
-// constante, na diagonal do tabuleiro. tempoLocal conta desde o inicio da fase,
-// por isso cada fase parte do centro, qualquer que seja a hora a que comece.
-// limites: { xMin, xMax, zMin, zMax }, os cantos do percurso (ver cena.js).
+/*
+ * luz anda por fases (FASES_LUZ, no cena.js): voltas inteiras a partir do centro e a acabar nele,
+ * em linha reta e a altura constante. fora das fases fica no centro. o tempo local conta desde o
+ * inicio da fase. limites: { xMin, xMax, zMin, zMax }, os cantos do percurso.
+ */
 export function atualizaLuz({ luz, tempo, limites, fases }) {
   const { luzes, centro } = luz.userData
   const fase = calculaFase({ tempo, fases })
@@ -14,8 +10,7 @@ export function atualizaLuz({ luz, tempo, limites, fases }) {
     ? Math.sin((2 * Math.PI * (tempo - fase.inicio)) / fase.periodo)
     : 0
 
-  // seno > 0: caminho do centro ao canto minimo; seno < 0: ao maximo. Assim
-  // chega exatamente aos cantos, mesmo com o centro um pouco fora de (0, 0).
+  // seno > 0: do centro ao canto minimo; seno < 0: ao maximo
   const x = seno > 0 ? limites.xMin : limites.xMax
   const z = seno > 0 ? limites.zMin : limites.zMax
   const distancia = Math.abs(seno)
@@ -29,7 +24,7 @@ export function atualizaLuz({ luz, tempo, limites, fases }) {
   }
 }
 
-// A fase em que o tempo cai, ou undefined se estiver entre duas.
+// fase em que o tempo cai, ou undefined entre duas
 function calculaFase({ tempo, fases }) {
   return fases.find((fase) => tempo >= fase.inicio && tempo < fase.fim)
 }

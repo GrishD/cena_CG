@@ -3,15 +3,13 @@ import * as THREE from 'three'
 const LARGURA_PX = 512
 const ALTURA_PX = 256
 const PERSISTENCIA = 0.5 // peso de cada oitava face a anterior
-// O ruido repete na horizontal de LARGURA_PX em LARGURA_PX, para a textura
-// poder andar de lado sem costura. Por isso a escala vem em celulas de grelha na
-// largura da primeira oitava, e tem de ser um numero inteiro (a grelha fecha
-// ao fim de uma volta). Em cada oitava seguinte o numero de celulas duplica.
-// Azul: manchas pequenas e muitas, espalhadas pelo ecra todo. Com uma escala
-// grande o ruido agrupava-as num so canto.
+/*
+ * o ruido repete na horizontal de LARGURA_PX em LARGURA_PX (a textura anda de lado sem costura): a
+ * escala vem em celulas inteiras na primeira oitava, e duplica em cada oitava seguinte.
+ */
 const CELULAS_AZUL = 9 // maior mancha: LARGURA_PX / 9 = 56.9 px
 const OITAVAS_AZUL = 3 // camadas de ruido sobrepostas
-// Creme: nuvens maiores e mais suaves, so para variar o tom.
+// creme: manchas maiores e suaves, so para variar o tom
 const CELULAS_CREME = 4 // LARGURA_PX / 4 = 128 px
 const OITAVAS_CREME = 3
 const FRACAO_NUVEM = 0.1 // fracao da area com a segunda cor (azul); o creme domina
@@ -26,9 +24,7 @@ export function criaTexturaNuvens({ cores }) {
   const ctx = canvas.getContext('2d')
   const imagem = ctx.createImageData(LARGURA_PX, ALTURA_PX)
 
-  // Misturar em sRGB, que e o espaco do canvas: o THREE.Color guarda linear,
-  // e escrever esses valores no canvas deixava o ecra todo escuro.
-  // cores: [creme, azul, creme claro]
+  // mistura em sRGB (o do canvas); o THREE.Color guarda linear. cores: [creme, azul, creme claro]
   const corFundo = new THREE.Color(cores[0]).getRGB({}, THREE.SRGBColorSpace)
   const corNuvem = new THREE.Color(cores[1]).getRGB({}, THREE.SRGBColorSpace)
   const corClara = new THREE.Color(cores[2]).getRGB({}, THREE.SRGBColorSpace)
@@ -46,14 +42,13 @@ export function criaTexturaNuvens({ cores }) {
   const limiar = calculaLimiar({ densidades, fracaoAcima: FRACAO_NUVEM })
 
   for (let i = 0; i < densidades.length; i++) {
-    // transicao curta em volta do limiar: manchas definidas, com contraste
     const mistura = suaviza({
       t: limitaZeroUm({
         v: (densidades[i] - (limiar - SUAVIDADE_BORDA)) / (2 * SUAVIDADE_BORDA),
       }),
     })
 
-    // o creme varia de claro a escuro e so depois leva o azul por cima
+    // o creme varia de claro a escuro e depois leva o azul por cima
     const tom = limitaZeroUm({ v: (tons[i] - 0.5) * CONTRASTE_CREME + 0.5 })
     const creme = {
       r: corFundo.r + (corClara.r - corFundo.r) * tom,
@@ -71,7 +66,7 @@ export function criaTexturaNuvens({ cores }) {
 
   const textura = new THREE.CanvasTexture(canvas)
   textura.colorSpace = THREE.SRGBColorSpace
-  // repete na horizontal (a animacao anda de lado); na vertical nao ha motivo
+  // repete na horizontal, porque a animacao anda de lado
   textura.wrapS = THREE.RepeatWrapping
   textura.wrapT = THREE.ClampToEdgeWrapping
   return textura
@@ -102,8 +97,7 @@ function limitaZeroUm({ v }) {
   return Math.min(1, Math.max(0, v))
 }
 
-// soma de varias oitavas: a primeira da as manchas grandes,
-// as seguintes acrescentam detalhe cada vez mais fino e mais fraco
+// soma de oitavas: a primeira da as manchas grandes, as outras detalhe mais fino e mais fraco
 function calculaRuidoFractal({ x, y, celulas, oitavas }) {
   let total = 0
   let maximo = 0
@@ -126,10 +120,10 @@ function calculaRuidoFractal({ x, y, celulas, oitavas }) {
   return total / maximo // normalizado para 0..1
 }
 
-// ruido de valor: sorteia um numero em cada no da grelha
-// e interpola suavemente entre os quatro nos que rodeiam o ponto.
-// Em x a grelha repete de periodoX em periodoX nos (i % N): o no da direita da
-// ultima celula e o da esquerda da primeira, por isso nao ha costura.
+/*
+ * ruido de valor: um numero por no da grelha, interpolado entre os 4 nos que rodeiam o ponto. em x
+ * a grelha repete de periodoX em periodoX nos (i % n).
+ */
 function calculaRuidoSuave({ x, y, periodoX }) {
   const x0 = Math.floor(x)
   const y0 = Math.floor(y)
@@ -152,15 +146,15 @@ function calculaRuidoSuave({ x, y, periodoX }) {
   return mistura({ a: cima, b: baixo, t: ty })
 }
 
-// resto da divisao sempre positivo (o % do JavaScript devolve negativos)
+// resto sempre positivo (o % do JavaScript devolve negativos)
 function calculaResto({ valor, divisor }) {
   return ((valor % divisor) + divisor) % divisor
 }
 
-// determinista: o mesmo (x, y) devolve sempre o mesmo valor,
-// por isso a imagem e identica em cada recarga.
-// Hash de inteiros e nao o sen(x * a + y * b) classico: esse pode sair com estrias
-// (as manchas esticam-se numa direcao); este mistura bem os dois eixos.
+/*
+ * determinista: o mesmo (x, y) da sempre o mesmo valor. hash de inteiros e nao o sen(x * a + y * b)
+ * classico, que pode sair com estrias.
+ */
 function calculaAleatorio({ x, y }) {
   let h = Math.imul(x, 374761393) + Math.imul(y, 668265263)
   h = Math.imul(h ^ (h >>> 13), 1274126177)

@@ -2,76 +2,67 @@ import * as THREE from 'three'
 import { criaCilindro } from './cilindro.js'
 import { criaParalelepipedo } from './paralelepipedo.js'
 import { MARCA_RAIO, MARCA_ESPESSURA } from '../marca.js'
-import { criaMaterialAco } from '../materialAco.js'
 
-// proporcoes do dente, em fracao do raio exterior
-// Altura do dente em unidades, nao em fracao do raio: assim o dente e
-// igual em todas as rodas, em vez de encolher com as mais pequenas.
+// altura do dente em unidades (e nao em fracao do raio): igual em todas as rodas
 const ALTURA_DENTE = 0.46
 const FRACAO_FURO = 0.06 // furo do eixo
 
-// Rodas metalicas, mas bacas: reflexo especular fraco e concentrado.
+// phong das rodas: reflexo fraco e concentrado
 const RODA_BRILHO_COR = 0x2e2e2e
 const RODA_BRILHO = 80
 
-// Latao: metal polido, mas nao espelho.
+// latao: metal polido, nao espelho
 const LATAO_METALICO = 0.85
 const LATAO_RUGOSIDADE = 0.35
 
-// Pecas pequenas do braco: reflexo escuro e pouco concentrado.
+// aco/aluminio acetinado: metal de rugosidade media
+const ACO_METALICO = 0.9
+const ACO_RUGOSIDADE = 0.5
+
+// pecas do braco: reflexo escuro
 const BRILHO_COR = 0x1e1e1e
 const BRILHO = 8
 
-// Marca: cilindro achatado em cima da roda, alinhado com o dente 0.
-// Entra como filho da roda, por isso acompanha-a ao mover e ao girar.
-// Folga da marca ao topo do dente = FIXA + FRACAO * raio.
-// Puramente proporcional ao raio, a folga varia 1.7x entre a roda maior e a
-// mais pequena (o dente tem altura fixa, pesa mais numa roda pequena). Puramente
-// fixa, e igual em todas. Esta mistura fica a meio: varia so 1.15x.
+/*
+ * marca: cilindro achatado em cima da roda, alinhado com o dente 0. folga ao topo do dente = fixa +
+ * fracao * raio (mistura que varia pouco entre rodas de raios diferentes).
+ */
 const MARCA_FOLGA_FIXA = 0.6
 const MARCA_FOLGA_FRACAO_RAIO = 0.12
 
-// Bandeirinha: haste preta fina com uma barra por cima, metade branca e metade
-// vermelha, ao lado da marca. Filha da roda: gira com ela. As medidas vieram
-// da referencia, em unidades da cena.
-const BANDEIRA_AFASTAMENTO = 0.2 // da marca, para fora (para o lado dos dentes)
+// bandeirinha: haste preta com uma barra branca e vermelha, ao lado da marca
+const BANDEIRA_AFASTAMENTO = 0.2 // da marca, para o lado dos dentes
 const BANDEIRA_RAIO_HASTE = 0.05
 const BANDEIRA_ALTURA_HASTE = 0.5
-const BANDEIRA_COMPRIMENTO = 0.9 // da barra, metade de cada cor
+const BANDEIRA_COMPRIMENTO = 0.9 // metade de cada cor
 const BANDEIRA_LARGURA = 0.32
 const BANDEIRA_ESPESSURA = 0.08
 const BANDEIRA_COR_HASTE = 0x1a1a1a
 const BANDEIRA_COR_BRANCA = 0xf4f4f4
 const BANDEIRA_COR_VERMELHA = 0xe8674c
 
-// Braco motor: pilar preto ao centro, barra por cima e pino na ponta.
-// Tambem entra como filho da roda, por isso gira com ela.
+// braco motor: pilar ao centro, barra por cima e pino na ponta
 const BRACO_PILAR_RAIO = 0.13
-// Cabeca do pilar, como a de um prego: disco mais largo e achatado, pousado
-// em cima da barra. Na referencia tem cerca do dobro da largura do pilar.
+// cabeca do pilar: disco achatado em cima da barra
 const BRACO_CABECA_RAIO = 0.18
 const BRACO_CABECA_ESPESSURA = 0.08
 const BRACO_ALTURA_BARRA = 0.85 // altura da barra acima da roda
 const BRACO_BARRA_LARGURA = 0.22
 const BRACO_BARRA_ESPESSURA = 0.12
-// A barra passa um pouco do pilar para o lado de tras (o lado da roda de
-// Genebra). Com 1.55 chegava a borda dela, que ficava a ~2.6 do eixo: era de
-// mais, so se usa um quarto.
+// quanto a barra passa do pilar para tras
 const BRACO_BARRA_RECUO = 0.4
-// Metade da largura das ranhuras da Genebra (0.16 do raio 1.672, ver genebra.js):
-// o pino cabe na ranhura sem folga nem aperto.
+// metade da largura das ranhuras da genebra: o pino cabe nelas
 const BRACO_PINO_RAIO = 0.13
 
-// Reparticao do passo angular de cada dente: sobe, topo, desce, vale.
-// A base do dente (0 a DESCE, 61%) e um pouco mais estreita que o vale, para
-// entrar nele com folga mas sem bailar. O topo e mais estreito que a base,
-// por isso os flancos sao inclinados: topo 31%, flancos de 15% cada.
-// SOBE e TOPO ficam simetricos em torno do centro da base, 30.5% do passo.
+/*
+ * reparticao do passo de cada dente: sobe, topo, desce, vale. a base (61%) e mais estreita que o
+ * vale; o topo (31%) mais estreito que a base, com flancos de 15%. sobe e topo ficam simetricos em
+ * torno do centro da base.
+ */
 const SOBE = 0.15
 const TOPO = 0.46
 const DESCE = 0.61
 
-// Contorno 2D esticado em espessura com ExtrudeGeometry.
 export function criaRoda({
   x,
   y,
@@ -95,18 +86,15 @@ export function criaRoda({
     criaMaterial({ cor, latao, aco }),
   )
 
-  // Deitar a roda: a espessura passa a crescer em Y.
-  //
-  // A rotacao pedida e em torno do eixo vertical do mundo, mas aqui poe-se
-  // no Z local — que e o que fica vertical depois de a roda ser deitada.
-  // Com a ordem XYZ do three, o Z e aplicado primeiro: a roda gira no seu
-  // proprio plano e so depois tomba.
+  /*
+   * deitar a roda: a rotacao pedida e em torno do eixo vertical, e vai para o z local (o que fica
+   * vertical depois de deitar; a ordem xyz aplica o z primeiro)
+   */
   roda.rotation.x = -Math.PI / 2
   roda.rotation.z = (rotacaoYGraus * Math.PI) / 180 // o three usa radianos
   roda.position.set(x, y, z)
   roda.userData = { dentes, fase: roda.rotation.z } // para a animacao
-  // sem sombras (castShadow e receiveShadow ficam em false, por omissao): na
-  // referencia so os postes e a esfera as projetam, e so o chao as recebe
+  // sem sombras: na referencia so os postes e a esfera as projetam
 
   if (pontoCor !== undefined) {
     roda.add(criaPonto({ dentes, raio, espessura, cor: pontoCor }))
@@ -114,11 +102,11 @@ export function criaRoda({
   if (bandeira) {
     const pecaBandeira = criaBandeira({ dentes, raio, espessura })
     roda.add(pecaBandeira)
-    roda.userData.bandeira = pecaBandeira // para a animacao a rodar sobre si
+    roda.userData.bandeira = pecaBandeira // para a animacao
   }
   if (braco !== undefined) {
     roda.add(criaBraco({ dentes, espessura, ...braco }))
-    // para a animacao da Genebra saber onde fica o pino, em torno do eixo
+    // para a animacao da genebra saber onde fica o pino
     roda.userData.braco = {
       raio: braco.raioPino,
       angulo:
@@ -129,10 +117,10 @@ export function criaRoda({
   return roda
 }
 
-// Haste e barra, no referencial da roda (plano XY, espessura em Z). A haste
-// fica ao lado da marca, junto ao dente 0. A barra fica centrada na haste,
-// ao longo do eixo X da roda (na referencia nao segue o raio): a metade
-// branca de um lado, a vermelha do outro.
+/*
+ * haste ao lado da marca, junto ao dente 0, com a barra centrada nela, ao longo do eixo x da roda:
+ * metade branca, metade vermelha
+ */
 function criaBandeira({ dentes, raio, espessura }) {
   const bandeira = new THREE.Group()
   const anguloDente = calculaAnguloDente0({ dentes })
@@ -154,7 +142,7 @@ function criaBandeira({ dentes, raio, espessura }) {
     altura: BANDEIRA_ALTURA_HASTE,
     material: criaMaterialDifuso({ cor: BANDEIRA_COR_HASTE }),
   })
-  haste.rotation.x = Math.PI / 2 // o eixo passa de Y para Z
+  haste.rotation.x = Math.PI / 2 // o eixo passa de y para z
   bandeira.add(haste)
 
   const meio = BANDEIRA_COMPRIMENTO / 2
@@ -167,7 +155,7 @@ function criaBandeira({ dentes, raio, espessura }) {
       y: 0,
       z: 0,
       largura: meio,
-      altura: BANDEIRA_ESPESSURA, // vira-se para Z logo a seguir
+      altura: BANDEIRA_ESPESSURA, // vira-se para z logo a seguir
       profundidade: BANDEIRA_LARGURA,
       cor,
     })
@@ -179,31 +167,30 @@ function criaBandeira({ dentes, raio, espessura }) {
   return bandeira
 }
 
-// Centro do topo do dente 0, em radianos. E onde fica a marca de cor, e a
-// partir daqui medem-se os dentes seguintes (positivo) e anteriores (negativo).
+// centro do topo do dente 0, em radianos: onde fica a marca de cor
 function calculaAnguloDente0({ dentes }) {
   return ((2 * Math.PI) / dentes) * ((SOBE + TOPO) / 2)
 }
 
-// Pilar + barra + pino, no referencial da roda (plano XY, espessura em Z).
-// O angulo mede-se em graus a partir da marca, ou seja, do dente 0:
-// positivo vai para os dentes seguintes, negativo para os anteriores.
+/*
+ * pilar, barra e pino. o angulo mede-se em graus a partir da marca (dente 0): positivo para os
+ * dentes seguintes, negativo para os anteriores.
+ */
 function criaBraco({
   dentes,
   espessura,
   raioPino,
-  alturaFundoPino, // z do fundo do pino, a partir da base da roda (como a barra)
+  alturaFundoPino, // z do fundo do pino, a partir da base da roda
   anguloGraus = 0,
   corBarra = 0xe8e8e8, // branco
-  corPilar = 0x6a6a6e, // cinzento escuro, nao preto
-  corPino = 0xe8e8e8, // branco, como a barra
+  corPilar = 0x6a6a6e,
+  corPino = 0xe8e8e8,
 }) {
   const grupo = new THREE.Group()
   const material = (cor) =>
     new THREE.MeshPhongMaterial({ color: cor, specular: BRILHO_COR, shininess: BRILHO })
 
-  // A barra fica a esta altura; o pilar sobe ate ao topo dela e a cabeca
-  // assenta por cima.
+  // o pilar sobe ate ao topo da barra e a cabeca assenta por cima
   const zBarra = espessura + BRACO_ALTURA_BARRA + BRACO_BARRA_ESPESSURA / 2
   const topoBarra = zBarra + BRACO_BARRA_ESPESSURA / 2
   const topoPilar = topoBarra + BRACO_CABECA_ESPESSURA
@@ -221,7 +208,6 @@ function criaBraco({
   pilar.position.set(0, 0, espessura)
   grupo.add(pilar)
 
-  // cabeca: mais larga que o pilar, e achatada
   const cabeca = criaCilindro({
     x: 0,
     y: 0,
@@ -246,8 +232,7 @@ function criaBraco({
   barra.position.set((raioPino - BRACO_BARRA_RECUO) / 2, 0, zBarra)
   grupo.add(barra)
 
-  // pino na ponta: comeca na face de cima da barra e desce ate alturaFundoPino,
-  // que passa um pouco da face de baixo da roda de Genebra
+  // pino: da face de cima da barra ate alturaFundoPino, logo abaixo da genebra
   const topoPino = topoBarra
   const comprimentoPino = topoBarra - alturaFundoPino
   const pino = criaCilindro({
@@ -268,9 +253,7 @@ function criaBraco({
   return grupo
 }
 
-// No referencial da roda, o plano dela e o XY e a espessura cresce em Z.
-// Por isso o cilindro do ponto leva rotacao em X para o eixo dele ficar
-// em Z, e assenta na face de cima, em z = espessura.
+// a espessura da roda cresce em z: o cilindro roda em x e assenta na face de cima, em z = espessura
 function criaPonto({ dentes, raio, espessura, cor }) {
   const ponto = criaCilindro({
     x: 0,
@@ -280,14 +263,11 @@ function criaPonto({ dentes, raio, espessura, cor }) {
     altura: MARCA_ESPESSURA,
     material: criaMaterialDifuso({ cor }),
   })
-  // Alinhada com o dente 0: o topo dele ocupa de SOBE a TOPO do passo,
-  // logo o centro esta a meio desses dois. Assim a marca diz onde a roda
-  // tem o primeiro dente, em vez de ficar num angulo qualquer.
+  // alinhada com o dente 0 (o topo dele vai de sobe a topo do passo)
   const anguloDente = calculaAnguloDente0({ dentes })
   const distancia = raio - (MARCA_FOLGA_FIXA + MARCA_FOLGA_FRACAO_RAIO * raio)
 
-  // o criaCilindro cria-o ao longo do Y, com a base na origem; aqui o
-  // eixo tem de ficar em Z, e a base assenta na face de cima da roda
+  // o criaCilindro cria-o ao longo do y: aqui o eixo tem de ficar em z
   ponto.rotation.x = Math.PI / 2
   ponto.position.set(
     Math.cos(anguloDente) * distancia,
@@ -297,7 +277,7 @@ function criaPonto({ dentes, raio, espessura, cor }) {
   return ponto
 }
 
-// Contorno fechado, quatro pontos por dente: da-lhe forma de trapezio.
+// contorno fechado, quatro pontos por dente (trapezio)
 function desenhaPerfilDentado({ dentes, raio }) {
   const perfil = new THREE.Shape()
   const raioRaiz = raio - ALTURA_DENTE
@@ -312,7 +292,7 @@ function desenhaPerfilDentado({ dentes, raio }) {
   }
   perfil.closePath()
 
-  // sentido contrario ao do contorno: e assim que o three ve um buraco
+  // sentido contrario ao do contorno: assim o three le um buraco
   const furo = new THREE.Path()
   furo.absarc(0, 0, raio * FRACAO_FURO, 0, Math.PI * 2, true)
   perfil.holes.push(furo)
@@ -327,10 +307,18 @@ function juntaPonto({ perfil, raio, angulo, primeiro = false }) {
   else perfil.lineTo(px, py)
 }
 
-// Phong por omissao. O latao e um Standard metalico: so mostra o que reflete,
-// por isso precisa do mapa de ambiente da cena (ver cena.js), senao saia preto.
+/*
+ * phong por omissao. o latao e standard metalico: precisa do mapa de ambiente da cena, senao sai
+ * preto.
+ */
 function criaMaterial({ cor, latao, aco }) {
-  if (aco) return criaMaterialAco({ cor })
+  if (aco) {
+    return new THREE.MeshStandardMaterial({
+      color: cor,
+      metalness: ACO_METALICO,
+      roughness: ACO_RUGOSIDADE,
+    })
+  }
   if (latao) {
     return new THREE.MeshStandardMaterial({
       color: cor,
@@ -345,7 +333,7 @@ function criaMaterial({ cor, latao, aco }) {
   })
 }
 
-// Difuso (Lambert): as marcas e a haste da bandeira nao tem brilho.
+// lambert: as marcas e a haste nao tem brilho
 function criaMaterialDifuso({ cor }) {
   return new THREE.MeshLambertMaterial({ color: cor })
 }
