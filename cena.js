@@ -3,174 +3,71 @@
  * E-folio A de Computacao Grafica — analisar e reproduzir uma cena
  * =============================================================================
  *
- * -----------------------------------------------------------------------------
  * 1. MEDICOES
- * -----------------------------------------------------------------------------
- * Formato: o que | valor | como obtido | confianca
- * Unidade: 1 ladrilho do chao = 1 unidade da cena. Eixos da cena: o monitor
- * olha para +X, o lado comprido do tabuleiro corre em Z, Y e a vertical.
- * (Nas medicoes sobre a imagem o lado comprido era x e o monitor ficava em
- * z negativo; a conversao e x_cena = z_medido, z_cena = -x_medido.)
+ * Unidade: 1 ladrilho do chao = 1 unidade da cena. Eixos: o monitor olha para
+ * +X, o lado comprido do tabuleiro corre em Z, Y e a vertical.
  *
- * Camara
- * Campo de visao vertical     | 45 graus (medido 45.2; intervalo 45-46)
- *                             |   pontos de fuga das linhas do chao em 9
- *                             |   imagens (0 a 29 s), 6 limpas: 44.8-45.7;
- *                             |   autocalibracao por homografias do chao ao
- *                             |   longo da orbita: 46.0; cantos do ecra
- *                             |   triangulados (t = 0 e 24 s): consistente
- *                             |   com 45 | ALTA. 50 e 60 ficam excluidos
- * Posicao em t = 0 s          | (13.18, 12.42, 6.70)
- *                             |   triangulacao dos cantos do ecra e do
- *                             |   tabuleiro nas imagens de 0 s e 24 s | MEDIA
- * Alvo do lookAt              | (-0.77, 1.18, 0.01) | idem | MEDIA
- * Verificacao                 | cantos do tabuleiro e do ecra da cena,
- *                             |   projetados com esta camara, ficam a menos
- *                             |   de ~8 px dos medidos (imagem de 1280x720);
- *                             |   o canto de baixo, fora da imagem, a ~20 px
+ * Video        | 30 s, 900 frames (f 000 a f 899) a 30 fps
+ * Camara       | fov 45 graus (pontos de fuga do chao, autocalibracao e cantos
+ *              |   do ecra: 44.8 a 46); posicao em t = 0 (13.18, 12.42, 6.70),
+ *              |   alvo (-0.77, 1.18, 0.01); orbita em torno do eixo vertical
+ *              |   do alvo entre os 12.0 s e os 24.0 s, parada antes e depois
+ * Ecra         | 7.5 x ~3.45, vertical, de 2.3 a 5.7 de altura, centrado no
+ *              |   eixo comprido do tabuleiro (cantos triangulados em t = 0 e
+ *              |   24 s, 1280x720: (357.3; 66.4) (631.0; 30.9) (631.0; 148.0)
+ *              |   (381.9; 193.2) e (795.8; 41.3) (1054.0; 117.2)
+ *              |   (1016.3; 258.3) (782.2; 161.2))
+ * Moldura      | no chao, sem pe; barra e ecra com 7.5 de largura; ~1.1 de
+ *              |   moldura entre a barra e o ecra
+ * Nuvens       | para a esquerda, 0.0234 larguras do ecra por segundo,
+ *              |   constante nos 30 s; em t = 0 o deslocamento e 0
+ * Tabuleiro    | ~19.4 x 12.6 (a cena usa 19 x 12.5); nenhuma imagem mostra
+ *              |   os 4 cantos, o 4o foi extrapolado
+ * Postes       | alturas 2.94 (esquerda-tras), 3.35 (direita-tras), 2.38 (direita)
+ * Rodas        | dentes 20, 12, 24 e 16 (mesmo eixo), 15; Genebra de 4 ranhuras
+ *              |   razoes 1->2: 20/12, 2->16: 12/16, 24->5: 24/15, em sentido
+ *              |   contrario; roda 1 a -36 graus/s, roda 2 +60, 16 e 24 -45,
+ *              |   roda 5 +72 (a Genebra avanca de 5 em 5 s)
+ * Bandeirinha  | na roda 1, roda sobre si em sentido contrario ao da roda
+ * Luz          | PointLight com sombras e decay 2 (a cena usa 1.25), mais
+ *              |   AmbientLight; oscila numa reta, centro (x -0.42, z 0.44),
+ *              |   direcao (0.85, 0, -0.53), amplitude 5.7, periodo 6 s, a
+ *              |   partir do centro; para aos 12.0 s e retoma aos 24.0 s na
+ *              |   mesma fase; altura ~6.5 (baixa confianca)
+ * Sombras      | so os postes e a esfera as projetam, so o chao as recebe
  *
- * Monitor (zona clara emissiva do ecra, nao a moldura)
- * Ecra                        | 7.5 x 3.4-3.47 ladrilhos (razao ~2.2 : 1)
- *                             |   quatro cantos triangulados, angulos
- *                             |   89.0 / 89.7 / 90.4 / 90.8, planaridade
- *                             |   0.16, reprojecao < 1.6 px | ALTA
- * Posicao                     | centrado no eixo comprido do tabuleiro (desvio
- *                             |   0.05); ~9.4 ladrilhos atras do centro, ~3
- *                             |   alem do bordo de tras | MEDIA
- * Altura                      | centro do ecra a ~4.0 do chao; de 2.3 a 5.7
- * Inclinacao                  | ~2 graus, dentro do erro: vertical
- * Orientacao                  | paralelo ao lado comprido, virado a frente
- * Moldura                    | assenta no chao, sem pe visivel; margem de ~0.5
- *                             |   de cada lado e ~0.25 em cima; barra e ecra
- *                             |   com a mesma largura (7.5); ~1.1 de moldura
- *                             |   entre a barra e o ecra
- * Pixeis medidos (1280x720)   | t = 0 s: (357.3; 66.4) (631.0; 30.9)
- *                             |   (631.0; 148.0) (381.9; 193.2)
- *                             |   t = 24 s: (795.8; 41.3) (1054.0; 117.2)
- *                             |   (1016.3; 258.3) (782.2; 161.2)
- *                             |   (ordem: sup. esq., sup. dir., inf. dir.,
- *                             |   inf. esq.) ~0.5-1 px para dentro: a orla
- *                             |   da textura e suave
+ * Materiais e cores (entre parenteses, o valor ajustado a olho na cena):
+ * Tabuleiro    | difuso, ligeiramente refletor; #5C4D3F (#4A3E33)
+ * Chao         | difuso, xadrez de dois cinzentos
+ * Postes       | difuso; #D9BC95
+ * Esfera       | plastico/porcelana polida, brilho pequeno e nitido; #F4EBDE
+ * Rodas douradas | latao; #FFC063 (#D9A94C)
+ * Rodas prateadas e Genebra | aco/aluminio acetinado; #D8D9D4 (#C4C6C7)
+ * Moldura      | quase nao reage a luz, cinzento quase preto
+ * Ecra e faixa | emissivos; faixa #e4541f #e89a20 #c9c528 #55cc2a (estimada)
  *
- * Tabuleiro (topo, a ~0.18 acima do chao)
- * Cantos em t = 0 s           | (175.5; 369.5) (843; 216) (1199; 466) +-1 a 3 px
- *                             |   o da frente-esquerda fica fora da imagem
- * Cantos em t = 24 s          | (191.5; 328) (585; 192) (1182.5; 517.5) +-1 px
- *                             |   o da frente-direita fica fora da imagem
- * Dimensoes                   | ~19.4 x 12.6 ladrilhos (a cena usa 19 x 12.5)
- * Confianca                   | MEDIA: nenhuma imagem mostra os 4 cantos;
- *                             |   o 4o foi extrapolado e difere ~6 px do medido
- *
- * Cores
- * Faixa do espetro            | #e4541f #e89a20 #c9c528 #55cc2a | amostragem
- *                             |   visual da imagem de referencia | BAIXA
- *
- * Video
- * Duracao                     | 30 s, 900 frames (f 000 a f 899) a 30 fps
- *                             |   f 720 aos 24 s | ALTA
- *
- * Nuvens do ecra
- * Movimento                   | translacao pura na horizontal, para a esquerda, a
- *                             |   0.0234 larguras do ecra por segundo, constante nos 30 s
- *                             |   (nem a camera a mexer a para); em t = 0 o deslocamento
- *                             |   e 0 | medido no video
- *
- * Rodas dentadas (contagem sobre a imagem)
- * Dentes                      | 20 (roda 1), 12 (roda 2), 24 e 16 (compostas,
- *                             |   mesmo eixo), 15 (roda 5, a do braco)
- * Roda de Genebra             | 4 ranhuras
- * Razoes de transmissao       | dentes_motora / dentes_movida, sentido
- *                             |   contrario em cada engrenamento:
- *                             |   1 -> 2: 20/12; 2 -> 16: 12/16; 24 -> 5: 24/15
- * Velocidade angular          | roda 1: -36 graus/s (anti-horario e positivo);
- *                             |   roda 2: +60; 16 e 24: -45; roda 5: +72
- *                             |   Calculada a partir do video: a Genebra avanca de
- *                             |   5 em 5 s (dois passos separados por 5 periodos de
- *                             |   5 s), logo a roda 5 da uma volta em 5 s.
- *
- * Luz
- * Tipo                        | uma PointLight branca ou ligeiramente quente, com
- *                             |   decay 1.2 e sombras; mais uma AmbientLight
- *                             |   fraca e so ligeiramente azulada de preenchimento.
- *                             |   O decay 1 da a poca de luz no centro e sombras compridas
- *                             |   que se esbatem ao longe (com 2 quase desapareciam)
- * Trajetoria horizontal       | PARCIAL: a luz anda de canto a canto do tabuleiro ate aos
- *                             |   12 s (3 movimentos) e fica no centro. Medido no video:
- *                             |   oscila numa reta: centro (x -0.42, z 0.44)
- *                             |   medido, direcao (0.85, 0, -0.53), amplitude
- *                             |   5.7 ladrilhos, periodo 6 s medido, em t = 0 no
- *                             |   centro a ir para tras-direita | ALTA
- *                             |   confirmado: sobre o centro em t = 0 e 3 s, atras-direita
- *                             |   aos 1.5 s, frente-esquerda aos 4.5 s; o minimo de
- *                             |   luminancia repete-se aos 25.5 s, o que confirma a fase
- *                             |   Pausa: para de repente aos 12.0 s (sobre o centro) e retoma
- *                             |   aos 24.0 s na mesma fase (pausa de 2 periodos); so a luz
- *                             |   para, as rodas e a Genebra continuam. POR REPRODUZIR a
- *                             |   retoma: por agora a luz anda ate aos 12 s e fica no centro
- * Altura                      | ~4.5 ladrilhos, constante (ajustada para as sombras dos
- *                             |   postes e a poca do tabuleiro baterem com a referencia) | BAIXA
- * Sombras                     | so os postes e a esfera as projetam, e so o chao as
- *                             |   recebe: o tabuleiro, o monitor e as rodas nao
- *                             |   tem sombras (comparado com a referencia)
- * Intensidade                 | ajustada comparando o brilho do chao e das rodas com
- *                             |   a referencia (render e imagem com o mesmo tamanho)
- *
- * [POR MEDIR]
- * Periodo da roda de Genebra  | ... s | ... | ...
- *
- * -----------------------------------------------------------------------------
  * 2. O QUE FICOU POR EXPLICAR
- * -----------------------------------------------------------------------------
- * Por medir: em que instantes a roda de Genebra avanca no video. Hoje avanca
- * um quarto de volta a cada volta da roda rosa (5 s), pelo que decorre da
- * fase das rodas em t = 0 e nao de uma medicao.
+ * - Luz: altura, intensidade e decay ajustados a olho (com decay 2 as sombras
+ *   quase desapareciam). A fase depois de a camara parar assume-se igual.
+ * - Sombras: na referencia esbatem-se ao longo do comprimento e tem contornos
+ *   mais suaves; a cena (PCFShadowMap) nao o reproduz.
+ * - Cores e brilhos: o tabuleiro e as rodas douradas diferem da referencia
+ *   (mais pastel, com mais azul no centro das rodas).
+ * - Nuvens: o padrao e gerado, nao copiado do video.
+ * - Dentes: as rodas que engrenam tem passos diferentes (8 a 13 %), por isso
+ *   os dentes sobrepoem-se ao rodar.
+ * - Genebra: movida 0.72 em x (medida (1.876, -5.7)) e com o braco a
+ *   r = a / raiz(2) = 1.84, para o engate ser exato. Os instantes dos passos
+ *   nao foram medidos: o 1.o cai entre 2.22 e 3.33 s, depois de 5 em 5 s.
+ * - Camara: a orbita acaba a -25.6 graus, a imagem dos 24 s pede ~-49.7.
  *
- * Passos dos dentes: as rodas que engrenam tem o raio por dente diferente
- * (1 -> 2: 8 %; 2 -> 16: 13 %; 24 -> 5: 12 %), por isso os dentes sobrepoem-se
- * ao rodar. As posicoes e as fases foram afinadas a mao para o frame 0. A
- * alternativa e igualar o passo (raio = passo x dentes / 2 pi) e recalcular
- * distancias e fases; fica por decidir, depende de como o movimento se vir.
- *
- * Diferencas entre a cena e as medicoes:
- *  - ecra e barra: ja ajustados as medidas (7.5 de largura, ecra de 2.26 a
- *    5.70, barra a 1.1 abaixo). A posicao em X do monitor ficou como estava.
- *  - tabuleiro da cena: 19 x 12.5; medido: ~19.4 x 12.6.
- *
- * Genebra: o pino do braco (raio 0.13, a largura da ranhura) desce ate 0.05 abaixo
- * da face de baixo da Genebra. O braco mede r = 1.84 = a / raiz(2), com a = 2.6:
- * a relacao ideal de uma Genebra de 4 ranhuras, em que o pino varre 89.4 graus
- * e a Genebra arranca e para sem solavancos (8 a 175 graus/s, 1.1 s por passo).
- * Posicao da Genebra: a mesma linha do eixo X da roda rosa, a r x raiz(2) = 2.6 dela,
- * com a orientacao de t = 0 (45 graus): o pino entra na ranhura a 315 e a
- * Genebra deixa-a a 225. Primeiro passo entre os 2.22 s e os 3.33 s, depois de 5 em 5 s. A posicao
- * medida na referencia era (1.876, -5.7); mudou 0.72 em x, para o engate ser exato.
- *
- * Camara: a posicao ja nao e estimada a olho. Usa-se a medida acima, com o
- * fov de 45 graus; a perspetiva do tabuleiro bate com a referencia a menos
- * de ~8 px nos cantos visiveis.
- *
- * -----------------------------------------------------------------------------
  * 3. FERRAMENTAS
- * -----------------------------------------------------------------------------
- * three.js r160   — biblioteca de render 3D (WebGL). Versao fixa em 0.160.1
- *                    no package.json, sem intervalo, para nao derivar.
- * Vite 8           — servidor de desenvolvimento, recarga automatica.
- * Claude Code      — assistente (Anthropic). Usado para escrever e rever os
- *                    modulos de solidos/, explicar a API do three.js, e
- *                    calcular projeccoes de coordenadas.
- * Node             — scripts pontuais de calculo, usando Vector3.project() com
- *                    a mesma camara do projeto, para comparar tamanhos
- *                    aparentes e enquadramento; e o ajuste da pose da camara
- *                    aos cantos medidos.
- *
- * Como foi verificado:
- *  - Cada alteracao foi confirmada servindo o modulo pelo Vite e verificando
- *    que arranca sem erros de sintaxe nem erros de consola.
- *  - As contas de projeccao foram refeitas com a camara real do projeto,
- *    nao com valores assumidos.
- *  - [POR PREENCHER] A verificacao visual — comparar o resultado com a imagem
- *    de referencia — foi feita por mim, abrindo a cena no browser. Descrever
- *    aqui o que se comparou e o que se ajustou em consequencia.
+ * three.js r160 (0.160.1) e o seu RoomEnvironment, como ambiente dos metais.
+ * Claude Code (Anthropic): escrever e rever o codigo, e comparar renders com a
+ *   referencia. Node, Google Chrome sem janela e sips: calculos, capturas e
+ *   recortes.
+ * Verificacao: capturas comparadas com a referencia zona a zona (chao,
+ * tabuleiro, rodas, ecra). [POR PREENCHER] a verificacao visual do autor.
  *
  * =============================================================================
  */
