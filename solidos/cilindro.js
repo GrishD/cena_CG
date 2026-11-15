@@ -4,35 +4,14 @@ import * as THREE from 'three'
 // A 32 cada faceta fica mais estreita que um pixel. Custo: 4 x LADOS triangulos.
 const LADOS = 32
 
-const BRILHO_COR = 0x1e1e1e // mate, como o resto da cena
-const BRILHO = 8
-
 // Pilar. O y pedido e a BASE, nao o centro.
-export function criaCilindro({
-  x,
-  y,
-  z,
-  raio,
-  altura,
-  cor = 0xc9ad85,
-  brilhante = false,
-}) {
+// O material vem de fora: quem chama decide se e difuso, brilhante, etc.
+export function criaCilindro({ x, y, z, raio, altura, material }) {
   const geometria = new THREE.CylinderGeometry(raio, raio, altura, LADOS)
   // a CylinderGeometry nasce centrada: subir meia altura poe a origem na base
   geometria.translate(0, altura / 2, 0)
 
-  const cilindro = new THREE.Mesh(
-    geometria,
-    // Difuso (Lambert) por omissao: postes e marcadores nao tem brilho.
-    // As pecas metalicas do braco pedem brilhante.
-    brilhante
-      ? new THREE.MeshPhongMaterial({
-          color: cor,
-          specular: BRILHO_COR,
-          shininess: BRILHO,
-        })
-      : new THREE.MeshLambertMaterial({ color: cor }),
-  )
+  const cilindro = new THREE.Mesh(geometria, material)
   cilindro.position.set(x, y, z)
   cilindro.castShadow = true // projetar nao depende do material
 

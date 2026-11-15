@@ -59,7 +59,7 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | `painel.js` | `criaPainel` | `renderer` |
 | `paralelepipedo.js` | `criaParalelepipedo` | `x, y, z, largura, altura, profundidade, cor, recebeLuz = 1, rugosidade` |
 | `retangulo.js` | `criaRetangulo` | `x, y, z, largura, altura, cor, textura, rotacaoYGraus = 0` |
-| `cilindro.js` | `criaCilindro` | `x, y, z, raio, altura, cor, brilhante = false` |
+| `cilindro.js` | `criaCilindro` | `x, y, z, raio, altura, material` |
 | `esfera.js` | `criaEsfera` | `x, y, z, raio` |
 | `roda.js` | `criaRoda` | `x, y, z, dentes = 20, raio, espessura = 0.4, cor, pontoCor, braco, bandeira = false, rotacaoYGraus = 0` |
 | `genebra.js` | `criaGenebra` | `x, y, z, raio, espessura = 0.3, cor, pontoCor, rotacaoYGraus = 0` |
@@ -81,7 +81,7 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | `painel.js` | `PlaneGeometry` | `MeshLambert` + textura xadrez (recebe sombra) |
 | `paralelepipedo.js` | `BoxGeometry` | `MeshLambert` por omissao (moldura: parte emissiva, `recebeLuz`); `MeshStandard` com `rugosidade` (tabuleiro, reflete um pouco) |
 | `retangulo.js` | `PlaneGeometry` | `MeshBasic`, cor **ou** textura (ecrã e faixa) |
-| `cilindro.js` | `CylinderGeometry` | `MeshLambert`; `MeshPhong` se `brilhante` |
+| `cilindro.js` | `CylinderGeometry` | o que vier em `material` (postes, marcas e haste: `MeshLambert`; braco: `MeshPhong`) |
 | `esfera.js` | `SphereGeometry` | `MeshPhong`, `shininess` 1500 (ponto de brilho pequeno) |
 | `roda.js` | `ExtrudeGeometry` | prateadas (`aco`): `MeshStandard` metalico acetinado (`materialAco.js`); douradas (`latao`): `MeshStandard` metalico; ambos usam o mapa de ambiente da cena; marcadores `MeshLambert` |
 | `genebra.js` | `ExtrudeGeometry` | `MeshStandard` metalico acetinado (`materialAco.js`); marcador `MeshLambert` |

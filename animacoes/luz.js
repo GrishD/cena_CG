@@ -1,12 +1,14 @@
+// Conta-se so a ida (do minimo ao maximo): a luz sai do centro e faz meia ida
+// ate ao minimo, depois 3 idas completas (com o regresso entre elas, que nao
+// conta) e acaba com meia ida do maximo ao centro, aos 12 s, quando a camera
+// comeca a mexer-se. Cada ida dura 2 s, logo o periodo da oscilacao e 4 s.
 const PERIODO_S = 6
-// A luz anda ate ao inicio da camera (12 s = dois periodos, o que da 3
-// movimentos completos de um extremo ao outro) e fica no centro a partir dai.
 const FIM_MOVIMENTO_S = 12
 
 // A luz vai e volta em linha reta, na diagonal do tabuleiro, a altura
 // constante: parte do centro, vai ao canto de x e z minimos, atravessa ate ao
 // de x e z maximos, e assim por diante. Em t = 0 esta no centro.
-// limites: { xMin, xMax, zMin, zMax }, os do tabuleiro.
+// limites: { xMin, xMax, zMin, zMax }, os cantos do percurso (ver cena.js).
 export function atualizaLuz({ luz, tempo, limites }) {
   const { luzes, centro } = luz.userData
   const fase = Math.sin((2 * Math.PI * calculaTempoDaLuz({ tempo })) / PERIODO_S)

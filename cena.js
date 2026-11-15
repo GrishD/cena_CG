@@ -98,7 +98,7 @@
  *                             |   12 s (3 movimentos) e fica no centro. Medido no video:
  *                             |   oscila numa reta: centro (x -0.42, z 0.44)
  *                             |   medido, direcao (0.85, 0, -0.53), amplitude
- *                             |   5.7 ladrilhos, periodo 6 s, em t = 0 no
+ *                             |   5.7 ladrilhos, periodo 6 s medido, em t = 0 no
  *                             |   centro a ir para tras-direita | ALTA
  *                             |   confirmado: sobre o centro em t = 0 e 3 s, atras-direita
  *                             |   aos 1.5 s, frente-esquerda aos 4.5 s; o minimo de
@@ -183,7 +183,6 @@ import { criaPainel } from './solidos/painel.js'
 import { criaParalelepipedo } from './solidos/paralelepipedo.js'
 import { criaCilindro } from './solidos/cilindro.js'
 import { criaEsfera } from './solidos/esfera.js'
-import { criaEixos } from './solidos/eixos.js'
 import { criaRetangulo } from './solidos/retangulo.js'
 import { criaTexturaDegrade } from './degrade.js'
 import { criaTexturaNuvens } from './nuvens.js'
@@ -203,7 +202,7 @@ cena.background = new THREE.Color(0x202030)
 const CAMARA_DE_CIMA = false // true: vista a pique e sem orbita, para ver a disposicao
 const camara = criaCamara({ proporcao: 16 / 9, deCima: CAMARA_DE_CIMA })
 const relogio = new THREE.Clock()
-const PARAR_NO_T0 = true // true: tudo fica em t = 0, para comparar com a referencia
+const PARAR_NO_T0 = false // true: tudo fica em t = 0, para comparar com a referencia
 const DURACAO_VIDEO_S = 30 // f 000 a f 899, a 30 fps: ao chegar ao fim, recomeca
 const INICIO_CAMARA_S = 12.05 // a orbita da camara: antes fica parada no inicio,
 const DURACAO_CAMARA_S = 12 // e termina aos 24.05 s, onde fica parada ate ao fim
@@ -240,12 +239,14 @@ cena.add(criaPainel({ renderer }))
 const LADO_CASA = 1 // uma casa do xadrez do chao = 1 unidade da cena
 const LARGURA_TABULEIRO = 12.5 * LADO_CASA // em X
 const PROFUNDIDADE_TABULEIRO = 19 * LADO_CASA // em Z
-// cantos entre os quais a luz anda (ver animacoes/luz.js)
-const LIMITES_TABULEIRO = {
-  xMin: -LARGURA_TABULEIRO / 2,
-  xMax: LARGURA_TABULEIRO / 2,
-  zMin: -PROFUNDIDADE_TABULEIRO / 2,
-  zMax: PROFUNDIDADE_TABULEIRO / 2,
+// Cantos entre os quais a luz anda (ver animacoes/luz.js): os do tabuleiro,
+// recuados 20% para ela nao chegar a borda.
+const FRACAO_PERCURSO_LUZ = 0.5
+const LIMITES_LUZ = {
+  xMin: (-LARGURA_TABULEIRO / 2) * FRACAO_PERCURSO_LUZ,
+  xMax: (LARGURA_TABULEIRO / 2) * FRACAO_PERCURSO_LUZ,
+  zMin: (-PROFUNDIDADE_TABULEIRO / 2) * FRACAO_PERCURSO_LUZ,
+  zMax: (PROFUNDIDADE_TABULEIRO / 2) * FRACAO_PERCURSO_LUZ,
 }
 const ALTURA_TABULEIRO = 0.3
 cena.add(
@@ -306,6 +307,7 @@ const ecra = criaRetangulo({
 cena.add(moldura, faixa, ecra)
 
 // pilares
+const materialPilares = new THREE.MeshLambertMaterial({ color: 0xd9bc95 })
 for (const pilar of [
   { x: -6.5, z: 10, altura: 2.94 }, // esquerda-tras
   { x: -4.5, z: -10.5, altura: 3.35 }, // direita-tras
@@ -318,7 +320,7 @@ for (const pilar of [
       z: pilar.z,
       raio: 0.33,
       altura: pilar.altura,
-      cor: 0xd9bc95,
+      material: materialPilares,
     }),
   )
 }
@@ -483,14 +485,9 @@ cena.add(
       ESPESSURA_RODAS_DENTADAS +
       ALTURA_EXTRA_GENEBRA -
       ALTURA_TABULEIRO,
-    cor: 0x1a1a1a, // preto
+    material: new THREE.MeshLambertMaterial({ color: 0x1a1a1a }), // preto
   }),
 )
-
-// referencia de coordenadas: X vermelho, Y verde, Z azul
-cena.add(criaEixos({ tamanho: 12 }))
-
-window.addEventListener('resize', ajustaTamanho)
 
 // Desenha sempre num retangulo 16:9 — o maior que caiba na janela.
 // Sobra fica preta a volta, como as barras de um filme. Assim o
@@ -533,6 +530,6 @@ renderer.setAnimationLoop(() => {
   atualizaBandeira({ roda: roda1 }) // depois das rodas: usa a rotacao da roda 1
   atualizaGenebra({ genebra, roda5 }) // depois das rodas: usa a rotacao da roda 5
   atualizaNuvens({ textura: texturaNuvens, tempo })
-  atualizaLuz({ luz, tempo, limites: LIMITES_TABULEIRO })
+  atualizaLuz({ luz, tempo, limites: LIMITES_LUZ })
   renderer.render(cena, camara)
 })

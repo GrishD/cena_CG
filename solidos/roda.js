@@ -152,7 +152,7 @@ function criaBandeira({ dentes, raio, espessura }) {
     z: 0,
     raio: BANDEIRA_RAIO_HASTE,
     altura: BANDEIRA_ALTURA_HASTE,
-    cor: BANDEIRA_COR_HASTE,
+    material: criaMaterialDifuso({ cor: BANDEIRA_COR_HASTE }),
   })
   haste.rotation.x = Math.PI / 2 // o eixo passa de Y para Z
   bandeira.add(haste)
@@ -215,8 +215,7 @@ function criaBraco({
     z: 0,
     raio: BRACO_PILAR_RAIO,
     altura: topoBarra - espessura,
-    cor: corPilar,
-    brilhante: true,
+    material: material(corPilar),
   })
   pilar.rotation.x = Math.PI / 2
   pilar.position.set(0, 0, espessura)
@@ -229,8 +228,7 @@ function criaBraco({
     z: 0,
     raio: BRACO_CABECA_RAIO,
     altura: BRACO_CABECA_ESPESSURA,
-    cor: corPilar,
-    brilhante: true,
+    material: material(corPilar),
   })
   cabeca.rotation.x = Math.PI / 2
   cabeca.position.set(0, 0, topoBarra)
@@ -258,8 +256,7 @@ function criaBraco({
     z: 0,
     raio: BRACO_PINO_RAIO,
     altura: comprimentoPino,
-    cor: corPino,
-    brilhante: true,
+    material: material(corPino),
   })
   pino.rotation.x = Math.PI / 2
   pino.position.set(raioPino, 0, topoPino - comprimentoPino)
@@ -281,7 +278,7 @@ function criaPonto({ dentes, raio, espessura, cor }) {
     z: 0,
     raio: MARCA_RAIO,
     altura: MARCA_ESPESSURA,
-    cor,
+    material: criaMaterialDifuso({ cor }),
   })
   // Alinhada com o dente 0: o topo dele ocupa de SOBE a TOPO do passo,
   // logo o centro esta a meio desses dois. Assim a marca diz onde a roda
@@ -346,4 +343,9 @@ function criaMaterial({ cor, latao, aco }) {
     specular: RODA_BRILHO_COR,
     shininess: RODA_BRILHO,
   })
+}
+
+// Difuso (Lambert): as marcas e a haste da bandeira nao tem brilho.
+function criaMaterialDifuso({ cor }) {
+  return new THREE.MeshLambertMaterial({ color: cor })
 }
