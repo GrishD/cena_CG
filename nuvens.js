@@ -3,12 +3,16 @@ import * as THREE from 'three'
 const LARGURA_PX = 512
 const ALTURA_PX = 256
 const PERSISTENCIA = 0.5 // peso de cada oitava face a anterior
+// O ruido repete na horizontal de LARGURA_PX em LARGURA_PX, para a textura
+// poder andar de lado sem costura. Por isso a escala vem em celulas de grelha na
+// largura da primeira oitava, e tem de ser um numero inteiro (a grelha fecha
+// ao fim de uma volta). Em cada oitava seguinte o numero de celulas duplica.
 // Azul: manchas pequenas e muitas, espalhadas pelo ecra todo. Com uma escala
 // grande o ruido agrupava-as num so canto.
-const ESCALA_AZUL_PX = 56 // tamanho da maior mancha, em pixeis
+const CELULAS_AZUL = 9 // maior mancha: LARGURA_PX / 9 = 56.9 px
 const OITAVAS_AZUL = 3 // camadas de ruido sobrepostas
 // Creme: nuvens maiores e mais suaves, so para variar o tom.
-const ESCALA_CREME_PX = 120
+const CELULAS_CREME = 4 // LARGURA_PX / 4 = 128 px
 const OITAVAS_CREME = 3
 const FRACAO_NUVEM = 0.1 // fracao da area com a segunda cor (azul); o creme domina
 const SUAVIDADE_BORDA = 0.36 // largura da transicao, em unidades de densidade
@@ -31,12 +35,12 @@ export function criaTexturaNuvens({ cores }) {
 
   const densidades = calculaDensidades({
     deslocamento: 300,
-    escala: ESCALA_AZUL_PX,
+    celulas: CELULAS_AZUL,
     oitavas: OITAVAS_AZUL,
   })
   const tons = calculaDensidades({
     deslocamento: DESLOCAMENTO_CREME,
-    escala: ESCALA_CREME_PX,
+    celulas: CELULAS_CREME,
     oitavas: OITAVAS_CREME,
   })
   const limiar = calculaLimiar({ densidades, fracaoAcima: FRACAO_NUVEM })
@@ -67,17 +71,20 @@ export function criaTexturaNuvens({ cores }) {
 
   const textura = new THREE.CanvasTexture(canvas)
   textura.colorSpace = THREE.SRGBColorSpace
+  // repete na horizontal (a animacao anda de lado); na vertical nao ha motivo
+  textura.wrapS = THREE.RepeatWrapping
+  textura.wrapT = THREE.ClampToEdgeWrapping
   return textura
 }
 
-function calculaDensidades({ deslocamento, escala, oitavas }) {
+function calculaDensidades({ deslocamento, celulas, oitavas }) {
   const densidades = new Float32Array(LARGURA_PX * ALTURA_PX)
   for (let y = 0; y < ALTURA_PX; y++) {
     for (let x = 0; x < LARGURA_PX; x++) {
       densidades[y * LARGURA_PX + x] = calculaRuidoFractal({
         x: x + deslocamento,
         y: y + deslocamento,
-        escala,
+        celulas,
         oitavas,
       })
     }
@@ -97,43 +104,57 @@ function limitaZeroUm({ v }) {
 
 // soma de varias oitavas: a primeira da as manchas grandes,
 // as seguintes acrescentam detalhe cada vez mais fino e mais fraco
-function calculaRuidoFractal({ x, y, escala, oitavas }) {
+function calculaRuidoFractal({ x, y, celulas, oitavas }) {
   let total = 0
   let maximo = 0
   let amplitude = 1
-  let frequencia = 1 / escala
+  let celulasDaOitava = celulas
 
   for (let oitava = 0; oitava < oitavas; oitava++) {
+    const frequencia = celulasDaOitava / LARGURA_PX
     total +=
-      calculaRuidoSuave({ x: x * frequencia, y: y * frequencia }) * amplitude
+      calculaRuidoSuave({
+        x: x * frequencia,
+        y: y * frequencia,
+        periodoX: celulasDaOitava,
+      }) * amplitude
     maximo += amplitude
     amplitude *= PERSISTENCIA
-    frequencia *= 2
+    celulasDaOitava *= 2
   }
 
   return total / maximo // normalizado para 0..1
 }
 
 // ruido de valor: sorteia um numero em cada no da grelha
-// e interpola suavemente entre os quatro nos que rodeiam o ponto
-function calculaRuidoSuave({ x, y }) {
+// e interpola suavemente entre os quatro nos que rodeiam o ponto.
+// Em x a grelha repete de periodoX em periodoX nos (i % N): o no da direita da
+// ultima celula e o da esquerda da primeira, por isso nao ha costura.
+function calculaRuidoSuave({ x, y, periodoX }) {
   const x0 = Math.floor(x)
   const y0 = Math.floor(y)
   const tx = suaviza({ t: x - x0 })
   const ty = suaviza({ t: y - y0 })
+  const xa = calculaResto({ valor: x0, divisor: periodoX })
+  const xb = calculaResto({ valor: x0 + 1, divisor: periodoX })
 
   const cima = mistura({
-    a: calculaAleatorio({ x: x0, y: y0 }),
-    b: calculaAleatorio({ x: x0 + 1, y: y0 }),
+    a: calculaAleatorio({ x: xa, y: y0 }),
+    b: calculaAleatorio({ x: xb, y: y0 }),
     t: tx,
   })
   const baixo = mistura({
-    a: calculaAleatorio({ x: x0, y: y0 + 1 }),
-    b: calculaAleatorio({ x: x0 + 1, y: y0 + 1 }),
+    a: calculaAleatorio({ x: xa, y: y0 + 1 }),
+    b: calculaAleatorio({ x: xb, y: y0 + 1 }),
     t: tx, // interpola em x, tal como a linha de cima
   })
 
   return mistura({ a: cima, b: baixo, t: ty })
+}
+
+// resto da divisao sempre positivo (o % do JavaScript devolve negativos)
+function calculaResto({ valor, divisor }) {
+  return ((valor % divisor) + divisor) % divisor
 }
 
 // determinista: o mesmo (x, y) devolve sempre o mesmo valor,

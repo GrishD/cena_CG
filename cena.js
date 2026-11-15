@@ -69,6 +69,12 @@
  * Duracao                     | 30 s, 900 frames (f 000 a f 899) a 30 fps
  *                             |   f 720 aos 24 s | ALTA
  *
+ * Nuvens do ecra
+ * Movimento                   | translacao pura na horizontal, para a esquerda, a
+ *                             |   0.0234 larguras do ecra por segundo, constante nos 30 s
+ *                             |   (nem a camera a mexer a para); em t = 0 o deslocamento
+ *                             |   e 0 | medido no video
+ *
  * Rodas dentadas (contagem sobre a imagem)
  * Dentes                      | 20 (roda 1), 12 (roda 2), 24 e 16 (compostas,
  *                             |   mesmo eixo), 15 (roda 5, a do braco)
@@ -186,6 +192,7 @@ import { atualizaCamara } from './animacoes/camara.js'
 import { atualizaGenebra } from './animacoes/genebra.js'
 import { atualizaBandeira } from './animacoes/bandeira.js'
 import { atualizaLuz } from './animacoes/luz.js'
+import { atualizaNuvens } from './animacoes/nuvens.js'
 import { criaPainelInformativo, atualizaPainelInformativo } from './painelInformativo.js'
 
 const cena = new THREE.Scene()
@@ -258,6 +265,10 @@ const faixa = criaRetangulo({
 })
 
 // monitor: ecra
+// A textura fica numa constante porque o loop de render a anda de lado.
+const texturaNuvens = criaTexturaNuvens({
+  cores: ['#e5c78d', '#2a6384', '#f0dba8'],
+})
 const ecra = criaRetangulo({
   x: -9.7,
   y: 2.26, // base
@@ -265,7 +276,7 @@ const ecra = criaRetangulo({
   largura: 7.5,
   altura: 3.44,
   rotacaoYGraus: 90,
-  textura: criaTexturaNuvens({ cores: ['#e5c78d', '#2a6384', '#f0dba8'] }),
+  textura: texturaNuvens,
 })
 
 // O monitor nao projeta sombra no chao: na referencia nao ha, e estes solidos
@@ -493,5 +504,6 @@ renderer.setAnimationLoop(() => {
   atualizaBandeira({ roda: roda1 }) // depois das rodas: usa a rotacao da roda 1
   atualizaGenebra({ genebra, roda5 }) // depois das rodas: usa a rotacao da roda 5
   atualizaLuz({ luz, tempo })
+  atualizaNuvens({ textura: texturaNuvens, tempo })
   renderer.render(cena, camara)
 })

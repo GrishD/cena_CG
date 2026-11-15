@@ -30,6 +30,7 @@ cena.js  — só montagem, nenhuma geometria
   +-- animacoes/camara.js ....... atualizaCamara({ camara, progresso })
   +-- animacoes/genebra.js ...... atualizaGenebra({ genebra, roda5 })
   +-- animacoes/bandeira.js ..... atualizaBandeira({ roda })
+  +-- animacoes/nuvens.js ....... atualizaNuvens({ textura, tempo })
   +-- animacoes/luz.js .......... atualizaLuz({ luz, tempo })
   |
   +-- painelInformativo.js ...... criaPainelInformativo(), atualizaPainelInformativo(...)
@@ -65,6 +66,7 @@ roda.js  --(userData: dentes, fase)-->  animacoes/rodas.js
 | `animacoes/camara.js` | `atualizaCamara` | `camara, progresso` |
 | `animacoes/genebra.js` | `atualizaGenebra` | `genebra, roda5` |
 | `animacoes/bandeira.js` | `atualizaBandeira` | `roda` |
+| `animacoes/nuvens.js` | `atualizaNuvens` | `textura, tempo` |
 | `animacoes/luz.js` | `atualizaLuz` | `luz, tempo` |
 | `painelInformativo.js` (raiz) | `criaPainelInformativo`, `atualizaPainelInformativo` | —, `painelInformativo, tempo` |
 | `eixos.js` | `criaEixos` | `tamanho` |
