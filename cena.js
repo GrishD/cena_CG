@@ -326,16 +326,16 @@ for (const pilar of [
   { x: -4.5, z: -10.5, altura: 3.35 }, // direita-tras
   { x: 2.4, z: -11.2, altura: 2.38 }, // direita
 ]) {
-  cena.add(
-    criaCilindro({
-      x: pilar.x,
-      y: 0, // base
-      z: pilar.z,
-      raio: 0.33,
-      altura: pilar.altura,
-      material: materialPilares,
-    }),
-  )
+  const poste = criaCilindro({
+    x: pilar.x,
+    y: 0, // base
+    z: pilar.z,
+    raio: 0.33,
+    altura: pilar.altura,
+    material: materialPilares,
+  })
+  poste.castShadow = true // so os pilares e a esfera projetam sombra
+  cena.add(poste)
 }
 
 cena.add(criaEsfera({ x: 1.2, y: 0.1, z: 9.5, raio: 1.25, cor: 0xf4ebde }))

@@ -13,7 +13,8 @@ export function criaCilindro({ x, y, z, raio, altura, material }) {
 
   const cilindro = new THREE.Mesh(geometria, material)
   cilindro.position.set(x, y, z)
-  cilindro.castShadow = true // projetar nao depende do material
+  // sem sombras por omissao (castShadow = false): quem quiser que projete
+  // (os pilares) liga-o depois
 
   return cilindro
 }
