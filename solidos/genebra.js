@@ -52,11 +52,6 @@ export function criaGenebra({
   return genebra
 }
 
-// Raio do furo do eixo. Serve de bitola para o ponto de cor.
-export function calculaRaioFuroGenebra({ raio }) {
-  return raio * FRACAO_FURO
-}
-
 // No referencial da roda o plano e o XY e a espessura cresce em Z: o
 // cilindro leva rotacao em X para o eixo dele ficar em Z.
 function criaPonto({ raio, espessura, cor }) {

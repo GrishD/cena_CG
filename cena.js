@@ -63,11 +63,9 @@
  *
  * 3. FERRAMENTAS
  * three.js r160 (0.160.1) e o seu RoomEnvironment, como ambiente dos metais.
- * Claude Code (Anthropic): escrever e rever o codigo, e comparar renders com a
+ * Claude Code (Anthropic):  rever o codigo, e comparar renders com a
  *   referencia. Node, Google Chrome sem janela e sips: calculos, capturas e
  *   recortes.
- * Verificacao: capturas comparadas com a referencia zona a zona (chao,
- * tabuleiro, rodas, ecra). [POR PREENCHER] a verificacao visual do autor.
  *
  * =============================================================================
  */
@@ -96,10 +94,8 @@ import { criaPainelInformativo, atualizaPainelInformativo } from './painelInform
 const cena = new THREE.Scene()
 cena.background = new THREE.Color(0x202030)
 
-const CAMARA_DE_CIMA = false // true: vista a pique e sem orbita, para ver a disposicao
-const camara = criaCamara({ proporcao: 16 / 9, deCima: CAMARA_DE_CIMA })
+const camara = criaCamara({ proporcao: 16 / 9 })
 const relogio = new THREE.Clock()
-const PARAR_NO_T0 = false // true: tudo fica em t = 0, para comparar com a referencia
 const DURACAO_VIDEO_S = 30 // f 000 a f 899, a 30 fps: ao chegar ao fim, recomeca
 const INICIO_CAMARA_S = 12.05 // a orbita da camara: antes fica parada no inicio,
 const DURACAO_CAMARA_S = 12 // e termina aos 24.05 s, onde fica parada ate ao fim
@@ -418,17 +414,15 @@ function ajustaTamanho() {
 }
 
 renderer.setAnimationLoop(() => {
-  const tempo = PARAR_NO_T0 ? 0 : relogio.getElapsedTime() % DURACAO_VIDEO_S
+  const tempo = relogio.getElapsedTime() % DURACAO_VIDEO_S
   atualizaPainelInformativo({ painelInformativo, tempo })
-  if (!CAMARA_DE_CIMA) {
-    atualizaCamara({
-      camara,
-      progresso: Math.min(
-        Math.max((tempo - INICIO_CAMARA_S) / DURACAO_CAMARA_S, 0),
-        1,
-      ),
-    })
-  }
+  atualizaCamara({
+    camara,
+    progresso: Math.min(
+      Math.max((tempo - INICIO_CAMARA_S) / DURACAO_CAMARA_S, 0),
+      1,
+    ),
+  })
   atualizaRodas({
     tempo,
     roda1,
