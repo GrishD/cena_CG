@@ -12,7 +12,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "vite",
-    "build": "rm -rf dist && mkdir dist && cp index.html three.min.js cena.js dist/ && cd dist && zip -q entrega.zip index.html three.min.js cena.js"
+    "build": "node scripts/empacota.mjs"
   },
   "dependencies": {
     "three": "0.160.1"
