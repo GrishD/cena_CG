@@ -12,23 +12,8 @@ const CHAO_CASA_PX = 64 // resolução de cada casa na textura
 const CHAO_LINHA_PX = 3 // espessura da separadora, em píxeis
 const CHAO_MALHA_PX = 4 // espessura da malha, em píxeis
 
-// chão em xadrez: uma textura pequena repetida
-export function criaPainel({ renderer }) {
-  const chao = new THREE.Mesh(
-    new THREE.PlaneGeometry(CHAO_TAMANHO, CHAO_TAMANHO),
-    // lambert e não basic: o basic nunca recebe sombra
-    new THREE.MeshLambertMaterial({
-      map: criaTexturaXadrez({ renderer }),
-    }),
-  )
-  chao.receiveShadow = true
-  chao.rotation.x = -Math.PI / 2 // o plano nasce de pé: deita-lo
-
-  return chao
-}
-
 // renderer entra só para a anisotropia máxima da gpu
-function criaTexturaXadrez({ renderer }) {
+export function criaTexturaXadrez({ renderer }) {
   // o azulejo contém os dois padrões: xadrez de 2 em 2 casas, malha de 4 em 4
   const lado = CHAO_CASA_PX * CHAO_MALHA_CASAS
   const canvas = document.createElement('canvas')

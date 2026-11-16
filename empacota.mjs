@@ -1,5 +1,6 @@
 /*
  * junta os módulos num único cena.js clássico (sem import/export), para abrir por file://:
+ * - o index.html da raiz serve o dev; o do dist é o mesmo com o cena.js como script clássico;
  * - o `THREE` já é o global do three.min.js, também em desenvolvimento (o index.html carrega-o);
  * - o cabeçalho do cena.js vai para o topo e, logo a seguir, o bloco de constantes (entre os
  *   marcadores do cena.js), que o enunciado pede no início;
@@ -13,7 +14,7 @@ import { execFileSync } from 'node:child_process'
 
 const RAIZ = process.cwd()
 const SAIDA = join(RAIZ, 'dist')
-const ENTRADA = join(RAIZ, 'cena.js')
+const ENTRADA = join(RAIZ, 'src', 'cena.js')
 
 const IMPORTS_VARIAS_LINHAS = /^import \{[^}]*\} from '([^']+)'\n?/gm
 
@@ -62,7 +63,12 @@ partes.push(limpa(entrada.slice(fimCabecalho, inicioBloco) + entrada.slice(fimBl
 rmSync(SAIDA, { recursive: true, force: true })
 mkdirSync(SAIDA)
 writeFileSync(join(SAIDA, 'cena.js'), partes.join('\n\n') + '\n')
-copyFileSync(join(RAIZ, 'entrega', 'index.html'), join(SAIDA, 'index.html'))
+// o index.html de desenvolvimento carrega o cena.js como módulo; na entrega é um script clássico
+const html = readFileSync(join(RAIZ, 'index.html'), 'utf8').replace(
+  '<script type="module" src="/src/cena.js"></script>',
+  '<script src="cena.js"></script>',
+)
+writeFileSync(join(SAIDA, 'index.html'), html)
 copyFileSync(join(RAIZ, 'three.min.js'), join(SAIDA, 'three.min.js'))
 execFileSync('zip', ['-q', 'entrega.zip', 'index.html', 'three.min.js', 'cena.js'], { cwd: SAIDA })
 console.log('dist/entrega.zip pronto com', modulos.length, 'módulos')

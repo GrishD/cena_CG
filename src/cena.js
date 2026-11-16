@@ -65,17 +65,18 @@ import { atualizaNuvens } from './animacoes/nuvens.js'
 import { atualizaRodaDeGenebra } from './animacoes/rodaDeGenebra.js'
 import { atualizaRodasDentadas } from './animacoes/rodasDentadas.js'
 import { criaCamara } from './camara.js'
-import { criaTexturaDegrade } from './degrade.js'
 import { criaLuz } from './luz.js'
-import { criaTexturaNuvens } from './nuvens.js'
 import { atualizaPainelInformativo, criaPainelInformativo } from './painelInformativo.js'
+import { criaChao } from './solidos/chao.js'
 import { criaCilindro } from './solidos/cilindro.js'
 import { criaEsfera } from './solidos/esfera.js'
-import { criaPainel } from './solidos/painel.js'
 import { criaParalelepipedo } from './solidos/paralelepipedo.js'
 import { criaRetangulo } from './solidos/retangulo.js'
 import { criaRodaDeGenebra } from './solidos/rodaDeGenebra.js'
 import { criaRodaDentada } from './solidos/rodaDentada.js'
+import { criaTexturaDegrade } from './texturas/degrade.js'
+import { criaTexturaNuvens } from './texturas/nuvens.js'
+import { criaTexturaXadrez } from './texturas/xadrez.js'
 
 // ===== constantes =====
 /*
@@ -327,7 +328,7 @@ const luz = criaLuz({
   intensidadeAmbiente: AMBIENTE_INTENSIDADE,
 })
 cena.add(luz)
-cena.add(criaPainel({ renderer }))
+cena.add(criaChao({ textura: criaTexturaXadrez({ renderer }) }))
 
 cena.add(
   criaParalelepipedo({

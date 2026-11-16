@@ -4,6 +4,6 @@
     "module": "ESNext",
     "types": ["three"]
   },
-  "include": ["*.js", "solidos", "animacoes"],
+  "include": ["src"],
   "exclude": ["node_modules", "dist", "three.min.js"]
 }
