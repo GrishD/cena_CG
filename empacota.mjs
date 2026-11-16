@@ -2,8 +2,9 @@
  * junta os módulos num único cena.js clássico (sem import/export), para abrir por file://:
  * - o `three` passa a ser o global THREE, do three.min.js;
  * - o cabeçalho do cena.js vai para o topo e, logo a seguir, o bloco de constantes (entre os
- *   marcadores do constantes.js), que o enunciado pede no início;
- * - depois vêm os módulos por ordem de dependência e, por fim, a montagem da cena.
+ *   marcadores do cena.js), que o enunciado pede no início;
+ * - depois vêm os módulos por ordem de dependência e, por fim, a montagem da cena (o resto do
+ *   cena.js). os módulos importam as constantes do cena.js; ao juntar tudo isso deixa de ser preciso.
  * os nomes são únicos no projeto, por isso não há colisões. os comentários ficam como estão.
  */
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from 'node:fs'
@@ -13,7 +14,6 @@ import { execFileSync } from 'node:child_process'
 const RAIZ = process.cwd()
 const SAIDA = join(RAIZ, 'dist')
 const ENTRADA = join(RAIZ, 'cena.js')
-const CONSTANTES = join(RAIZ, 'constantes.js')
 
 const IMPORTS_VARIAS_LINHAS = /^import \{[^}]*\} from '([^']+)'\n?/gm
 
@@ -44,20 +44,21 @@ function limpa(codigo) {
     .trim()
 }
 
-visita(CONSTANTES) // o bloco de constantes vem primeiro
 visita(ENTRADA)
 
 const entrada = readFileSync(ENTRADA, 'utf8')
 const fimCabecalho = entrada.indexOf('*/') + 2
-const cabecalho = entrada.slice(0, fimCabecalho)
+const inicioBloco = entrada.indexOf('// ===== constantes =====')
+const fimBloco = entrada.indexOf('// ===== fim das constantes =====') + '// ===== fim das constantes ====='.length
 
-const partes = [cabecalho]
+const partes = [
+  entrada.slice(0, fimCabecalho),
+  limpa(entrada.slice(inicioBloco, fimBloco)), // o bloco de constantes vem primeiro
+]
 for (const { caminho, codigo } of modulos) {
-  if (caminho === ENTRADA) continue
-  partes.push(limpa(codigo))
+  if (caminho !== ENTRADA) partes.push(limpa(codigo))
 }
-const corpoEntrada = entrada.slice(fimCabecalho)
-partes.push(limpa(corpoEntrada))
+partes.push(limpa(entrada.slice(fimCabecalho, inicioBloco) + entrada.slice(fimBloco))) // imports e montagem
 
 rmSync(SAIDA, { recursive: true, force: true })
 mkdirSync(SAIDA)

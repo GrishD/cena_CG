@@ -9,7 +9,7 @@ import {
   MARCA_ESPESSURA,
   MARCA_FRACAO_LUZ,
   MARCA_RAIO,
-} from '../constantes.js'
+} from '../cena.js'
 
 const GENEBRA_FRACAO_LARGURA = 0.16 // largura da ranhura, em fração do raio
 const GENEBRA_FRACAO_FUNDO = 0.414 // onde a ranhura acaba: até onde o pino consegue descer

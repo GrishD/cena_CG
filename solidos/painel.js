@@ -6,7 +6,7 @@ import {
   CHAO_COR_LINHA,
   CHAO_COR_MALHA,
   CHAO_TAMANHO,
-} from '../constantes.js'
+} from '../cena.js'
 
 const CHAO_MALHA_CASAS = 2 // uma linha de malha a cada 2 casas: 2 escuras + 2 claras por célula
 const CHAO_CASA_PX = 64 // resolução de cada casa na textura

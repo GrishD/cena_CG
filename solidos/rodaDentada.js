@@ -13,7 +13,7 @@ import {
   MARCA_FRACAO_LUZ,
   MARCA_RAIO,
   RODA_ALTURA_DENTE,
-} from '../constantes.js'
+} from '../cena.js'
 import { criaCilindro } from './cilindro.js'
 import { criaParalelepipedo } from './paralelepipedo.js'
 
