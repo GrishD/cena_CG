@@ -12,7 +12,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/empacota.mjs"
+    "build": "node empacota.mjs"
   },
   "dependencies": {
     "three": "0.160.1"
