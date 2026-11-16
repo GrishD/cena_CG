@@ -1,5 +1,3 @@
-import * as THREE from 'three'
-
 // nuvens do ecrã (textura)
 const NUVENS_LARGURA_PX = 512
 const NUVENS_ALTURA_PX = 256

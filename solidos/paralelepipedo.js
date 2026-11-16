@@ -1,4 +1,3 @@
-import * as THREE from 'three'
 import { ENV_PARALELEPIPEDO } from '../cena.js'
 
 // tabuleiro, moldura do monitor e metades da bandeira. assenta em y = 0 (a base), z = 0.

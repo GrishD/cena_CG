@@ -1,5 +1,3 @@
-import * as THREE from 'three'
-
 // cilindros
 // prisma de 32 lados: cada faceta fica mais estreita que um pixel
 const CILINDRO_LADOS = 32

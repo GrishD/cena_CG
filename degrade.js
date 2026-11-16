@@ -1,5 +1,3 @@
-import * as THREE from 'three'
-
 //degrade horizontal desenhado por código
 
 export function criaTexturaDegrade({ cores }) {

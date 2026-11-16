@@ -1,4 +1,3 @@
-import * as THREE from 'three'
 import {
   ACO_METALICO,
   ACO_RUGOSIDADE,

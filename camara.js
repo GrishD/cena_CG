@@ -1,5 +1,3 @@
-import * as THREE from 'three'
-
 // o aspect é fixo (o enunciado pede 16:9), não vem da janela.
 export function criaCamara({ proporcao, fovGraus, posicao, alvo: posicaoAlvo }) {
   const camara = new THREE.PerspectiveCamera(

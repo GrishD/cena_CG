@@ -1,5 +1,3 @@
-import * as THREE from 'three'
-
 /*
  * mapa de ambiente para os metais terem o que refletir: uma sala cinzenta com painéis luminosos, fotografada para um
  * cubo com o PMREMGenerator. só conta para as peças standard (latão, aço, tabuleiro).

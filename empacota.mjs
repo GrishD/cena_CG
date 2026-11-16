@@ -1,6 +1,6 @@
 /*
  * junta os módulos num único cena.js clássico (sem import/export), para abrir por file://:
- * - o `three` passa a ser o global THREE, do three.min.js;
+ * - o `THREE` já é o global do three.min.js, também em desenvolvimento (o index.html carrega-o);
  * - o cabeçalho do cena.js vai para o topo e, logo a seguir, o bloco de constantes (entre os
  *   marcadores do cena.js), que o enunciado pede no início;
  * - depois vêm os módulos por ordem de dependência e, por fim, a montagem da cena (o resto do
@@ -39,7 +39,6 @@ function visita(caminho) {
 function limpa(codigo) {
   return codigo
     .replace(IMPORTS_VARIAS_LINHAS, '')
-    .replace(/^import \* as THREE from 'three'\n?/gm, '')
     .replace(/^export (const|function) /gm, '$1 ')
     .trim()
 }

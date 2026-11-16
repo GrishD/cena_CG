@@ -1,5 +1,3 @@
-import * as THREE from 'three'
-
 // esfera
 // a silhueta tem facetas visíveis na referência
 const ESFERA_MERIDIANOS = 16

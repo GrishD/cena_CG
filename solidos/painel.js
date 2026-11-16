@@ -1,4 +1,3 @@
-import * as THREE from 'three'
 import {
   CHAO_CASA,
   CHAO_COR_CASA_CLARA,

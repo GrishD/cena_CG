@@ -52,13 +52,11 @@
  *
  * 3. ferramentas
  * three.js r160 (three.min.js, em 0.160.1). o ambiente dos metais é feito por código.
- * claude code (anthropic): rever o código, e comparar renders com a referência. node, google chrome sem janela e sips:
- * cálculos, capturas e recortes.
+ * claude code (anthropic): rever o código, e comparar renders com a referência. node, google chrome.
  *
  * =============================================================================
  */
 
-import * as THREE from 'three'
 import { criaAmbiente } from './ambiente.js'
 import { atualizaBandeira } from './animacoes/bandeira.js'
 import { atualizaCamara } from './animacoes/camara.js'

@@ -1,5 +1,3 @@
-import * as THREE from 'three'
-
 /*
  * plano vertical sem espessura, virado a +x, com uma textura. basic: um ecrã emite luz, não a recebe. assenta em z = 0.
  */

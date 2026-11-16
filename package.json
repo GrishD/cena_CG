@@ -14,10 +14,8 @@
     "dev": "vite",
     "build": "node empacota.mjs"
   },
-  "dependencies": {
-    "three": "0.160.1"
-  },
   "devDependencies": {
+    "@types/three": "^0.160.0",
     "vite": "^8.3.7"
   }
 }

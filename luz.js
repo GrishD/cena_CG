@@ -1,4 +1,3 @@
-import * as THREE from 'three'
 import { LUZ_SOMBRA_RESOLUCAO } from './cena.js'
 
 // num group, para a montagem da cena ter uma linha só
