@@ -1,8 +1,7 @@
 import * as THREE from 'three'
 
 /*
- * plano vertical sem espessura, virado a +x, com uma textura. basic: um ecrã emite luz, não a
- * recebe. assenta em z = 0.
+ * plano vertical sem espessura, virado a +x, com uma textura. basic: um ecrã emite luz, não a recebe. assenta em z = 0.
  */
 export function criaRetangulo({ x, y, largura, altura, textura }) {
   const geometria = new THREE.PlaneGeometry(largura, altura)

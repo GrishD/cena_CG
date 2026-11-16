@@ -1,6 +1,6 @@
 /*
- * a roda 1 manda; as outras seguem pela ordem em que engrenam. a de 16 e a de 24 partilham o eixo,
- * por isso rodam juntas.
+ * a roda 1 manda; as outras seguem pela ordem em que engrenam. a de 16 e a de 24 partilham o eixo, por isso rodam
+ * juntas.
  */
 // velocidadeRoda1GrausPorSegundo: positivo é anti-horário visto de cima
 export function atualizaRodasDentadas({

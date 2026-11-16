@@ -20,8 +20,8 @@ import { criaParalelepipedo } from './paralelepipedo.js'
 
 const RODA_FRACAO_FURO = 0.06 // furo do eixo
 /*
- * marca: cilindro achatado em cima da roda, alinhado com o dente 0. folga ao topo do dente = fixa +
- * fração * raio (mistura que varia pouco entre rodas de raios diferentes).
+ * marca: cilindro achatado em cima da roda, alinhado com o dente 0. folga ao topo do dente = fixa + fração * raio
+ * (mistura que varia pouco entre rodas de raios diferentes).
  */
 const MARCA_FOLGA_FIXA = 0.6
 const MARCA_FOLGA_FRACAO_RAIO = 0.12
@@ -50,9 +50,8 @@ const BRACO_BARRA_RECUO = 0.4
 // metade da largura das ranhuras da genebra: o pino cabe nelas
 const BRACO_PINO_RAIO = 0.13
 /*
- * repartição do passo de cada dente: sobe, topo, desce, vale. a base (61%) é mais estreita que o
- * vale; o topo (31%) mais estreito que a base, com flancos de 15%. sobe e topo ficam simetricos em
- * torno do centro da base.
+ * repartição do passo de cada dente: sobe, topo, desce, vale. a base (61%) é mais estreita que o vale; o topo (31%)
+ * mais estreito que a base, com flancos de 15%. sobe e topo ficam simetricos em torno do centro da base.
  */
 const DENTE_SOBE = 0.15
 const DENTE_TOPO = 0.46
@@ -96,8 +95,8 @@ export function criaRodaDentada({
   )
 
   /*
-   * deitar a roda: a rotação pedida é em torno do eixo vertical, e vai para o z local (o que fica
-   * vertical depois de deitar; a ordem xyz aplica o z primeiro)
+   * deitar a roda: a rotação pedida é em torno do eixo vertical, e vai para o z local (o que fica vertical depois de
+   * deitar; a ordem xyz aplica o z primeiro)
    */
   roda.rotation.x = -Math.PI / 2
   roda.rotation.z = (rotacaoYGraus * Math.PI) / 180 // o three usa radianos
@@ -127,8 +126,8 @@ export function criaRodaDentada({
 }
 
 /*
- * haste ao lado da marca, junto ao dente 0, com a barra centrada nela, ao longo do eixo x da roda:
- * metade branca, metade vermelha
+ * haste ao lado da marca, junto ao dente 0, com a barra centrada nela, ao longo do eixo x da roda: metade branca,
+ * metade vermelha
  */
 function criaBandeira({ dentes, raio, espessura }) {
   const bandeira = new THREE.Group()
@@ -177,8 +176,8 @@ function calculaAnguloDente0({ dentes }) {
 }
 
 /*
- * pilar, barra e pino. o ângulo mede-se em graus a partir da marca (dente 0): positivo para os
- * dentes seguintes, negativo para os anteriores.
+ * pilar, barra e pino. o ângulo mede-se em graus a partir da marca (dente 0): positivo para os dentes seguintes,
+ * negativo para os anteriores.
  */
 function criaBraco({
   dentes,

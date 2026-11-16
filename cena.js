@@ -4,36 +4,27 @@
  * =============================================================================
  *
  * 1. medições
- * unidade: 1 ladrilho do chão = 1 unidade da cena. eixos: o monitor olha para
- * +x, o lado comprido do tabuleiro corre em z, y é a vertical.
+ * unidade: 1 ladrilho do chão = 1 unidade da cena. eixos: o monitor olha para +x, o lado comprido do tabuleiro corre em z,
+ * y é a vertical.
  *
  * vídeo        | 30 s, 900 frames (f 000 a f 899) a 30 fps
- * câmara       | fov 45 graus (pontos de fuga do chão, autocalibração e cantos
- *              |   do ecrã: 44.8 a 46); posição em t = 0 (13.18, 12.42, 6.70),
- *              |   alvo (-0.77, 1.18, 0.01); órbita em torno do eixo vertical
- *              |   do alvo entre os 12.0 s e os 24.0 s, parada antes e depois
- * ecrã         | 7.5 x ~3.45, vertical, de 2.3 a 5.7 de altura, centrado no
- *              |   eixo comprido do tabuleiro (cantos triangulados em t = 0 e
- *              |   24 s, 1280x720: (357.3; 66.4) (631.0; 30.9) (631.0; 148.0)
- *              |   (381.9; 193.2) e (795.8; 41.3) (1054.0; 117.2)
- *              |   (1016.3; 258.3) (782.2; 161.2))
- * moldura      | no chão, sem pé; barra e ecrã com 7.5 de largura; ~1.1 de
- *              |   moldura entre a barra e o ecrã
- * nuvens       | para a esquerda, 0.0234 larguras do ecrã por segundo,
- *              |   constante nos 30 s; em t = 0 o deslocamento e 0
- * tabuleiro    | ~19.4 x 12.6 (a cena usa 19 x 12.5); nenhuma imagem mostra
- *              |   os 4 cantos, o 4o foi extrapolado
+ * câmara       | fov 45 graus (pontos de fuga do chão, autocalibração e cantos do ecrã: 44.8 a 46); posição em t = 0
+ *              |   (13.18, 12.42, 6.70), alvo (-0.77, 1.18, 0.01); órbita em torno do eixo vertical do alvo entre os
+ *              |   12.0 s e os 24.0 s, parada antes e depois
+ * ecrã         | 7.5 x ~3.45, vertical, de 2.3 a 5.7 de altura, centrado no eixo comprido do tabuleiro (cantos
+ *              |   triangulados em t = 0 e 24 s, 1280x720: (357.3; 66.4) (631.0; 30.9) (631.0; 148.0) (381.9; 193.2) e
+ *              |   (795.8; 41.3) (1054.0; 117.2) (1016.3; 258.3) (782.2; 161.2))
+ * moldura      | no chão, sem pé; barra e ecrã com 7.5 de largura; ~1.1 de moldura entre a barra e o ecrã
+ * nuvens       | para a esquerda, 0.0234 larguras do ecrã por segundo, constante nos 30 s; em t = 0 o deslocamento é 0
+ * tabuleiro    | ~19.4 x 12.6 (a cena usa 19 x 12.5); nenhuma imagem mostra os 4 cantos, o 4o foi extrapolado
  * postes       | alturas 2.94 (esquerda-trás), 3.35 (direita-trás), 2.38 (direita)
- * rodas        | dentes 20, 12, 24 e 16 (mesmo eixo), 15; genebra de 4 ranhuras
- *              |   razões 1->2: 20/12, 2->16: 12/16, 24->5: 24/15, em sentido
- *              |   contrário; roda 1 a -36 graus/s, roda 2 +60, 16 e 24 -45,
- *              |   roda 5 +72 (a genebra avança de 5 em 5 s)
+ * rodas        | dentes 20, 12, 24 e 16 (mesmo eixo), 15; genebra de 4 ranhuras; razões 1->2: 20/12, 2->16: 12/16,
+ *              |   24->5: 24/15, em sentido contrário; roda 1 a -36 graus/s, roda 2 +60, 16 e 24 -45, roda 5 +72 (a
+ *              |   genebra avança de 5 em 5 s)
  * bandeirinha  | na roda 1, roda sobre si em sentido contrário ao da roda
- * luz          | PointLight com sombras e decay 2 (a cena usa 1.2), mais
- *              |   AmbientLight; oscila numa reta, centro (x -0.42, z 0.44),
- *              |   direção (0.85, 0, -0.53), amplitude 5.7, período 6 s, a
- *              |   partir do centro; para aos 12.0 s e retoma aos 24.0 s na
- *              |   mesma fase; altura ~6.5 (baixa confiança)
+ * luz          | PointLight com sombras e decay 2 (a cena usa 1.2), mais AmbientLight; oscila numa reta, centro (x
+ *              |   -0.42, z 0.44), direção (0.85, 0, -0.53), amplitude 5.7, período 6 s, a partir do centro; para aos
+ *              |   12.0 s e retoma aos 24.0 s na mesma fase; altura ~6.5 (baixa confiança)
  * sombras      | só os postes e a esfera as projetam, só o chão as recebe
  *
  * materiais e cores (entre parênteses, o valor ajustado a olho na cena):
@@ -47,25 +38,22 @@
  * ecrã e faixa | emissivos; faixa #e4541f #e89a20 #c9c528 #55cc2a (estimada)
  *
  * 2. o que ficou por explicar
- * - luz: altura, intensidade e decay ajustados a olho (com decay 2 as sombras quase desapareciam).
- *   a fase depois de a câmara parar assume-se igual.
- * - sombras: na referência esbatem-se ao longo do comprimento e têm contornos mais suaves; a cena
- *   (PCFShadowMap) não o reproduz.
- * - cores e brilhos: o tabuleiro e as rodas douradas diferem da referência (mais pastel, com mais
- *   azul no centro das rodas).
+ * - luz: altura, intensidade e decay ajustados a olho (com decay 2 as sombras quase desapareciam). a fase depois de a
+ *   câmara parar assume-se igual.
+ * - sombras: na referência esbatem-se ao longo do comprimento e têm contornos mais suaves; a cena (PCFShadowMap) não o
+ *   reproduz.
+ * - cores e brilhos: o tabuleiro e as rodas douradas diferem da referência (mais pastel, com mais azul no centro das
+ *   rodas).
  * - nuvens: o padrão é gerado, não copiado do vídeo.
- * - dentes: as rodas que engrenam têm passos diferentes (8 a 13 %), por isso os dentes sobrepõem-se
- *   ao rodar.
- * - genebra: movida 0.72 em x (medida (1.876, -5.7)) e com o braço a r = a / raiz(2) = 1.84, para o
- *   engate ser exato. os instantes dos passos não foram medidos: o 1.o cai entre 2.22 e 3.33 s,
- *   depois de 5 em 5 s.
+ * - dentes: as rodas que engrenam têm passos diferentes (8 a 13 %), por isso os dentes sobrepõem-se ao rodar.
+ * - genebra: movida 0.72 em x (medida (1.876, -5.7)) e com o braço a r = a / raiz(2) = 1.84, para o engate ser exato.
+ *   os instantes dos passos não foram medidos: o 1.o cai entre 2.22 e 3.33 s, depois de 5 em 5 s.
  * - câmara: a órbita acaba a -25.6 graus, a imagem dos 24 s pede ~-49.7.
  *
  * 3. ferramentas
  * three.js r160 (three.min.js, em 0.160.1). o ambiente dos metais é feito por código.
- * claude code (anthropic):  rever o código, e comparar renders com a
- *   referência. node, google chrome sem janela e sips: cálculos, capturas e
- *   recortes.
+ * claude code (anthropic): rever o código, e comparar renders com a referência. node, google chrome sem janela e sips:
+ * cálculos, capturas e recortes.
  *
  * =============================================================================
  */
@@ -93,15 +81,12 @@ import { criaRodaDentada } from './solidos/rodaDentada.js'
 
 // ===== constantes =====
 /*
- * critério: aqui ficam os valores medidos ou observados no vídeo (tempos, velocidades, posições,
- * dentes, raios, fases, cores) e os que se ajustam a olho (luz, materiais). os pormenores internos
- * de construção, que ninguém tem de ajustar (lados do cilindro, resolução e oitavas das texturas,
- * perfil do dente, dimensões do braço e da bandeira), são constantes com nome e comentário, mas
- * ficam no início da secção que as usa, para este bloco se ler de uma vez.
- *
- * unidades: comprimentos em ladrilhos (1 ladrilho = 1 unidade da cena), ângulos em graus, tempos
- * em segundos. cores em hexadecimal. eixos: o monitor olha para +x, o lado comprido do tabuleiro
- * corre em z, y é a vertical.
+ * critério: aqui ficam os valores medidos ou observados no vídeo (tempos, velocidades, posições, dentes, raios, fases,
+ * cores) e os que se ajustam a olho (luz, materiais). os pormenores internos de construção, que ninguém tem de ajustar
+ * (lados do cilindro, resolução e oitavas das texturas, perfil do dente, dimensões do braço e da bandeira), são
+ * constantes com nome e comentário, mas ficam no início da secção que as usa, para este bloco se ler de uma vez.
+ * unidades: comprimentos em ladrilhos (1 ladrilho = 1 unidade da cena), ângulos em graus, tempos em segundos. cores em
+ * hexadecimal. eixos: o monitor olha para +x, o lado comprido do tabuleiro corre em z, y é a vertical.
  */
 
 // tempo
@@ -229,8 +214,8 @@ export const COR_MARCA_RODA_5 = 0xb3569c
 export const BRACO_DENTES_DA_MARCA = 2.5 // o braço fica num vale entre dentes
 
 /*
- * genebra de 4 ranhuras: só engata bem a r x raiz(2) da roda 5, na linha de um dos eixos da
- * cena, e o pino do braço precisa de saber onde ela está
+ * genebra de 4 ranhuras: só engata bem a r x raiz(2) da roda 5, na linha de um dos eixos da cena, e o pino do braço
+ * precisa de saber onde ela está
  */
 export const RAIO_PINO_BRACO = 1.84
 export const DISTANCIA_GENEBRA = RAIO_PINO_BRACO * Math.SQRT2
@@ -266,8 +251,7 @@ export const CHAO_COR_MALHA = '#c0c0c7' // malha: mais clara e grossa que a sepa
 
 // tabuleiro e moldura
 /*
- * o ambiente da cena (feito para o metal) também ilumina as peças standard: no tabuleiro só pode
- * entrar um pouco.
+ * o ambiente da cena (feito para o metal) também ilumina as peças standard: no tabuleiro só pode entrar um pouco.
  */
 export const ENV_PARALELEPIPEDO = 0.12
 

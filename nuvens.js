@@ -5,9 +5,8 @@ const NUVENS_LARGURA_PX = 512
 const NUVENS_ALTURA_PX = 256
 const NUVENS_PERSISTENCIA = 0.5 // peso de cada oitava face a anterior
 /*
- * o ruído repete na horizontal de NUVENS_LARGURA_PX em NUVENS_LARGURA_PX (a textura anda de lado
- * sem costura): a escala vem em células inteiras na primeira oitava, e duplica em cada oitava
- * seguinte.
+ * o ruído repete na horizontal de NUVENS_LARGURA_PX em NUVENS_LARGURA_PX (a textura anda de lado sem costura): a escala
+ * vem em células inteiras na primeira oitava, e duplica em cada oitava seguinte.
  */
 const NUVENS_CELULAS_AZUL = 9 // maior mancha: NUVENS_LARGURA_PX / 9 = 56.9 px
 const NUVENS_OITAVAS_AZUL = 3 // camadas de ruído sobrepostas
@@ -123,8 +122,8 @@ function calculaRuidoFractal({ x, y, celulas, oitavas }) {
 }
 
 /*
- * ruído de valor: um número por no da grelha, interpolado entre os 4 nos que rodeiam o ponto. em x
- * a grelha repete de periodoX em periodoX nos (i % n).
+ * ruído de valor: um número por no da grelha, interpolado entre os 4 nos que rodeiam o ponto. em x a grelha repete de
+ * periodoX em periodoX nos (i % n).
  */
 function calculaRuidoSuave({ x, y, periodoX }) {
   const x0 = Math.floor(x)
@@ -154,8 +153,8 @@ function calculaResto({ valor, divisor }) {
 }
 
 /*
- * determinista: o mesmo (x, y) dá sempre o mesmo valor. hash de inteiros e não o sen(x * a + y * b)
- * clássico, que pode sair com estrias.
+ * determinista: o mesmo (x, y) dá sempre o mesmo valor. hash de inteiros e não o sen(x * a + y * b) clássico, que pode
+ * sair com estrias.
  */
 function calculaAleatorio({ x, y }) {
   let h = Math.imul(x, 374761393) + Math.imul(y, 668265263)

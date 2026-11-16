@@ -1,9 +1,8 @@
 import * as THREE from 'three'
 
 /*
- * mapa de ambiente para os metais terem o que refletir: uma sala cinzenta com
- * painéis luminosos, fotografada para um cubo com o PMREMGenerator. só conta
- * para as peças standard (latão, aço, tabuleiro).
+ * mapa de ambiente para os metais terem o que refletir: uma sala cinzenta com painéis luminosos, fotografada para um
+ * cubo com o PMREMGenerator. só conta para as peças standard (latão, aço, tabuleiro).
  */
 const SALA_TAMANHO = 20
 const SALA_COR_PAREDES = 0x808088

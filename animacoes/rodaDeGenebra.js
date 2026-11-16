@@ -3,9 +3,9 @@ const GENEBRA_GRAUS_POR_PASSO = 90 // 4 ranhuras: um quarto de volta de cada vez
 const GENEBRA_PASSO_RAD = (GENEBRA_GRAUS_POR_PASSO * Math.PI) / 180
 
 /*
- * genebra só se mexe enquanto o pino do braço da roda 5 está dentro do círculo dela: a cada volta
- * do braço avança um quarto de volta, no sentido em que o pino a arrasta. o avanço acompanha o
- * ângulo do pino mas fecha sempre nos 90 graus.
+ * genebra só se mexe enquanto o pino do braço da roda 5 está dentro do círculo dela: a cada volta do braço avança um
+ * quarto de volta, no sentido em que o pino a arrasta. o avanço acompanha o ângulo do pino mas fecha sempre nos 90
+ * graus.
  */
 export function atualizaRodaDeGenebra({ genebra, roda5 }) {
   const { raio: raioGenebra, fase } = genebra.userData

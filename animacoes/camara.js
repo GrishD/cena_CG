@@ -1,7 +1,6 @@
 /*
- * órbita em torno do eixo vertical do alvo, a altura e distância constantes: da pose inicial ao
- * simetrico em z (o ângulo vai de +a a -a, pelo lado de +x). progresso: 0 no início da órbita, 1 no
- * fim.
+ * órbita em torno do eixo vertical do alvo, a altura e distância constantes: da pose inicial ao simetrico em z (o
+ * ângulo vai de +a a -a, pelo lado de +x). progresso: 0 no início da órbita, 1 no fim.
  */
 export function atualizaCamara({ camara, progresso }) {
   const { alvo, posicaoInicial } = camara.userData

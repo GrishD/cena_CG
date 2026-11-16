@@ -20,8 +20,7 @@ const GENEBRA_PONTO_FRACAO_RAIO = 0.7
 const GENEBRA_PONTO_ANGULO_GRAUS = 45
 
 /*
- * roda de genebra: disco com ranhuras radiais. o pino do braço motor entra numa, roda o disco um
- * quarto de volta e sai.
+ * roda de genebra: disco com ranhuras radiais. o pino do braço motor entra numa, roda o disco um quarto de volta e sai.
  */
 export function criaRodaDeGenebra({
   x,

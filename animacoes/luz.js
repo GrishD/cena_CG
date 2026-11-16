@@ -1,7 +1,7 @@
 /*
- * luz anda por fases (FASES_LUZ): voltas inteiras a partir do centro e a acabar nele,
- * em linha reta e a altura constante. fora das fases fica no centro. o tempo local conta desde o
- * início da fase. limites: { xMin, xMax, zMin, zMax }, os cantos do percurso.
+ * luz anda por fases (FASES_LUZ): voltas inteiras a partir do centro e a acabar nele, em linha reta e a altura
+ * constante. fora das fases fica no centro. o tempo local conta desde o início da fase. limites: { xMin, xMax, zMin,
+ * zMax }, os cantos do percurso.
  */
 export function atualizaLuz({ luz, tempo, limites, fases }) {
   const { luzPrincipal, centro } = luz.userData
