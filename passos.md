@@ -17,6 +17,5 @@
 9. luz
 10. movimentos
 
-reflexos monitor, 
 cor das bolas e rodas. 
 luz 

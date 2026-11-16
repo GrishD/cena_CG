@@ -29,7 +29,7 @@
  *              |   contrário; roda 1 a -36 graus/s, roda 2 +60, 16 e 24 -45,
  *              |   roda 5 +72 (a genebra avança de 5 em 5 s)
  * bandeirinha  | na roda 1, roda sobre si em sentido contrário ao da roda
- * luz          | PointLight com sombras e decay 2 (a cena usa 1.25), mais
+ * luz          | PointLight com sombras e decay 2 (a cena usa 1.2), mais
  *              |   AmbientLight; oscila numa reta, centro (x -0.42, z 0.44),
  *              |   direção (0.85, 0, -0.53), amplitude 5.7, período 6 s, a
  *              |   partir do centro; para aos 12.0 s e retoma aos 24.0 s na
@@ -96,12 +96,12 @@ const CAMARA_POSICAO = { x: 13.18, y: 12.42, z: 6.7 }
 const CAMARA_ALVO = { x: -0.77, y: 1.18, z: 0.01 }
 
 // luz: posição em t = 0 (centro medido, x = z medido e z = -x medido)
-const LUZ_POSICAO = { x: 0.44, y: 3, z: 0.42 }
+const LUZ_POSICAO = { x: 0.44, y: 6, z: 0.42 }
 const LUZ_COR = 0xfff4e0
-const LUZ_INTENSIDADE = 35
-const LUZ_DECAY = 1.25 // abaixo do físico (2): com 2 as sombras dos postes quase desapareciam
+const LUZ_INTENSIDADE = 69
+const LUZ_DECAY = 1.2 // abaixo do físico (2): com 2 as sombras dos postes quase desapareciam
 const AMBIENTE_COR = 0xe6eeff
-const AMBIENTE_INTENSIDADE = 0.3
+const AMBIENTE_INTENSIDADE = 0.4
 const INTENSIDADE_AMBIENTE_METAIS = 1 // mapa de ambiente que os metais refletem
 const FRACAO_PERCURSO_LUZ = 0.5 // a luz anda entre os cantos do tabuleiro, reduzidos a esta fração
 // fases da luz: voltas inteiras de "período" s; entre fases fica no centro
@@ -292,6 +292,7 @@ const NUVENS_DESLOCAMENTO_CREME = 500 // outro sítio do ruído: o creme não se
 // tamanho das marcas de cor, igual em todas as rodas e na genebra
 const MARCA_RAIO = 0.12
 const MARCA_ESPESSURA = 0.06
+const MARCA_FRACAO_LUZ = 0.3 // fração da cor que depende da luz; o resto é emissivo
 
 // rodas dentadas
 // altura do dente em unidades (e não em fração do raio): igual em todas as rodas
@@ -900,7 +901,7 @@ function criaBandeira({ dentes, raio, espessura }) {
     z: 0,
     raio: BANDEIRA_RAIO_HASTE,
     altura: BANDEIRA_ALTURA_HASTE,
-    material: criaMaterialDifuso({ cor: BANDEIRA_COR_HASTE }),
+    material: new THREE.MeshLambertMaterial({ color: BANDEIRA_COR_HASTE }),
   })
   haste.rotation.x = Math.PI / 2 // o eixo passa de y para z
   bandeira.add(haste)
@@ -1021,7 +1022,11 @@ function criaPontoRoda({ dentes, raio, espessura, cor }) {
     z: 0,
     raio: MARCA_RAIO,
     altura: MARCA_ESPESSURA,
-    material: criaMaterialDifuso({ cor }),
+    // lambert com parte da cor emissiva: a marca reage pouco à luz, para se distinguir na sombra
+    material: new THREE.MeshLambertMaterial({
+      color: new THREE.Color(cor).multiplyScalar(MARCA_FRACAO_LUZ),
+      emissive: new THREE.Color(cor).multiplyScalar(1 - MARCA_FRACAO_LUZ),
+    })
   })
   // alinhada com o dente 0 (o topo dele vai de sobe a topo do passo)
   const anguloDente = calculaAnguloDente0({ dentes })
@@ -1093,11 +1098,6 @@ function criaMaterialRoda({ cor, latao, aco }) {
   })
 }
 
-// lambert: as marcas e a haste não têm brilho
-function criaMaterialDifuso({ cor }) {
-  return new THREE.MeshLambertMaterial({ color: cor })
-}
-
 // ----- genebra
 /*
  * roda de genebra: disco com ranhuras radiais. o pino do braço motor entra numa, roda o disco um
@@ -1142,7 +1142,10 @@ function criaGenebra({
 function criaPontoGenebra({ raio, espessura, cor }) {
   const ponto = new THREE.Mesh(
     new THREE.CylinderGeometry(MARCA_RAIO, MARCA_RAIO, MARCA_ESPESSURA, 16),
-    new THREE.MeshLambertMaterial({ color: cor }), // marcador: difuso
+    new THREE.MeshLambertMaterial({
+      color: new THREE.Color(cor).multiplyScalar(MARCA_FRACAO_LUZ),
+      emissive: new THREE.Color(cor).multiplyScalar(1 - MARCA_FRACAO_LUZ),
+    }),
   )
   const anguloPonto = (GENEBRA_PONTO_ANGULO_GRAUS * Math.PI) / 180 // o three usa radianos
   ponto.rotation.x = Math.PI / 2
