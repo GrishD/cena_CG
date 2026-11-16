@@ -1,70 +1,70 @@
 /*
  * =============================================================================
- * e-folio a de computacao grafica — analisar e reproduzir uma cena
+ * e-fólio a de computação gráfica — analisar e reproduzir uma cena
  * =============================================================================
  *
- * 1. medicoes
- * unidade: 1 ladrilho do chao = 1 unidade da cena. eixos: o monitor olha para
- * +x, o lado comprido do tabuleiro corre em z, y e a vertical.
+ * 1. medições
+ * unidade: 1 ladrilho do chão = 1 unidade da cena. eixos: o monitor olha para
+ * +x, o lado comprido do tabuleiro corre em z, y é a vertical.
  *
- * video        | 30 s, 900 frames (f 000 a f 899) a 30 fps
- * camara       | fov 45 graus (pontos de fuga do chao, autocalibracao e cantos
- *              |   do ecra: 44.8 a 46); posicao em t = 0 (13.18, 12.42, 6.70),
- *              |   alvo (-0.77, 1.18, 0.01); orbita em torno do eixo vertical
+ * vídeo        | 30 s, 900 frames (f 000 a f 899) a 30 fps
+ * câmara       | fov 45 graus (pontos de fuga do chão, autocalibração e cantos
+ *              |   do ecrã: 44.8 a 46); posição em t = 0 (13.18, 12.42, 6.70),
+ *              |   alvo (-0.77, 1.18, 0.01); órbita em torno do eixo vertical
  *              |   do alvo entre os 12.0 s e os 24.0 s, parada antes e depois
- * ecra         | 7.5 x ~3.45, vertical, de 2.3 a 5.7 de altura, centrado no
+ * ecrã         | 7.5 x ~3.45, vertical, de 2.3 a 5.7 de altura, centrado no
  *              |   eixo comprido do tabuleiro (cantos triangulados em t = 0 e
  *              |   24 s, 1280x720: (357.3; 66.4) (631.0; 30.9) (631.0; 148.0)
  *              |   (381.9; 193.2) e (795.8; 41.3) (1054.0; 117.2)
  *              |   (1016.3; 258.3) (782.2; 161.2))
- * moldura      | no chao, sem pe; barra e ecra com 7.5 de largura; ~1.1 de
- *              |   moldura entre a barra e o ecra
- * nuvens       | para a esquerda, 0.0234 larguras do ecra por segundo,
+ * moldura      | no chão, sem pé; barra e ecrã com 7.5 de largura; ~1.1 de
+ *              |   moldura entre a barra e o ecrã
+ * nuvens       | para a esquerda, 0.0234 larguras do ecrã por segundo,
  *              |   constante nos 30 s; em t = 0 o deslocamento e 0
  * tabuleiro    | ~19.4 x 12.6 (a cena usa 19 x 12.5); nenhuma imagem mostra
  *              |   os 4 cantos, o 4o foi extrapolado
- * postes       | alturas 2.94 (esquerda-tras), 3.35 (direita-tras), 2.38 (direita)
+ * postes       | alturas 2.94 (esquerda-trás), 3.35 (direita-trás), 2.38 (direita)
  * rodas        | dentes 20, 12, 24 e 16 (mesmo eixo), 15; genebra de 4 ranhuras
- *              |   razoes 1->2: 20/12, 2->16: 12/16, 24->5: 24/15, em sentido
- *              |   contrario; roda 1 a -36 graus/s, roda 2 +60, 16 e 24 -45,
- *              |   roda 5 +72 (a genebra avanca de 5 em 5 s)
- * bandeirinha  | na roda 1, roda sobre si em sentido contrario ao da roda
+ *              |   razões 1->2: 20/12, 2->16: 12/16, 24->5: 24/15, em sentido
+ *              |   contrário; roda 1 a -36 graus/s, roda 2 +60, 16 e 24 -45,
+ *              |   roda 5 +72 (a genebra avança de 5 em 5 s)
+ * bandeirinha  | na roda 1, roda sobre si em sentido contrário ao da roda
  * luz          | PointLight com sombras e decay 2 (a cena usa 1.25), mais
  *              |   AmbientLight; oscila numa reta, centro (x -0.42, z 0.44),
- *              |   direcao (0.85, 0, -0.53), amplitude 5.7, periodo 6 s, a
+ *              |   direção (0.85, 0, -0.53), amplitude 5.7, período 6 s, a
  *              |   partir do centro; para aos 12.0 s e retoma aos 24.0 s na
- *              |   mesma fase; altura ~6.5 (baixa confianca)
- * sombras      | so os postes e a esfera as projetam, so o chao as recebe
+ *              |   mesma fase; altura ~6.5 (baixa confiança)
+ * sombras      | só os postes e a esfera as projetam, só o chão as recebe
  *
- * materiais e cores (entre parenteses, o valor ajustado a olho na cena):
+ * materiais e cores (entre parênteses, o valor ajustado a olho na cena):
  * tabuleiro    | difuso, ligeiramente refletor; #5C4D3F (#4A3E33)
- * chao         | difuso, xadrez de dois cinzentos
+ * chão         | difuso, xadrez de dois cinzentos
  * postes       | difuso; #D9BC95
- * esfera       | plastico/porcelana polida, brilho pequeno e nitido; #F4EBDE
- * rodas douradas | latao; #FFC063 (#D9A94C)
- * rodas prateadas e genebra | aco/aluminio acetinado; #D8D9D4 (#C4C6C7)
- * moldura      | quase nao reage a luz, cinzento quase preto
- * ecra e faixa | emissivos; faixa #e4541f #e89a20 #c9c528 #55cc2a (estimada)
+ * esfera       | plástico/porcelana polida, brilho pequeno e nítido; #F4EBDE
+ * rodas douradas | latão; #FFC063 (#D9A94C)
+ * rodas prateadas e genebra | aço/alumínio acetinado; #D8D9D4 (#C4C6C7)
+ * moldura      | quase não reage a luz, cinzento quase preto
+ * ecrã e faixa | emissivos; faixa #e4541f #e89a20 #c9c528 #55cc2a (estimada)
  *
  * 2. o que ficou por explicar
  * - luz: altura, intensidade e decay ajustados a olho (com decay 2 as sombras quase desapareciam).
- *   a fase depois de a camara parar assume-se igual.
- * - sombras: na referencia esbatem-se ao longo do comprimento e tem contornos mais suaves; a cena
- *   (PCFShadowMap) nao o reproduz.
- * - cores e brilhos: o tabuleiro e as rodas douradas diferem da referencia (mais pastel, com mais
+ *   a fase depois de a câmara parar assume-se igual.
+ * - sombras: na referência esbatem-se ao longo do comprimento e têm contornos mais suaves; a cena
+ *   (PCFShadowMap) não o reproduz.
+ * - cores e brilhos: o tabuleiro e as rodas douradas diferem da referência (mais pastel, com mais
  *   azul no centro das rodas).
- * - nuvens: o padrao e gerado, nao copiado do video.
- * - dentes: as rodas que engrenam tem passos diferentes (8 a 13 %), por isso os dentes sobrepoem-se
+ * - nuvens: o padrão é gerado, não copiado do vídeo.
+ * - dentes: as rodas que engrenam têm passos diferentes (8 a 13 %), por isso os dentes sobrepõem-se
  *   ao rodar.
- * - genebra: movida 0.72 em x (medida (1.876, -5.7)) e com o braco a r = a / raiz(2) = 1.84, para o
- *   engate ser exato. os instantes dos passos nao foram medidos: o 1.o cai entre 2.22 e 3.33 s,
+ * - genebra: movida 0.72 em x (medida (1.876, -5.7)) e com o braço a r = a / raiz(2) = 1.84, para o
+ *   engate ser exato. os instantes dos passos não foram medidos: o 1.o cai entre 2.22 e 3.33 s,
  *   depois de 5 em 5 s.
- * - camara: a orbita acaba a -25.6 graus, a imagem dos 24 s pede ~-49.7.
+ * - câmara: a órbita acaba a -25.6 graus, a imagem dos 24 s pede ~-49.7.
  *
  * 3. ferramentas
- * three.js r160 (three.min.js, em 0.160.1). o ambiente dos metais e feito por codigo.
- * claude code (anthropic):  rever o codigo, e comparar renders com a
- *   referencia. node, google chrome sem janela e sips: calculos, capturas e
+ * three.js r160 (three.min.js, em 0.160.1). o ambiente dos metais é feito por código.
+ * claude code (anthropic):  rever o código, e comparar renders com a
+ *   referência. node, google chrome sem janela e sips: cálculos, capturas e
  *   recortes.
  *
  * =============================================================================
@@ -72,50 +72,50 @@
 
 // ===== constantes =====
 /*
- * unidades: comprimentos em ladrilhos (1 ladrilho = 1 unidade da cena), angulos em graus, tempos
+ * unidades: comprimentos em ladrilhos (1 ladrilho = 1 unidade da cena), ângulos em graus, tempos
  * em segundos. cores em hexadecimal. eixos: o monitor olha para +x, o lado comprido do tabuleiro
- * corre em z, y e a vertical.
+ * corre em z, y é a vertical.
  */
 
 // tempo
-const DURACAO_VIDEO_S = 30 // o video recomeca ao chegar ao fim
+const DURACAO_VIDEO_S = 30 // o vídeo recomeça ao chegar ao fim
 const FPS_VIDEO = 30
-const INICIO_CAMARA_S = 12.05 // a orbita da camara
+const INICIO_CAMARA_S = 12.05 // a órbita da câmara
 const DURACAO_CAMARA_S = 12
 const FIM_CAMARA_S = INICIO_CAMARA_S + DURACAO_CAMARA_S
 
-// ecra e fundo
+// ecrã e fundo
 const PROPORCAO_ECRA = 16 / 9
 const PIXEL_RATIO_MAXIMO = 2
-const PAINEL_FONTE_FRACAO_LARGURA = 0.0125 // tamanho do texto do painel, em fracao da largura
+const PAINEL_FONTE_FRACAO_LARGURA = 0.0125 // tamanho do texto do painel, em fração da largura
 const COR_FUNDO = 0x202030
 
-// camara (medida na referencia)
+// câmara (medida na referência)
 const CAMARA_FOV_GRAUS = 45
 const CAMARA_POSICAO = { x: 13.18, y: 12.42, z: 6.7 }
 const CAMARA_ALVO = { x: -0.77, y: 1.18, z: 0.01 }
 
-// luz: posicao em t = 0 (centro medido, x = z medido e z = -x medido)
+// luz: posição em t = 0 (centro medido, x = z medido e z = -x medido)
 const LUZ_POSICAO = { x: 0.44, y: 3, z: 0.42 }
 const LUZ_COR = 0xfff4e0
 const LUZ_INTENSIDADE = 35
-const LUZ_DECAY = 1.25 // abaixo do fisico (2): com 2 as sombras dos postes quase desapareciam
+const LUZ_DECAY = 1.25 // abaixo do físico (2): com 2 as sombras dos postes quase desapareciam
 const AMBIENTE_COR = 0xe6eeff
 const AMBIENTE_INTENSIDADE = 0.3
 const INTENSIDADE_AMBIENTE_METAIS = 1 // mapa de ambiente que os metais refletem
-const FRACAO_PERCURSO_LUZ = 0.5 // a luz anda entre os cantos do tabuleiro, reduzidos a esta fracao
-// fases da luz: voltas inteiras de "periodo" s; entre fases fica no centro
+const FRACAO_PERCURSO_LUZ = 0.5 // a luz anda entre os cantos do tabuleiro, reduzidos a esta fração
+// fases da luz: voltas inteiras de "período" s; entre fases fica no centro
 const FASES_LUZ = [
   { inicio: 0, fim: 12, periodo: 6 },
   {
     inicio: FIM_CAMARA_S,
     fim: DURACAO_VIDEO_S,
-    periodo: DURACAO_VIDEO_S - FIM_CAMARA_S, // uma volta so
+    periodo: DURACAO_VIDEO_S - FIM_CAMARA_S, // uma volta só
   },
 ]
 
 // tabuleiro
-const LADO_CASA = 1 // uma casa do xadrez do chao
+const LADO_CASA = 1 // uma casa do xadrez do chão
 const LARGURA_TABULEIRO = 12.5 * LADO_CASA // em x
 const PROFUNDIDADE_TABULEIRO = 19 * LADO_CASA // em z
 const ALTURA_TABULEIRO = 0.3
@@ -128,29 +128,29 @@ const LIMITES_LUZ = {
   zMax: (PROFUNDIDADE_TABULEIRO / 2) * FRACAO_PERCURSO_LUZ,
 }
 
-// monitor: moldura, faixa do espetro e ecra
+// monitor: moldura, faixa do espetro e ecrã
 const MOLDURA_X = -10
 const MOLDURA_LARGURA = 0.3
-const MOLDURA_ALTURA = 5.95 // topo do ecra (5.7) mais 0.25
-const MOLDURA_PROFUNDIDADE = 8.5 // 7.5 de ecra e 0.5 de moldura de cada lado
+const MOLDURA_ALTURA = 5.95 // topo do ecrã (5.7) mais 0.25
+const MOLDURA_PROFUNDIDADE = 8.5 // 7.5 de ecrã e 0.5 de moldura de cada lado
 const COR_MOLDURA = 0x2e2f33
-const MOLDURA_FRACAO_LUZ = 0.4 // fracao da luz que a moldura aproveita
+const MOLDURA_FRACAO_LUZ = 0.4 // fração da luz que a moldura aproveita
 const ECRA_X = -9.7
 const ECRA_LARGURA = 7.5
 const ECRA_BASE_Y = 2.26
 const ECRA_ALTURA = 3.44
-const FAIXA_BASE_Y = 0.42 // o topo (1.15) fica 1.1 abaixo do ecra
+const FAIXA_BASE_Y = 0.42 // o topo (1.15) fica 1.1 abaixo do ecrã
 const FAIXA_ALTURA = 0.81
 const CORES_FAIXA_ESPETRO = ['#e4541f', '#e89a20', '#c9c528', '#55cc2a']
 const CORES_NUVENS = ['#e5c78d', '#2a6384', '#f0dba8'] // creme, azul, creme claro
-const VELOCIDADE_NUVENS_LARGURAS_POR_S = 0.0234 // para a esquerda, medida no video
+const VELOCIDADE_NUVENS_LARGURAS_POR_S = 0.0234 // para a esquerda, medida no vídeo
 
-// pilares (a esfera e os pilares sao os unicos a projetar sombra)
+// pilares (a esfera e os pilares são os únicos a projetar sombra)
 const RAIO_PILARES = 0.33
 const COR_PILARES = 0xd9bc95
 const PILARES = [
-  { x: -6.5, z: 10, altura: 2.94 }, // esquerda-tras
-  { x: -4.5, z: -10.5, altura: 3.35 }, // direita-tras
+  { x: -6.5, z: 10, altura: 2.94 }, // esquerda-trás
+  { x: -4.5, z: -10.5, altura: 3.35 }, // direita-trás
   { x: 2.4, z: -11.2, altura: 2.38 }, // direita
 ]
 
@@ -165,7 +165,7 @@ const COR_RODAS_DOURADAS = 0xd9a94c // roda 1 e as duas compostas
 const COR_RODAS_PRATEADAS = 0xc4c6c7 // rodas 2 e 5 e genebra
 const Y_RODAS_DENTADAS_DE_BAIXO = ALTURA_TABULEIRO + ELEVACAO_RODAS
 const Y_RODAS_DENTADAS_DE_CIMA = ALTURA_TABULEIRO + ELEVACAO_RODAS
-const VELOCIDADE_RODA_1_GRAUS_POR_S = -36 // positivo: anti-horario visto de cima
+const VELOCIDADE_RODA_1_GRAUS_POR_S = -36 // positivo: anti-horário visto de cima
 
 // eixo, dentes, raio, fase (graus) e cor da marca de cada roda
 const EIXO_RODA_1_X = -1.35
@@ -196,11 +196,11 @@ const RODA_5_DENTES = 15
 const RODA_5_RAIO = 2.09
 const RODA_5_FASE_GRAUS = 183
 const COR_MARCA_RODA_5 = 0xb3569c
-const BRACO_DENTES_DA_MARCA = 2.5 // o braco fica num vale entre dentes
+const BRACO_DENTES_DA_MARCA = 2.5 // o braço fica num vale entre dentes
 
 /*
- * genebra de 4 ranhuras: so engata bem a r x raiz(2) da roda 5, na linha de um dos eixos da
- * cena, e o pino do braco precisa de saber onde ela esta
+ * genebra de 4 ranhuras: só engata bem a r x raiz(2) da roda 5, na linha de um dos eixos da
+ * cena, e o pino do braço precisa de saber onde ela está
  */
 const RAIO_PINO_BRACO = 1.84
 const DISTANCIA_GENEBRA = RAIO_PINO_BRACO * Math.SQRT2
@@ -221,14 +221,14 @@ const COR_PILAR_GENEBRA = 0x1a1a1a
 
 // detalhes de geometria, textura e materiais
 /*
- * valores que vinham dos modulos e que se ajustam menos: malhas, perfil do dente, ruido das
- * nuvens, padrao do chao, dimensoes do braco e da bandeira, materiais
+ * valores que vinham dos módulos e que se ajustam menos: malhas, perfil do dente, ruído das
+ * nuvens, padrão do chão, dimensões do braço e da bandeira, materiais
  */
 // mapa de ambiente dos metais
 /*
  * mapa de ambiente para os metais terem o que refletir: uma sala cinzenta com
- * paineis luminosos, fotografada para um cubo com o PMREMGenerator. so conta
- * para as pecas standard (latao, aco, tabuleiro).
+ * painéis luminosos, fotografada para um cubo com o PMREMGenerator. só conta
+ * para as peças standard (latão, aço, tabuleiro).
  */
 const SALA_TAMANHO = 20
 const SALA_COR_PAREDES = 0x808088
@@ -237,25 +237,25 @@ const SALA_BRILHO_PAINEIS = 5 // acima de 1: o cubo guarda valores altos
 // luz: sombras
 const LUZ_SOMBRA_RESOLUCAO = 2048
 
-// chao em xadrez (textura)
-const CHAO_TAMANHO = 2000 // lado do chao, em unidades
+// chão em xadrez (textura)
+const CHAO_TAMANHO = 2000 // lado do chão, em unidades
 const CHAO_CASA = 1 // lado de cada casa do xadrez
 
-// cinzentos da referencia, aclarados ~23%
+// cinzentos da referência, aclarados ~23%
 const CHAO_COR_CASA_CLARA = '#909097'
 const CHAO_COR_CASA_ESCURA = '#75757a'
 const CHAO_COR_LINHA = '#a2a2aa' // separadora, mais clara que as duas casas
 
 const CHAO_COR_MALHA = '#c0c0c7' // malha: mais clara e grossa que a separadora, mas baca
-const CHAO_MALHA_CASAS = 2 // uma linha de malha a cada 2 casas: 2 escuras + 2 claras por celula
+const CHAO_MALHA_CASAS = 2 // uma linha de malha a cada 2 casas: 2 escuras + 2 claras por célula
 
-const CHAO_CASA_PX = 64 // resolucao de cada casa na textura
-const CHAO_LINHA_PX = 3 // espessura da separadora, em pixeis
-const CHAO_MALHA_PX = 4 // espessura da malha, em pixeis
+const CHAO_CASA_PX = 64 // resolução de cada casa na textura
+const CHAO_LINHA_PX = 3 // espessura da separadora, em píxeis
+const CHAO_MALHA_PX = 4 // espessura da malha, em píxeis
 
 // tabuleiro e moldura
 /*
- * o ambiente da cena (feito para o metal) tambem ilumina as pecas standard: no tabuleiro so pode
+ * o ambiente da cena (feito para o metal) também ilumina as peças standard: no tabuleiro só pode
  * entrar um pouco.
  */
 const ENV_PARALELEPIPEDO = 0.12
@@ -265,28 +265,28 @@ const ENV_PARALELEPIPEDO = 0.12
 const CILINDRO_LADOS = 32
 
 // esfera
-// a silhueta tem facetas visiveis na referencia
+// a silhueta tem facetas visíveis na referência
 const ESFERA_MERIDIANOS = 16
 const ESFERA_PARALELOS = 12
 
-// nuvens do ecra (textura)
+// nuvens do ecrã (textura)
 const NUVENS_LARGURA_PX = 512
 const NUVENS_ALTURA_PX = 256
 const NUVENS_PERSISTENCIA = 0.5 // peso de cada oitava face a anterior
 /*
- * o ruido repete na horizontal de NUVENS_LARGURA_PX em NUVENS_LARGURA_PX (a textura anda de lado
- * sem costura): a escala vem em celulas inteiras na primeira oitava, e duplica em cada oitava
+ * o ruído repete na horizontal de NUVENS_LARGURA_PX em NUVENS_LARGURA_PX (a textura anda de lado
+ * sem costura): a escala vem em células inteiras na primeira oitava, e duplica em cada oitava
  * seguinte.
  */
 const NUVENS_CELULAS_AZUL = 9 // maior mancha: NUVENS_LARGURA_PX / 9 = 56.9 px
-const NUVENS_OITAVAS_AZUL = 3 // camadas de ruido sobrepostas
-// creme: manchas maiores e suaves, so para variar o tom
+const NUVENS_OITAVAS_AZUL = 3 // camadas de ruído sobrepostas
+// creme: manchas maiores e suaves, só para variar o tom
 const NUVENS_CELULAS_CREME = 4 // NUVENS_LARGURA_PX / 4 = 128 px
 const NUVENS_OITAVAS_CREME = 3
-const NUVENS_FRACAO_AZUL = 0.1 // fracao da area com a segunda cor (azul); o creme domina
-const NUVENS_SUAVIDADE_BORDA = 0.36 // largura da transicao, em unidades de densidade
+const NUVENS_FRACAO_AZUL = 0.1 // fração da área com a segunda cor (azul); o creme domina
+const NUVENS_SUAVIDADE_BORDA = 0.36 // largura da transição, em unidades de densidade
 const NUVENS_CONTRASTE_CREME = 0.9 // quanto o creme varia entre o claro e o escuro
-const NUVENS_DESLOCAMENTO_CREME = 500 // outro sitio do ruido: o creme nao segue o azul
+const NUVENS_DESLOCAMENTO_CREME = 500 // outro sítio do ruído: o creme não segue o azul
 
 // marcas de cor
 // tamanho das marcas de cor, igual em todas as rodas e na genebra
@@ -294,7 +294,7 @@ const MARCA_RAIO = 0.12
 const MARCA_ESPESSURA = 0.06
 
 // rodas dentadas
-// altura do dente em unidades (e nao em fracao do raio): igual em todas as rodas
+// altura do dente em unidades (e não em fração do raio): igual em todas as rodas
 const RODA_ALTURA_DENTE = 0.46
 const RODA_FRACAO_FURO = 0.06 // furo do eixo
 
@@ -302,21 +302,21 @@ const RODA_FRACAO_FURO = 0.06 // furo do eixo
 const RODA_BRILHO_COR = 0x2e2e2e
 const RODA_BRILHO = 80
 
-// latao: metal polido, nao espelho
+// latão: metal polido, não espelho
 const LATAO_METALICO = 0.85
 const LATAO_RUGOSIDADE = 0.35
 
-// aco/aluminio acetinado: metal de rugosidade media
+// aço/alumínio acetinado: metal de rugosidade média
 const ACO_METALICO = 0.9
 const ACO_RUGOSIDADE = 0.5
 
-// pecas do braco: reflexo escuro
+// peças do braço: reflexo escuro
 const BRACO_BRILHO_COR = 0x1e1e1e
 const BRACO_BRILHO = 8
 
 /*
  * marca: cilindro achatado em cima da roda, alinhado com o dente 0. folga ao topo do dente = fixa +
- * fracao * raio (mistura que varia pouco entre rodas de raios diferentes).
+ * fração * raio (mistura que varia pouco entre rodas de raios diferentes).
  */
 const MARCA_FOLGA_FIXA = 0.6
 const MARCA_FOLGA_FRACAO_RAIO = 0.12
@@ -332,21 +332,21 @@ const BANDEIRA_COR_HASTE = 0x1a1a1a
 const BANDEIRA_COR_BRANCA = 0xf4f4f4
 const BANDEIRA_COR_VERMELHA = 0xe8674c
 
-// braco motor: pilar ao centro, barra por cima e pino na ponta
+// braço motor: pilar ao centro, barra por cima e pino na ponta
 const BRACO_PILAR_RAIO = 0.13
-// cabeca do pilar: disco achatado em cima da barra
+// cabeça do pilar: disco achatado em cima da barra
 const BRACO_CABECA_RAIO = 0.18
 const BRACO_CABECA_ESPESSURA = 0.08
 const BRACO_ALTURA_BARRA = 0.85 // altura da barra acima da roda
 const BRACO_BARRA_LARGURA = 0.22
 const BRACO_BARRA_ESPESSURA = 0.12
-// quanto a barra passa do pilar para tras
+// quanto a barra passa do pilar para trás
 const BRACO_BARRA_RECUO = 0.4
 // metade da largura das ranhuras da genebra: o pino cabe nelas
 const BRACO_PINO_RAIO = 0.13
 
 /*
- * reparticao do passo de cada dente: sobe, topo, desce, vale. a base (61%) e mais estreita que o
+ * repartição do passo de cada dente: sobe, topo, desce, vale. a base (61%) é mais estreita que o
  * vale; o topo (31%) mais estreito que a base, com flancos de 15%. sobe e topo ficam simetricos em
  * torno do centro da base.
  */
@@ -359,22 +359,22 @@ const DENTE_DESCE = 0.61
 const GENEBRA_RAIO = 1.672
 
 const GENEBRA_RANHURAS = 4 // ranhuras radiais, a 90 graus
-const GENEBRA_FRACAO_LARGURA = 0.16 // largura da ranhura, em fracao do raio
-const GENEBRA_FRACAO_FUNDO = 0.414 // onde a ranhura acaba: ate onde o pino consegue descer
+const GENEBRA_FRACAO_LARGURA = 0.16 // largura da ranhura, em fração do raio
+const GENEBRA_FRACAO_FUNDO = 0.414 // onde a ranhura acaba: até onde o pino consegue descer
 const GENEBRA_FRACAO_FURO = 0.08 // furo do eixo
 
 // ponto de marca, filho da roda; a 45 graus, entre duas ranhuras
 const GENEBRA_PONTO_FRACAO_RAIO = 0.7
 const GENEBRA_PONTO_ANGULO_GRAUS = 45
 
-// animacao da genebra
+// animação da genebra
 const GENEBRA_GRAUS_POR_PASSO = 90 // 4 ranhuras: um quarto de volta de cada vez
 const GENEBRA_PASSO_RAD = (GENEBRA_GRAUS_POR_PASSO * Math.PI) / 180
 
-// animacao da bandeira
+// animação da bandeira
 /*
- * a bandeira roda sobre si, em torno da haste, ao contrario da roda e com a mesma velocidade. e
- * filha da roda, que ja a faz girar: em relacao a ela roda o dobro, ao contrario. em t = 0 fica
+ * a bandeira roda sobre si, em torno da haste, ao contrário da roda e com a mesma velocidade. é
+ * filha da roda, que já a faz girar: em relação a ela roda o dobro, ao contrário. em t = 0 fica
  * como montada.
  */
 const BANDEIRA_FATOR_RELATIVO_A_RODA = -2
@@ -394,7 +394,7 @@ function criaAmbiente({ renderer }) {
     color: new THREE.Color(1, 1, 1).multiplyScalar(SALA_BRILHO_PAINEIS),
     side: THREE.DoubleSide,
   })
-  // x, y, z, largura, altura, rotacao em x, rotacao em y (um painel no teto e dois de lado)
+  // x, y, z, largura, altura, rotação em x, rotação em y (um painel no teto e dois de lado)
   for (const [x, y, z, l, a, rx, ry] of [
     [0, 9.8, 0, 8, 8, Math.PI / 2, 0],
     [-9.8, 3, 0, 6, 6, 0, Math.PI / 2],
@@ -409,8 +409,8 @@ function criaAmbiente({ renderer }) {
   return new THREE.PMREMGenerator(renderer).fromScene(sala, 0.04).texture
 }
 
-// ----- camara
-// o aspect e fixo (o enunciado pede 16:9), nao vem da janela.
+// ----- câmara
+// o aspect é fixo (o enunciado pede 16:9), não vem da janela.
 function criaCamara({ proporcao, fovGraus, posicao, alvo: posicaoAlvo }) {
   const camara = new THREE.PerspectiveCamera(
     fovGraus, // fov vertical
@@ -419,21 +419,21 @@ function criaCamara({ proporcao, fovGraus, posicao, alvo: posicaoAlvo }) {
     1000, // far
   )
   /*
-   * pose medida na referencia (t = 0 s): do lado oposto ao monitor, de cima. a elevacao (~36 graus)
-   * passa a meia-abertura vertical (22.5): o chao enche o topo da imagem.
+   * pose medida na referência (t = 0 s): do lado oposto ao monitor, de cima. a elevação (~36 graus)
+   * passa a meia-abertura vertical (22.5): o chão enche o topo da imagem.
    */
   camara.position.set(posicao.x, posicao.y, posicao.z)
   const alvo = new THREE.Vector3(posicaoAlvo.x, posicaoAlvo.y, posicaoAlvo.z)
   camara.lookAt(alvo)
-  // a animacao parte daqui
+  // a animação parte daqui
   camara.userData = { alvo, posicaoInicial: camara.position.clone() }
 
   return camara
 }
 
 // ----- luz
-// num group, para a montagem da cena ter uma linha so
-// posicao: onde a luz esta em t = 0; a animacao mexe-a depois
+// num group, para a montagem da cena ter uma linha só
+// posição: onde a luz está em t = 0; a animação mexe-a depois
 function criaLuz({
   cor,
   intensidade,
@@ -448,7 +448,7 @@ function criaLuz({
 
   const luzPrincipal = criaLuzPrincipal({ cor, intensidade, decay, posicao })
   luz.add(luzPrincipal)
-  // a animacao mexe na luz e parte do centro
+  // a animação mexe na luz e parte do centro
   luz.userData = {
     luzes: [luzPrincipal],
     centro: luzPrincipal.position.clone(),
@@ -457,12 +457,12 @@ function criaLuz({
   return luz
 }
 
-// PointLight: a sombra e um mapa em cubo (6 passagens por imagem)
+// PointLight: a sombra é um mapa em cubo (6 passagens por imagem)
 function criaLuzPrincipal({ cor, intensidade, decay, posicao }) {
   const luzPrincipal = new THREE.PointLight(
     cor,
     intensidade,
-    0, // sem corte por distancia
+    0, // sem corte por distância
     decay,
   )
   luzPrincipal.position.set(posicao.x, posicao.y, posicao.z)
@@ -470,38 +470,38 @@ function criaLuzPrincipal({ cor, intensidade, decay, posicao }) {
   luzPrincipal.castShadow = true
   luzPrincipal.shadow.mapSize.set(LUZ_SOMBRA_RESOLUCAO, LUZ_SOMBRA_RESOLUCAO)
   luzPrincipal.shadow.camera.near = 1
-  luzPrincipal.shadow.camera.far = 40 // alcanca os postes ao longe
+  luzPrincipal.shadow.camera.far = 40 // alcança os postes ao longe
   luzPrincipal.shadow.normalBias = 0.02 // evita riscas (shadow acne)
 
   return luzPrincipal
 }
 
 // ----- painel
-// chao em xadrez: uma textura pequena repetida
+// chão em xadrez: uma textura pequena repetida
 function criaPainel({ renderer }) {
   const chao = new THREE.Mesh(
     new THREE.PlaneGeometry(CHAO_TAMANHO, CHAO_TAMANHO),
-    // lambert e nao basic: o basic nunca recebe sombra
+    // lambert e não basic: o basic nunca recebe sombra
     new THREE.MeshLambertMaterial({
       map: criaTexturaXadrez({ renderer }),
     }),
   )
   chao.receiveShadow = true
-  chao.rotation.x = -Math.PI / 2 // o plano nasce de pe: deita-lo
+  chao.rotation.x = -Math.PI / 2 // o plano nasce de pé: deita-lo
 
   return chao
 }
 
-// renderer entra so para a anisotropia maxima da gpu
+// renderer entra só para a anisotropia máxima da gpu
 function criaTexturaXadrez({ renderer }) {
-  // o azulejo contem os dois padroes: xadrez de 2 em 2 casas, malha de 4 em 4
+  // o azulejo contém os dois padrões: xadrez de 2 em 2 casas, malha de 4 em 4
   const lado = CHAO_CASA_PX * CHAO_MALHA_CASAS
   const canvas = document.createElement('canvas')
   canvas.width = lado
   canvas.height = lado
   const ctx = canvas.getContext('2d')
 
-  // a separadora e o fundo; as casas vao por cima, recuadas
+  // a separadora e o fundo; as casas vão por cima, recuadas
   ctx.fillStyle = CHAO_COR_LINHA
   ctx.fillRect(0, 0, lado, lado)
 
@@ -529,9 +529,9 @@ function criaTexturaXadrez({ renderer }) {
   const repeticoes = CHAO_TAMANHO / (CHAO_CASA * CHAO_MALHA_CASAS)
   textura.repeat.set(repeticoes, repeticoes)
 
-  textura.magFilter = THREE.NearestFilter // arestas das casas nitidas
+  textura.magFilter = THREE.NearestFilter // arestas das casas nítidas
 
-  // o chao ve-se de raspao: sem anisotropia fica uma papa ao longe
+  // o chão vê-se de raspão: sem anisotropia fica uma papa ao longe
   textura.anisotropy = renderer.capabilities.getMaxAnisotropy()
 
   textura.colorSpace = THREE.SRGBColorSpace
@@ -540,7 +540,7 @@ function criaTexturaXadrez({ renderer }) {
 }
 
 // ----- paralelepipedo
-// tabuleiro e moldura do monitor. o y pedido e a base.
+// tabuleiro e moldura do monitor. o y pedido é a base.
 function criaParalelepipedo({
   x,
   y,
@@ -549,11 +549,11 @@ function criaParalelepipedo({
   altura, // y
   profundidade, // z
   cor,
-  recebeLuz = 1, // fracao da luz aproveitada: 1 difusa, 0 sem sombreado
+  recebeLuz = 1, // fração da luz aproveitada: 1 difusa, 0 sem sombreado
   rugosidade, // 0 polido a 1 mate; sem ela, difuso
 }) {
   const geometria = new THREE.BoxGeometry(largura, altura, profundidade)
-  // a BoxGeometry nasce centrada: subir meia altura poe a origem na base
+  // a BoxGeometry nasce centrada: subir meia altura põe a origem na base
   geometria.translate(0, altura / 2, 0)
 
   const paralelepipedo = new THREE.Mesh(
@@ -561,14 +561,14 @@ function criaParalelepipedo({
     criaMaterialParalelepipedo({ cor, recebeLuz, rugosidade }),
   )
   paralelepipedo.position.set(x, y, z)
-  // sem sombras: na referencia nem o tabuleiro nem o monitor as projetam
+  // sem sombras: na referência nem o tabuleiro nem o monitor as projetam
 
   return paralelepipedo
 }
 
-// lambert por omissao. com recebeLuz < 1 parte da cor e emissiva (a moldura); com 0, basic.
+// lambert por omissão. com recebeLuz < 1 parte da cor é emissiva (a moldura); com 0, basic.
 function criaMaterialParalelepipedo({ cor, recebeLuz, rugosidade }) {
-  // com rugosidade: standard dieletrico (metalness 0)
+  // com rugosidade: standard dielétrico (metalness 0)
   if (rugosidade !== undefined) {
     return new THREE.MeshStandardMaterial({
       color: cor,
@@ -590,7 +590,7 @@ function criaMaterialParalelepipedo({ cor, recebeLuz, rugosidade }) {
 //  o material vem de fora.
 function criaCilindro({ x, y, z, raio, altura, material }) {
   const geometria = new THREE.CylinderGeometry(raio, raio, altura, CILINDRO_LADOS)
-  // a CylinderGeometry nasce centrada: subir meia altura poe a origem na base
+  // a CylinderGeometry nasce centrada: subir meia altura põe a origem na base
   geometria.translate(0, altura / 2, 0)
 
   const cilindro = new THREE.Mesh(geometria, material)
@@ -601,10 +601,10 @@ function criaCilindro({ x, y, z, raio, altura, material }) {
 }
 
 // ----- esfera
-// o y e a base.
+// o y é a base.
 function criaEsfera({ x, y, z, raio, cor = 0xffffff }) {
   const geometria = new THREE.SphereGeometry(raio, ESFERA_MERIDIANOS, ESFERA_PARALELOS)
-  // nasce centrada: subir um raio poe a origem na base
+  // nasce centrada: subir um raio põe a origem na base
   geometria.translate(0, raio, 0)
 
   const esfera = new THREE.Mesh(
@@ -623,7 +623,7 @@ function criaEsfera({ x, y, z, raio, cor = 0xffffff }) {
 
 // ----- retangulo
 /*
- * plano sem espessura, com cor ou textura (ambas multiplicam-se). basic: um ecra emite luz, nao a
+ * plano sem espessura, com cor ou textura (ambas multiplicam-se). basic: um ecrã emite luz, não a
  * recebe.
  */
 function criaRetangulo({
@@ -637,12 +637,12 @@ function criaRetangulo({
   rotacaoYGraus = 0,
 }) {
   const geometria = new THREE.PlaneGeometry(largura, altura)
-  // nasce centrada: subir meia altura poe a origem na aresta de baixo
+  // nasce centrada: subir meia altura põe a origem na aresta de baixo
   geometria.translate(0, altura / 2, 0)
 
   const retangulo = new THREE.Mesh(
     geometria,
-    // so se passa a propriedade preenchida: undefined da aviso na consola
+    // só se passa a propriedade preenchida: undefined dá aviso na consola
     new THREE.MeshBasicMaterial(textura ? { map: textura } : { color: cor }),
   )
   retangulo.position.set(x, y, z)
@@ -653,12 +653,12 @@ function criaRetangulo({
 }
 
 // ----- degrade
-//degrade horizontal desenhado por codigo
+//degrade horizontal desenhado por código
 
 function criaTexturaDegrade({ cores }) {
   const canvas = document.createElement('canvas')
   canvas.width = 128
-  canvas.height = 8 // a cor nao varia na vertical
+  canvas.height = 8 // a cor não varia na vertical
   const ctx = canvas.getContext('2d')
 
   const gradiente = ctx.createLinearGradient(0, 0, canvas.width, 0)
@@ -724,7 +724,7 @@ function criaTexturaNuvens({ cores }) {
 
   const textura = new THREE.CanvasTexture(canvas)
   textura.colorSpace = THREE.SRGBColorSpace
-  // repete na horizontal, porque a animacao anda de lado
+  // repete na horizontal, porque a animação anda de lado
   textura.wrapS = THREE.RepeatWrapping
   textura.wrapT = THREE.ClampToEdgeWrapping
   return textura
@@ -745,7 +745,7 @@ function calculaDensidades({ deslocamento, celulas, oitavas }) {
   return densidades
 }
 
-// valor a partir do qual fica a fracao pedida da area (percentil)
+// valor a partir do qual fica a fração pedida da área (percentil)
 function calculaLimiar({ densidades, fracaoAcima }) {
   const ordenadas = Float32Array.from(densidades).sort()
   return ordenadas[Math.floor(ordenadas.length * (1 - fracaoAcima))]
@@ -755,7 +755,7 @@ function limitaZeroUm({ v }) {
   return Math.min(1, Math.max(0, v))
 }
 
-// soma de oitavas: a primeira da as manchas grandes, as outras detalhe mais fino e mais fraco
+// soma de oitavas: a primeira dá as manchas grandes, as outras detalhe mais fino e mais fraco
 function calculaRuidoFractal({ x, y, celulas, oitavas }) {
   let total = 0
   let maximo = 0
@@ -779,7 +779,7 @@ function calculaRuidoFractal({ x, y, celulas, oitavas }) {
 }
 
 /*
- * ruido de valor: um numero por no da grelha, interpolado entre os 4 nos que rodeiam o ponto. em x
+ * ruído de valor: um número por no da grelha, interpolado entre os 4 nos que rodeiam o ponto. em x
  * a grelha repete de periodoX em periodoX nos (i % n).
  */
 function calculaRuidoSuave({ x, y, periodoX }) {
@@ -810,8 +810,8 @@ function calculaResto({ valor, divisor }) {
 }
 
 /*
- * determinista: o mesmo (x, y) da sempre o mesmo valor. hash de inteiros e nao o sen(x * a + y * b)
- * classico, que pode sair com estrias.
+ * determinista: o mesmo (x, y) dá sempre o mesmo valor. hash de inteiros e não o sen(x * a + y * b)
+ * clássico, que pode sair com estrias.
  */
 function calculaAleatorio({ x, y }) {
   let h = Math.imul(x, 374761393) + Math.imul(y, 668265263)
@@ -821,7 +821,7 @@ function calculaAleatorio({ x, y }) {
 }
 
 function suaviza({ t }) {
-  return t * t * (3 - 2 * t) // smoothstep: tira as arestas da interpolacao
+  return t * t * (3 - 2 * t) // smoothstep: tira as arestas da interpolação
 }
 
 function mistura({ a, b, t }) {
@@ -853,14 +853,14 @@ function criaRoda({
   )
 
   /*
-   * deitar a roda: a rotacao pedida e em torno do eixo vertical, e vai para o z local (o que fica
+   * deitar a roda: a rotação pedida é em torno do eixo vertical, e vai para o z local (o que fica
    * vertical depois de deitar; a ordem xyz aplica o z primeiro)
    */
   roda.rotation.x = -Math.PI / 2
   roda.rotation.z = (rotacaoYGraus * Math.PI) / 180 // o three usa radianos
   roda.position.set(x, y, z)
-  roda.userData = { dentes, fase: roda.rotation.z } // para a animacao
-  // sem sombras: na referencia so os postes e a esfera as projetam
+  roda.userData = { dentes, fase: roda.rotation.z } // para a animação
+  // sem sombras: na referência só os postes e a esfera as projetam
 
   if (pontoCor !== undefined) {
     roda.add(criaPontoRoda({ dentes, raio, espessura, cor: pontoCor }))
@@ -868,11 +868,11 @@ function criaRoda({
   if (bandeira) {
     const pecaBandeira = criaBandeira({ dentes, raio, espessura })
     roda.add(pecaBandeira)
-    roda.userData.bandeira = pecaBandeira // para a animacao
+    roda.userData.bandeira = pecaBandeira // para a animação
   }
   if (braco !== undefined) {
     roda.add(criaBraco({ dentes, espessura, ...braco }))
-    // para a animacao da genebra saber onde fica o pino
+    // para a animação da genebra saber onde fica o pino
     roda.userData.braco = {
       raio: braco.raioPino,
       angulo:
@@ -939,7 +939,7 @@ function calculaAnguloDente0({ dentes }) {
 }
 
 /*
- * pilar, barra e pino. o angulo mede-se em graus a partir da marca (dente 0): positivo para os
+ * pilar, barra e pino. o ângulo mede-se em graus a partir da marca (dente 0): positivo para os
  * dentes seguintes, negativo para os anteriores.
  */
 function criaBraco({
@@ -956,12 +956,12 @@ function criaBraco({
   const material = (cor) =>
     new THREE.MeshPhongMaterial({ color: cor, specular: BRACO_BRILHO_COR, shininess: BRACO_BRILHO })
 
-  // o pilar sobe ate ao topo da barra e a cabeca assenta por cima
+  // o pilar sobe até ao topo da barra e a cabeça assenta por cima
   const zBarra = espessura + BRACO_ALTURA_BARRA + BRACO_BARRA_ESPESSURA / 2
   const topoBarra = zBarra + BRACO_BARRA_ESPESSURA / 2
   const topoPilar = topoBarra + BRACO_CABECA_ESPESSURA
 
-  // pilar central: da face de cima da roda ate ao topo da barra
+  // pilar central: da face de cima da roda até ao topo da barra
   const pilar = criaCilindro({
     x: 0,
     y: 0,
@@ -986,7 +986,7 @@ function criaBraco({
   cabeca.position.set(0, 0, topoBarra)
   grupo.add(cabeca)
 
-  // barra: do recuo, atras do pilar, ate ao pino
+  // barra: do recuo, atrás do pilar, até ao pino
   const barra = new THREE.Mesh(
     new THREE.BoxGeometry(
       raioPino + BRACO_BARRA_RECUO,
@@ -998,7 +998,7 @@ function criaBraco({
   barra.position.set((raioPino - BRACO_BARRA_RECUO) / 2, 0, zBarra)
   grupo.add(barra)
 
-  // pino: da face de cima da barra ate alturaFundoPino, logo abaixo da genebra
+  // pino: da face de cima da barra até alturaFundoPino, logo abaixo da genebra
   const topoPino = topoBarra
   const comprimentoPino = topoBarra - alturaFundoPino
   const pino = criaCilindro({
@@ -1047,7 +1047,7 @@ function criaPontoRoda({ dentes, raio, espessura, cor }) {
 function desenhaPerfilDentado({ dentes, raio }) {
   const perfil = new THREE.Shape()
   const raioRaiz = raio - RODA_ALTURA_DENTE
-  const passo = (Math.PI * 2) / dentes // angulo de cada dente
+  const passo = (Math.PI * 2) / dentes // ângulo de cada dente
 
   for (let i = 0; i < dentes; i++) {
     const base = i * passo
@@ -1058,7 +1058,7 @@ function desenhaPerfilDentado({ dentes, raio }) {
   }
   perfil.closePath()
 
-  // sentido contrario ao do contorno: assim o three le um buraco
+  // sentido contrário ao do contorno: assim o three lê um buraco
   const furo = new THREE.Path()
   furo.absarc(0, 0, raio * RODA_FRACAO_FURO, 0, Math.PI * 2, true)
   perfil.holes.push(furo)
@@ -1074,7 +1074,7 @@ function juntaPontoRoda({ perfil, raio, angulo, primeiro = false }) {
 }
 
 /*
- * phong por omissao. o latao e standard metalico: precisa do mapa de ambiente da cena, senao sai
+ * phong por omissão. o latão é standard metálico: precisa do mapa de ambiente da cena, senão sai
  * preto.
  */
 function criaMaterialRoda({ cor, latao, aco }) {
@@ -1099,14 +1099,14 @@ function criaMaterialRoda({ cor, latao, aco }) {
   })
 }
 
-// lambert: as marcas e a haste nao tem brilho
+// lambert: as marcas e a haste não têm brilho
 function criaMaterialDifuso({ cor }) {
   return new THREE.MeshLambertMaterial({ color: cor })
 }
 
 // ----- genebra
 /*
- * roda de genebra: disco com ranhuras radiais. o pino do braco motor entra numa, roda o disco um
+ * roda de genebra: disco com ranhuras radiais. o pino do braço motor entra numa, roda o disco um
  * quarto de volta e sai.
  */
 function criaGenebra({
@@ -1135,7 +1135,7 @@ function criaGenebra({
   genebra.rotation.x = -Math.PI / 2
   genebra.rotation.z = (rotacaoYGraus * Math.PI) / 180 // o three usa radianos
   genebra.position.set(x, y, z)
-  genebra.userData = { raio, fase: genebra.rotation.z } // para a animacao
+  genebra.userData = { raio, fase: genebra.rotation.z } // para a animação
 
   if (pontoCor !== undefined) {
     genebra.add(criaPontoGenebra({ raio, espessura, cor: pontoCor }))
@@ -1167,14 +1167,14 @@ function desenhaPerfilGenebra({ raio }) {
   const meiaLargura = (raio * GENEBRA_FRACAO_LARGURA) / 2
   const raioFundo = raio * GENEBRA_FRACAO_FUNDO
 
-  // angulos a que as paredes cortam a periferia e o fundo
+  // ângulos a que as paredes cortam a periferia e o fundo
   const naPeriferia = Math.asin(meiaLargura / raio)
   const noFundo = Math.atan(meiaLargura / raioFundo)
   const raioCanto = Math.hypot(raioFundo, meiaLargura)
 
   for (let i = 0; i < GENEBRA_RANHURAS; i++) {
     const centro = i * passo
-    // periferia, desde a saida da ranhura anterior ate a entrada desta
+    // periferia, desde a saida da ranhura anterior até a entrada desta
     perfil.absarc(0, 0, raio, centro - passo + naPeriferia, centro - naPeriferia, false)
     // desce por uma parede, atravessa o fundo, e o arco seguinte sobe pela outra
     juntaPontoGenebra({ perfil, raio: raioCanto, angulo: centro - noFundo })
@@ -1182,7 +1182,7 @@ function desenhaPerfilGenebra({ raio }) {
   }
   perfil.closePath()
 
-  // furo do eixo, em sentido contrario para o three o ler como buraco
+  // furo do eixo, em sentido contrário para o three o ler como buraco
   const furo = new THREE.Path()
   furo.absarc(0, 0, raio * GENEBRA_FRACAO_FURO, 0, Math.PI * 2, true)
   perfil.holes.push(furo)
@@ -1194,12 +1194,12 @@ function juntaPontoGenebra({ perfil, raio, angulo }) {
   perfil.lineTo(Math.cos(angulo) * raio, Math.sin(angulo) * raio)
 }
 
-// ----- animacao: rodas
+// ----- animação: rodas
 /*
  * a roda 1 manda; as outras seguem pela ordem em que engrenam. a de 16 e a de 24 partilham o eixo,
  * por isso rodam juntas.
  */
-// velocidadeRoda1GrausPorSegundo: positivo e anti-horario visto de cima
+// velocidadeRoda1GrausPorSegundo: positivo é anti-horário visto de cima
 function atualizaRodas({
   tempo,
   velocidadeRoda1GrausPorSegundo,
@@ -1233,21 +1233,21 @@ function atualizaRodas({
   giraRoda({ roda: roda5, velocidade: velocidade5, tempo })
 }
 
-// sentido contrario, e velocidade inversa ao numero de dentes.
+// sentido contrário, e velocidade inversa ao número de dentes.
 function calculaVelocidadeEngrenada({ velocidade, motora, movida }) {
   return (-velocidade * motora.userData.dentes) / movida.userData.dentes
 }
 
-// soma a rotacao a fase inicial, para t = 0 ficar como foi montado.
+// soma a rotação a fase inicial, para t = 0 ficar como foi montado.
 function giraRoda({ roda, velocidade, tempo }) {
   const graus = velocidade * tempo
   roda.rotation.z = roda.userData.fase + (graus * Math.PI) / 180
 }
 
-// ----- animacao: camara
+// ----- animação: câmara
 /*
- * orbita em torno do eixo vertical do alvo, a altura e distancia constantes: da pose inicial ao
- * simetrico em z (o angulo vai de +a a -a, pelo lado de +x). progresso: 0 no inicio da orbita, 1 no
+ * órbita em torno do eixo vertical do alvo, a altura e distância constantes: da pose inicial ao
+ * simetrico em z (o ângulo vai de +a a -a, pelo lado de +x). progresso: 0 no início da órbita, 1 no
  * fim.
  */
 function atualizaCamara({ camara, progresso }) {
@@ -1266,11 +1266,11 @@ function atualizaCamara({ camara, progresso }) {
   camara.lookAt(alvo)
 }
 
-// ----- animacao: genebra
+// ----- animação: genebra
 /*
- * genebra so se mexe enquanto o pino do braco da roda 5 esta dentro do circulo dela: a cada volta
- * do braco avanca um quarto de volta, no sentido em que o pino a arrasta. o avanco acompanha o
- * angulo do pino mas fecha sempre nos 90 graus.
+ * genebra só se mexe enquanto o pino do braço da roda 5 está dentro do círculo dela: a cada volta
+ * do braço avança um quarto de volta, no sentido em que o pino a arrasta. o avanço acompanha o
+ * ângulo do pino mas fecha sempre nos 90 graus.
  */
 function atualizaGenebra({ genebra, roda5 }) {
   const { raio: raioGenebra, fase } = genebra.userData
@@ -1279,23 +1279,23 @@ function atualizaGenebra({ genebra, roda5 }) {
   const psi = calculaAnguloPino({ roda5, rotacao: roda5.rotation.z })
   const psiInicial = calculaAnguloPino({ roda5, rotacao: roda5.userData.fase })
 
-  // conta-se so o avanco desde a fase inicial (t = 0 fica como montado)
+  // conta-se só o avanço desde a fase inicial (t = 0 fica como montado)
   const passos =
     calculaPassos({ psi, geometria }) -
     calculaPassos({ psi: psiInicial, geometria })
   genebra.rotation.z = fase + geometria.sentido * GENEBRA_PASSO_RAD * passos
 }
 
-// distancia entre eixos, janela do pino dentro da genebra e sentido do avanco
+// distância entre eixos, janela do pino dentro da genebra e sentido do avanço
 function calculaGeometria({ genebra, roda5, raioGenebra }) {
   const dx = genebra.position.x - roda5.position.x
   const dz = genebra.position.z - roda5.position.z
   const distancia = Math.hypot(dx, dz)
   const raioPino = roda5.userData.braco.raio
 
-  // angulo do braco quando aponta para o eixo da genebra (o mais perto)
+  // ângulo do braço quando aponta para o eixo da genebra (o mais perto)
   const psiCentro = Math.atan2(-dz, dx)
-  // meia janela: o pino esta dentro do circulo da genebra (raio dela)
+  // meia janela: o pino está dentro do círculo da genebra (raio dela)
   const meiaJanela = Math.acos(
     (distancia ** 2 + raioPino ** 2 - raioGenebra ** 2) /
     (2 * distancia * raioPino),
@@ -1322,7 +1322,7 @@ function calculaGeometria({ genebra, roda5, raioGenebra }) {
   return geometria
 }
 
-// voltas completas mais a fracao do passo em curso
+// voltas completas mais a fração do passo em curso
 function calculaPassos({ psi, geometria }) {
   const volta = 2 * Math.PI
   const desdeEntrada = psi - geometria.psiEntrada
@@ -1338,12 +1338,12 @@ function calculaPassos({ psi, geometria }) {
   return voltas + Math.min(1, Math.max(0, fracao))
 }
 
-// angulo do pino em torno do eixo da roda 5, a uma dada rotacao da roda
+// ângulo do pino em torno do eixo da roda 5, a uma dada rotação da roda
 function calculaAnguloPino({ roda5, rotacao }) {
   return roda5.userData.braco.angulo + rotacao
 }
 
-// angulo do pino em torno do eixo da genebra, na convencao da cena: a direcao (cos, -sen) em (x, z)
+// ângulo do pino em torno do eixo da genebra, na convenção da cena: a direção (cos, -sen) em (x, z)
 function calculaAnguloEmTornoDaGenebra({ geometria, psi }) {
   const { roda5, genebra, raioPino } = geometria
   const pinoX = roda5.position.x + raioPino * Math.cos(psi)
@@ -1355,30 +1355,30 @@ function normalizaAngulo({ angulo }) {
   return ((((angulo + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI
 }
 
-// ----- animacao: bandeira
+// ----- animação: bandeira
 function atualizaBandeira({ roda }) {
   const rotacaoDaRoda = roda.rotation.z - roda.userData.fase
   roda.userData.bandeira.rotation.z = BANDEIRA_FATOR_RELATIVO_A_RODA * rotacaoDaRoda
 }
 
-// ----- animacao: nuvens
+// ----- animação: nuvens
 /*
- * as nuvens andam para a esquerda, sem parar. o three le a textura em uv * repeat + offset: com
- * offset.x a crescer, cada ponto do ecra le uma parte mais a direita da textura, e o conteudo
+ * as nuvens andam para a esquerda, sem parar. o three lê a textura em uv * repeat + offset: com
+ * offset.x a crescer, cada ponto do ecrã lê uma parte mais à direita da textura, e o conteúdo
  * parece andar para a esquerda. se o uv do plano estivesse invertido, andaria para a direita:
  * troca-se o sinal.
  */
 
-// velocidadeLarguras: larguras do ecra por segundo
+// velocidadeLarguras: larguras do ecrã por segundo
 function atualizaNuvens({ textura, tempo, velocidadeLarguras }) {
   textura.offset.x = (velocidadeLarguras * textura.repeat.x * tempo) % 1
 }
 
-// ----- animacao: luz
+// ----- animação: luz
 /*
  * luz anda por fases (FASES_LUZ): voltas inteiras a partir do centro e a acabar nele,
  * em linha reta e a altura constante. fora das fases fica no centro. o tempo local conta desde o
- * inicio da fase. limites: { xMin, xMax, zMin, zMax }, os cantos do percurso.
+ * início da fase. limites: { xMin, xMax, zMin, zMax }, os cantos do percurso.
  */
 function atualizaLuz({ luz, tempo, limites, fases }) {
   const { luzes, centro } = luz.userData
@@ -1387,7 +1387,7 @@ function atualizaLuz({ luz, tempo, limites, fases }) {
     ? Math.sin((2 * Math.PI * (tempo - fase.inicio)) / fase.periodo)
     : 0
 
-  // seno > 0: do centro ao canto minimo; seno < 0: ao maximo
+  // seno > 0: do centro ao canto mínimo; seno < 0: ao máximo
   const x = seno > 0 ? limites.xMin : limites.xMax
   const z = seno > 0 ? limites.zMin : limites.zMax
   const distancia = Math.abs(seno)
@@ -1426,7 +1426,7 @@ function criaPainelInformativo({ fps }) {
   return painelInformativo
 }
 
-// o frame sai do tempo, nao dos frames desenhados: nao depende do ecra.
+// o frame sai do tempo, não dos frames desenhados: não depende do ecrã.
 function atualizaPainelInformativo({ painelInformativo, tempo, fps }) {
   const frame = Math.floor(tempo * fps)
   painelInformativo.textContent = `t ${tempo.toFixed(2)} s f ${String(frame).padStart(3, '0')}`
@@ -1448,7 +1448,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true })
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, PIXEL_RATIO_MAXIMO))
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFShadowMap
-// palco: o painel informativo fica no canto do canvas, nao no da janela
+// palco: o painel informativo fica no canto do canvas, não no da janela
 const palco = document.createElement('div')
 palco.id = 'palco'
 const painelInformativo = criaPainelInformativo({ fps: FPS_VIDEO })
@@ -1619,7 +1619,7 @@ const genebra = criaGenebra({
 })
 cena.add(genebra)
 
-// pilar da genebra: do tabuleiro ate a face de baixo da roda
+// pilar da genebra: do tabuleiro até a face de baixo da roda
 cena.add(
   criaCilindro({
     x: EIXO_GENEBRA_X,
@@ -1671,7 +1671,7 @@ renderer.setAnimationLoop(() => {
     roda24,
     roda5,
   })
-  // a bandeira e a genebra leem a rotacao das rodas: vao depois delas
+  // a bandeira e a genebra leem a rotação das rodas: vão depois delas
   atualizaBandeira({ roda: roda1 })
   atualizaGenebra({ genebra, roda5 })
   atualizaNuvens({
