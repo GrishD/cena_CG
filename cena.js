@@ -189,8 +189,9 @@ export const COR_ESFERA = 0xf4ebde
 // rodas dentadas
 export const ELEVACAO_RODAS = 0.1 // acima do topo do tabuleiro
 export const ESPESSURA_RODAS_DENTADAS = 0.3
-export const COR_RODAS_DOURADAS = 0xd9a94c // roda 1 e as duas compostas
-export const COR_RODAS_PRATEADAS = 0xc4c6c7 // rodas 2 e 5 e genebra
+export const COR_RODAS_DOURADAS = 0xc4923f // roda 1 e as duas compostas
+export const COR_RODA_16 = 0xdcb260 // a de cima da composta: um pouco mais clara que a de baixo
+export const COR_RODAS_PRATEADAS = 0xa0a2a3 // rodas 2 e 5 e genebra
 export const Y_RODAS_DENTADAS_DE_BAIXO = ALTURA_TABULEIRO + ELEVACAO_RODAS
 export const Y_RODAS_DENTADAS_DE_CIMA = ALTURA_TABULEIRO + ELEVACAO_RODAS
 export const VELOCIDADE_RODA_1_GRAUS_POR_S = -36 // positivo: anti-horário visto de cima
@@ -280,13 +281,19 @@ export const MARCA_FRACAO_LUZ = 0.3 // fração da cor que depende da luz; o res
 // altura do dente em unidades (e não em fração do raio): igual em todas as rodas
 export const RODA_ALTURA_DENTE = 0.46
 
+// rodas: parte da cor das faces de cima e de baixo é emissiva, por isso não escurecem quando a luz
+// está longe. as paredes dos dentes não: ficam sempre na sombra, como na referência
+export const RODA_FRACAO_EMISSIVA = 0.6
+
 // latão: metal polido, não espelho
-export const LATAO_METALICO = 0.85
-export const LATAO_RUGOSIDADE = 0.35
+export const LATAO_METALICO = 0.1 // quase não metálico: parece tinta ou plástico, não metal polido
+export const LATAO_RUGOSIDADE = 0.65
 
 // aço/alumínio acetinado: metal de rugosidade média
-export const ACO_METALICO = 0.9
-export const ACO_RUGOSIDADE = 0.5
+export const ACO_METALICO = 0.45
+export const ACO_RUGOSIDADE = 0.35
+export const RODA_5_RUGOSIDADE = 0.7 // a roda 5 (a do braço) fica mais baça que as outras de aço
+export const RODA_5_FRACAO_EMISSIVA = 0.85 // e reage menos à luz
 
 // peças do braço: reflexo escuro
 export const BRACO_BRILHO_COR = 0x1e1e1e
@@ -437,6 +444,7 @@ const roda16 = criaRodaDentada({
   rotacaoYGraus: RODA_16_FASE_GRAUS,
   raio: RODA_16_RAIO,
   latao: true,
+  cor: COR_RODA_16,
   espessura: RODA_16_ESPESSURA,
   pontoCor: COR_MARCA_RODA_16,
 })
@@ -449,6 +457,8 @@ const roda5 = criaRodaDentada({
   dentes: RODA_5_DENTES,
   rotacaoYGraus: RODA_5_FASE_GRAUS,
   raio: RODA_5_RAIO,
+  rugosidade: RODA_5_RUGOSIDADE,
+  fracaoEmissiva: RODA_5_FRACAO_EMISSIVA,
   pontoCor: COR_MARCA_RODA_5,
   braco: {
     raioPino: RAIO_PINO_BRACO,

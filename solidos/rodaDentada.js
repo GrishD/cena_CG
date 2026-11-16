@@ -12,6 +12,7 @@ import {
   MARCA_ESPESSURA,
   MARCA_FRACAO_LUZ,
   MARCA_RAIO,
+  RODA_FRACAO_EMISSIVA,
   RODA_ALTURA_DENTE,
 } from '../cena.js'
 import { criaCilindro } from './cilindro.js'
@@ -65,6 +66,9 @@ export function criaRodaDentada({
   raio,
   espessura = ESPESSURA_RODAS_DENTADAS,
   latao, // latão dourado; sem isto, aço prateado
+  cor = latao ? COR_RODAS_DOURADAS : COR_RODAS_PRATEADAS,
+  rugosidade = latao ? LATAO_RUGOSIDADE : ACO_RUGOSIDADE,
+  fracaoEmissiva = RODA_FRACAO_EMISSIVA,
   pontoCor,
   braco,
   bandeira,
@@ -75,11 +79,20 @@ export function criaRodaDentada({
       depth: espessura,
       bevelEnabled: false, // dentes de aresta viva
     }),
-    new THREE.MeshStandardMaterial(
-      latao
-        ? { color: COR_RODAS_DOURADAS, metalness: LATAO_METALICO, roughness: LATAO_RUGOSIDADE }
-        : { color: COR_RODAS_PRATEADAS, metalness: ACO_METALICO, roughness: ACO_RUGOSIDADE },
-    ),
+    // a extrusão tem dois grupos: as faces de cima e de baixo, e as paredes dos dentes
+    [
+      new THREE.MeshStandardMaterial({
+        color: new THREE.Color(cor).multiplyScalar(1 - fracaoEmissiva),
+        emissive: new THREE.Color(cor).multiplyScalar(fracaoEmissiva),
+        metalness: latao ? LATAO_METALICO : ACO_METALICO,
+        roughness: rugosidade,
+      }),
+      new THREE.MeshStandardMaterial({
+        color: cor,
+        metalness: latao ? LATAO_METALICO : ACO_METALICO,
+        roughness: rugosidade,
+      }),
+    ],
   )
 
   /*

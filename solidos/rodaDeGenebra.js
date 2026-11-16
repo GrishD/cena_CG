@@ -9,6 +9,7 @@ import {
   MARCA_ESPESSURA,
   MARCA_FRACAO_LUZ,
   MARCA_RAIO,
+  RODA_FRACAO_EMISSIVA,
 } from '../cena.js'
 
 const GENEBRA_FRACAO_LARGURA = 0.16 // largura da ranhura, em fração do raio
@@ -36,11 +37,20 @@ export function criaRodaDeGenebra({
       depth: espessura,
       bevelEnabled: false,
     }),
-    new THREE.MeshStandardMaterial({
-      color: COR_RODAS_PRATEADAS,
-      metalness: ACO_METALICO,
-      roughness: ACO_RUGOSIDADE,
-    }),
+    // a extrusão tem dois grupos: as faces de cima e de baixo, e as paredes
+    [
+      new THREE.MeshStandardMaterial({
+        color: new THREE.Color(COR_RODAS_PRATEADAS).multiplyScalar(1 - RODA_FRACAO_EMISSIVA),
+        emissive: new THREE.Color(COR_RODAS_PRATEADAS).multiplyScalar(RODA_FRACAO_EMISSIVA),
+        metalness: ACO_METALICO,
+        roughness: ACO_RUGOSIDADE,
+      }),
+      new THREE.MeshStandardMaterial({
+        color: COR_RODAS_PRATEADAS,
+        metalness: ACO_METALICO,
+        roughness: ACO_RUGOSIDADE,
+      }),
+    ],
   )
 
   // o que fica vertical depois de deitar; a ordem xyz aplica o z primeiro
