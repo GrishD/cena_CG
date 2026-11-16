@@ -43,7 +43,7 @@
  * esfera       | plástico/porcelana polida, brilho pequeno e nítido; #F4EBDE
  * rodas douradas | latão; #FFC063 (#D9A94C)
  * rodas prateadas e genebra | aço/alumínio acetinado; #D8D9D4 (#C4C6C7)
- * moldura      | quase não reage a luz, cinzento quase preto
+ * moldura      | plástico preto polido, reflete a luz; cinzento quase preto
  * ecrã e faixa | emissivos; faixa #e4541f #e89a20 #c9c528 #55cc2a (estimada)
  *
  * 2. o que ficou por explicar
@@ -134,7 +134,7 @@ const MOLDURA_LARGURA = 0.3
 const MOLDURA_ALTURA = 5.95 // topo do ecrã (5.7) mais 0.25
 const MOLDURA_PROFUNDIDADE = 8.5 // 7.5 de ecrã e 0.5 de moldura de cada lado
 const COR_MOLDURA = 0x2e2f33
-const MOLDURA_FRACAO_LUZ = 0.4 // fração da luz que a moldura aproveita
+const MOLDURA_RUGOSIDADE = 0.55 // plástico preto polido: reflete a luz
 const ECRA_X = -9.7
 const ECRA_LARGURA = 7.5
 const ECRA_BASE_Y = 2.26
@@ -549,7 +549,6 @@ function criaParalelepipedo({
   altura, // y
   profundidade, // z
   cor,
-  recebeLuz = 1, // fração da luz aproveitada: 1 difusa, 0 sem sombreado
   rugosidade, // 0 polido a 1 mate; sem ela, difuso
 }) {
   const geometria = new THREE.BoxGeometry(largura, altura, profundidade)
@@ -558,7 +557,7 @@ function criaParalelepipedo({
 
   const paralelepipedo = new THREE.Mesh(
     geometria,
-    criaMaterialParalelepipedo({ cor, recebeLuz, rugosidade }),
+    criaMaterialParalelepipedo({ cor, rugosidade }),
   )
   paralelepipedo.position.set(x, y, z)
   // sem sombras: na referência nem o tabuleiro nem o monitor as projetam
@@ -566,8 +565,8 @@ function criaParalelepipedo({
   return paralelepipedo
 }
 
-// lambert por omissão. com recebeLuz < 1 parte da cor é emissiva (a moldura); com 0, basic.
-function criaMaterialParalelepipedo({ cor, recebeLuz, rugosidade }) {
+// lambert por omissão
+function criaMaterialParalelepipedo({ cor, rugosidade }) {
   // com rugosidade: standard dielétrico (metalness 0)
   if (rugosidade !== undefined) {
     return new THREE.MeshStandardMaterial({
@@ -577,13 +576,8 @@ function criaMaterialParalelepipedo({ cor, recebeLuz, rugosidade }) {
       envMapIntensity: ENV_PARALELEPIPEDO,
     })
   }
-  if (recebeLuz >= 1) return new THREE.MeshLambertMaterial({ color: cor })
-  if (recebeLuz <= 0) return new THREE.MeshBasicMaterial({ color: cor })
 
-  return new THREE.MeshLambertMaterial({
-    color: new THREE.Color(cor).multiplyScalar(recebeLuz),
-    emissive: new THREE.Color(cor).multiplyScalar(1 - recebeLuz),
-  })
+  return new THREE.MeshLambertMaterial({ color: cor })
 }
 
 // ----- cilindro
@@ -1492,7 +1486,7 @@ const moldura = criaParalelepipedo({
   altura: MOLDURA_ALTURA,
   profundidade: MOLDURA_PROFUNDIDADE,
   cor: COR_MOLDURA,
-  recebeLuz: MOLDURA_FRACAO_LUZ,
+  rugosidade: MOLDURA_RUGOSIDADE,
 })
 
 const faixa = criaRetangulo({
