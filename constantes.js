@@ -33,6 +33,7 @@ export const CAMARA_ALVO = { x: -0.77, y: 1.18, z: 0.01 }
 export const LUZ_POSICAO = { x: 0.44, y: 6, z: 0.42 }
 export const LUZ_COR = 0xfff4e0
 export const LUZ_INTENSIDADE = 69
+export const LUZ_ALCANCE = 30 // a luz esbate-se até 0 a esta distância; a sombra acaba aí também
 export const LUZ_DECAY = 1.2 // abaixo do físico (2): com 2 as sombras dos postes quase desapareciam
 export const AMBIENTE_COR = 0xe6eeff
 export const AMBIENTE_INTENSIDADE = 0.4
