@@ -6,7 +6,7 @@ const ESFERA_MERIDIANOS = 16
 const ESFERA_PARALELOS = 12
 
 // o y é a base.
-export function criaEsfera({ x, y, z, raio, cor = 0xffffff }) {
+export function criaEsfera({ x, y, z, raio, cor }) {
   const geometria = new THREE.SphereGeometry(raio, ESFERA_MERIDIANOS, ESFERA_PARALELOS)
   // nasce centrada: subir um raio põe a origem na base
   geometria.translate(0, raio, 0)

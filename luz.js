@@ -16,19 +16,7 @@ export function criaLuz({
 
   luz.add(new THREE.AmbientLight(corAmbiente, intensidadeAmbiente))
 
-  const luzPrincipal = criaLuzPrincipal({ cor, intensidade, decay, alcance, posicao })
-  luz.add(luzPrincipal)
-  // a animação mexe na luz e parte do centro
-  luz.userData = {
-    luzes: [luzPrincipal],
-    centro: luzPrincipal.position.clone(),
-  }
-
-  return luz
-}
-
-// PointLight: a sombra é um mapa em cubo (6 passagens por imagem)
-function criaLuzPrincipal({ cor, intensidade, decay, alcance, posicao }) {
+  // PointLight: a sombra é um mapa em cubo (6 passagens por imagem)
   const luzPrincipal = new THREE.PointLight(
     cor,
     intensidade,
@@ -36,12 +24,17 @@ function criaLuzPrincipal({ cor, intensidade, decay, alcance, posicao }) {
     decay,
   )
   luzPrincipal.position.set(posicao.x, posicao.y, posicao.z)
-
   luzPrincipal.castShadow = true
   luzPrincipal.shadow.mapSize.set(LUZ_SOMBRA_RESOLUCAO, LUZ_SOMBRA_RESOLUCAO)
   luzPrincipal.shadow.camera.near = 1
   luzPrincipal.shadow.camera.far = alcance
   luzPrincipal.shadow.normalBias = 0.02 // evita riscas (shadow acne)
+  luz.add(luzPrincipal)
+  // a animação mexe na luz e parte do centro
+  luz.userData = {
+    luzPrincipal,
+    centro: luzPrincipal.position.clone(),
+  }
 
-  return luzPrincipal
+  return luz
 }

@@ -1,11 +1,9 @@
 import * as THREE from 'three'
 import { ENV_PARALELEPIPEDO } from '../constantes.js'
 
-// tabuleiro e moldura do monitor. o y pedido é a base.
+// tabuleiro, moldura do monitor e metades da bandeira. assenta em y = 0 (a base), z = 0.
 export function criaParalelepipedo({
   x,
-  y,
-  z,
   largura, // x
   altura, // y
   profundidade, // z
@@ -18,25 +16,18 @@ export function criaParalelepipedo({
 
   const paralelepipedo = new THREE.Mesh(
     geometria,
-    criaMaterialParalelepipedo({ cor, rugosidade }),
+    // com rugosidade: standard dielétrico (metalness 0); sem ela, lambert
+    rugosidade === undefined
+      ? new THREE.MeshLambertMaterial({ color: cor })
+      : new THREE.MeshStandardMaterial({
+          color: cor,
+          roughness: rugosidade,
+          metalness: 0,
+          envMapIntensity: ENV_PARALELEPIPEDO,
+        }),
   )
-  paralelepipedo.position.set(x, y, z)
+  paralelepipedo.position.x = x
   // sem sombras: na referência nem o tabuleiro nem o monitor as projetam
 
   return paralelepipedo
-}
-
-// lambert por omissão
-function criaMaterialParalelepipedo({ cor, rugosidade }) {
-  // com rugosidade: standard dielétrico (metalness 0)
-  if (rugosidade !== undefined) {
-    return new THREE.MeshStandardMaterial({
-      color: cor,
-      roughness: rugosidade,
-      metalness: 0,
-      envMapIntensity: ENV_PARALELEPIPEDO,
-    })
-  }
-
-  return new THREE.MeshLambertMaterial({ color: cor })
 }

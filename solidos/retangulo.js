@@ -1,31 +1,20 @@
 import * as THREE from 'three'
 
 /*
- * plano sem espessura, com cor ou textura (ambas multiplicam-se). basic: um ecrã emite luz, não a
- * recebe.
+ * plano vertical sem espessura, virado a +x, com uma textura. basic: um ecrã emite luz, não a
+ * recebe. assenta em z = 0.
  */
-export function criaRetangulo({
-  x,
-  y,
-  z,
-  largura,
-  altura,
-  cor,
-  textura,
-  rotacaoYGraus = 0,
-}) {
+export function criaRetangulo({ x, y, largura, altura, textura }) {
   const geometria = new THREE.PlaneGeometry(largura, altura)
   // nasce centrada: subir meia altura põe a origem na aresta de baixo
   geometria.translate(0, altura / 2, 0)
 
   const retangulo = new THREE.Mesh(
     geometria,
-    // só se passa a propriedade preenchida: undefined dá aviso na consola
-    new THREE.MeshBasicMaterial(textura ? { map: textura } : { color: cor }),
+    new THREE.MeshBasicMaterial({ map: textura }),
   )
-  retangulo.position.set(x, y, z)
-  // nasce virado a +z; 90 graus vira-o a +x
-  retangulo.rotation.y = (rotacaoYGraus * Math.PI) / 180
+  retangulo.position.set(x, y, 0)
+  retangulo.rotation.y = Math.PI / 2 // nasce virado a +z; 90 graus vira-o a +x
 
   return retangulo
 }

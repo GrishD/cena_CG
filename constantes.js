@@ -124,6 +124,7 @@ export const RODA_24_FASE_GRAUS = 22
 export const RODA_16_DENTES = 16
 export const RODA_16_RAIO = 1.985
 export const RODA_16_FASE_GRAUS = 30
+export const RODA_16_ESPESSURA = 0.4 // mais grossa que as outras (0.3): sobressai da de 24 dentes
 export const COR_MARCA_RODA_16 = 0x447d3b
 export const EIXO_RODA_5_X = 2.6
 export const EIXO_RODA_5_Z = -3.2
@@ -185,10 +186,6 @@ export const MARCA_FRACAO_LUZ = 0.3 // fração da cor que depende da luz; o res
 // rodas dentadas
 // altura do dente em unidades (e não em fração do raio): igual em todas as rodas
 export const RODA_ALTURA_DENTE = 0.46
-
-// phong das rodas: reflexo fraco e concentrado
-export const RODA_BRILHO_COR = 0x2e2e2e
-export const RODA_BRILHO = 80
 
 // latão: metal polido, não espelho
 export const LATAO_METALICO = 0.85

@@ -100,8 +100,6 @@ import {
   COR_MOLDURA,
   COR_PILARES,
   COR_PILAR_GENEBRA,
-  COR_RODAS_DOURADAS,
-  COR_RODAS_PRATEADAS,
   COR_TABULEIRO,
   DURACAO_CAMARA_S,
   DURACAO_VIDEO_S,
@@ -150,6 +148,7 @@ import {
   RAIO_PILARES,
   RAIO_PINO_BRACO,
   RODA_16_DENTES,
+  RODA_16_ESPESSURA,
   RODA_16_FASE_GRAUS,
   RODA_16_RAIO,
   RODA_1_DENTES,
@@ -227,8 +226,6 @@ cena.add(criaPainel({ renderer }))
 cena.add(
   criaParalelepipedo({
     x: 0,
-    y: 0, // base
-    z: 0,
     largura: LARGURA_TABULEIRO,
     altura: ALTURA_TABULEIRO,
     profundidade: PROFUNDIDADE_TABULEIRO,
@@ -239,8 +236,6 @@ cena.add(
 
 const moldura = criaParalelepipedo({
   x: MOLDURA_X,
-  y: 0, // base
-  z: 0,
   largura: MOLDURA_LARGURA,
   altura: MOLDURA_ALTURA,
   profundidade: MOLDURA_PROFUNDIDADE,
@@ -251,10 +246,8 @@ const moldura = criaParalelepipedo({
 const faixa = criaRetangulo({
   x: ECRA_X,
   y: FAIXA_BASE_Y,
-  z: 0,
   largura: ECRA_LARGURA,
   altura: FAIXA_ALTURA,
-  rotacaoYGraus: 90,
   textura: criaTexturaDegrade({ cores: CORES_FAIXA_ESPETRO }),
 })
 
@@ -262,10 +255,8 @@ const texturaNuvens = criaTexturaNuvens({ cores: CORES_NUVENS })
 const ecra = criaRetangulo({
   x: ECRA_X,
   y: ECRA_BASE_Y,
-  z: 0,
   largura: ECRA_LARGURA,
   altura: ECRA_ALTURA,
-  rotacaoYGraus: 90,
   textura: texturaNuvens,
 })
 
@@ -275,7 +266,6 @@ const materialPilares = new THREE.MeshLambertMaterial({ color: COR_PILARES })
 for (const pilar of PILARES) {
   const poste = criaCilindro({
     x: pilar.x,
-    y: 0, // base
     z: pilar.z,
     raio: RAIO_PILARES,
     altura: pilar.altura,
@@ -294,9 +284,7 @@ const roda1 = criaRodaDentada({
   dentes: RODA_1_DENTES,
   rotacaoYGraus: RODA_1_FASE_GRAUS,
   raio: RODA_1_RAIO,
-  cor: COR_RODAS_DOURADAS,
   latao: true,
-  espessura: ESPESSURA_RODAS_DENTADAS,
   pontoCor: COR_MARCA_RODA_1,
   bandeira: true,
 })
@@ -309,9 +297,6 @@ const roda2 = criaRodaDentada({
   dentes: RODA_2_DENTES,
   rotacaoYGraus: RODA_2_FASE_GRAUS,
   raio: RODA_2_RAIO,
-  cor: COR_RODAS_PRATEADAS,
-  aco: true,
-  espessura: ESPESSURA_RODAS_DENTADAS,
   pontoCor: COR_MARCA_RODA_2,
 })
 cena.add(roda2)
@@ -323,9 +308,7 @@ const roda24 = criaRodaDentada({
   dentes: RODA_24_DENTES,
   rotacaoYGraus: RODA_24_FASE_GRAUS,
   raio: RODA_24_RAIO,
-  cor: COR_RODAS_DOURADAS,
   latao: true,
-  espessura: ESPESSURA_RODAS_DENTADAS,
 })
 cena.add(roda24)
 
@@ -336,8 +319,8 @@ const roda16 = criaRodaDentada({
   dentes: RODA_16_DENTES,
   rotacaoYGraus: RODA_16_FASE_GRAUS,
   raio: RODA_16_RAIO,
-  cor: COR_RODAS_DOURADAS,
   latao: true,
+  espessura: RODA_16_ESPESSURA,
   pontoCor: COR_MARCA_RODA_16,
 })
 cena.add(roda16)
@@ -349,9 +332,6 @@ const roda5 = criaRodaDentada({
   dentes: RODA_5_DENTES,
   rotacaoYGraus: RODA_5_FASE_GRAUS,
   raio: RODA_5_RAIO,
-  cor: COR_RODAS_PRATEADAS,
-  aco: true,
-  espessura: ESPESSURA_RODAS_DENTADAS,
   pontoCor: COR_MARCA_RODA_5,
   braco: {
     raioPino: RAIO_PINO_BRACO,
@@ -365,9 +345,7 @@ const genebra = criaRodaDeGenebra({
   x: EIXO_GENEBRA_X,
   y: Y_RODAS_DENTADAS_DE_CIMA + ESPESSURA_RODAS_DENTADAS + ALTURA_EXTRA_GENEBRA,
   z: EIXO_GENEBRA_Z,
-  espessura: ESPESSURA_RODAS_DENTADAS,
   rotacaoYGraus: GENEBRA_FASE_GRAUS,
-  cor: COR_RODAS_PRATEADAS,
   pontoCor: COR_MARCA_GENEBRA,
 })
 cena.add(genebra)

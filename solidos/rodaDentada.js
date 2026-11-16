@@ -4,14 +4,15 @@ import {
   ACO_RUGOSIDADE,
   BRACO_BRILHO,
   BRACO_BRILHO_COR,
+  COR_RODAS_DOURADAS,
+  COR_RODAS_PRATEADAS,
+  ESPESSURA_RODAS_DENTADAS,
   LATAO_METALICO,
   LATAO_RUGOSIDADE,
   MARCA_ESPESSURA,
   MARCA_FRACAO_LUZ,
   MARCA_RAIO,
   RODA_ALTURA_DENTE,
-  RODA_BRILHO,
-  RODA_BRILHO_COR,
 } from '../constantes.js'
 import { criaCilindro } from './cilindro.js'
 import { criaParalelepipedo } from './paralelepipedo.js'
@@ -34,6 +35,8 @@ const BANDEIRA_COR_HASTE = 0x1a1a1a
 const BANDEIRA_COR_BRANCA = 0xf4f4f4
 const BANDEIRA_COR_VERMELHA = 0xe8674c
 // braço motor: pilar ao centro, barra por cima e pino na ponta
+const BRACO_COR_PILAR = 0x6a6a6e
+const BRACO_COR_CLARA = 0xe8e8e8 // barra e pino
 const BRACO_PILAR_RAIO = 0.13
 // cabeça do pilar: disco achatado em cima da barra
 const BRACO_CABECA_RAIO = 0.18
@@ -58,23 +61,25 @@ export function criaRodaDentada({
   x,
   y,
   z,
-  dentes = 20,
+  dentes,
   raio,
-  espessura = 0.4,
-  cor = 0xc9a227,
+  espessura = ESPESSURA_RODAS_DENTADAS,
+  latao, // latão dourado; sem isto, aço prateado
   pontoCor,
   braco,
-  bandeira = false,
-  latao = false,
-  aco = false,
-  rotacaoYGraus = 0,
+  bandeira,
+  rotacaoYGraus,
 }) {
   const roda = new THREE.Mesh(
     new THREE.ExtrudeGeometry(desenhaPerfilDentado({ dentes, raio }), {
       depth: espessura,
       bevelEnabled: false, // dentes de aresta viva
     }),
-    criaMaterialRodaDentada({ cor, latao, aco }),
+    new THREE.MeshStandardMaterial(
+      latao
+        ? { color: COR_RODAS_DOURADAS, metalness: LATAO_METALICO, roughness: LATAO_RUGOSIDADE }
+        : { color: COR_RODAS_PRATEADAS, metalness: ACO_METALICO, roughness: ACO_RUGOSIDADE },
+    ),
   )
 
   /*
@@ -101,7 +106,7 @@ export function criaRodaDentada({
     roda.userData.braco = {
       raio: braco.raioPino,
       angulo:
-        calculaAnguloDente0({ dentes }) + ((braco.anguloGraus ?? 0) * Math.PI) / 180,
+        calculaAnguloDente0({ dentes }) + (braco.anguloGraus * Math.PI) / 180,
     }
   }
 
@@ -126,9 +131,6 @@ function criaBandeira({ dentes, raio, espessura }) {
   )
 
   const haste = criaCilindro({
-    x: 0,
-    y: 0,
-    z: 0,
     raio: BANDEIRA_RAIO_HASTE,
     altura: BANDEIRA_ALTURA_HASTE,
     material: new THREE.MeshLambertMaterial({ color: BANDEIRA_COR_HASTE }),
@@ -143,8 +145,6 @@ function criaBandeira({ dentes, raio, espessura }) {
   ]) {
     const metade = criaParalelepipedo({
       x,
-      y: 0,
-      z: 0,
       largura: meio,
       altura: BANDEIRA_ESPESSURA, // vira-se para z logo a seguir
       profundidade: BANDEIRA_LARGURA,
@@ -172,10 +172,7 @@ function criaBraco({
   espessura,
   raioPino,
   alturaFundoPino, // z do fundo do pino, a partir da base da roda
-  anguloGraus = 0,
-  corBarra = 0xe8e8e8, // branco
-  corPilar = 0x6a6a6e,
-  corPino = 0xe8e8e8,
+  anguloGraus,
 }) {
   const grupo = new THREE.Group()
   const material = (cor) =>
@@ -188,24 +185,18 @@ function criaBraco({
 
   // pilar central: da face de cima da roda até ao topo da barra
   const pilar = criaCilindro({
-    x: 0,
-    y: 0,
-    z: 0,
     raio: BRACO_PILAR_RAIO,
     altura: topoBarra - espessura,
-    material: material(corPilar),
+    material: material(BRACO_COR_PILAR),
   })
   pilar.rotation.x = Math.PI / 2
   pilar.position.set(0, 0, espessura)
   grupo.add(pilar)
 
   const cabeca = criaCilindro({
-    x: 0,
-    y: 0,
-    z: 0,
     raio: BRACO_CABECA_RAIO,
     altura: BRACO_CABECA_ESPESSURA,
-    material: material(corPilar),
+    material: material(BRACO_COR_PILAR),
   })
   cabeca.rotation.x = Math.PI / 2
   cabeca.position.set(0, 0, topoBarra)
@@ -218,7 +209,7 @@ function criaBraco({
       BRACO_BARRA_LARGURA,
       BRACO_BARRA_ESPESSURA,
     ),
-    material(corBarra),
+    material(BRACO_COR_CLARA),
   )
   barra.position.set((raioPino - BRACO_BARRA_RECUO) / 2, 0, zBarra)
   grupo.add(barra)
@@ -227,12 +218,9 @@ function criaBraco({
   const topoPino = topoBarra
   const comprimentoPino = topoBarra - alturaFundoPino
   const pino = criaCilindro({
-    x: 0,
-    y: 0,
-    z: 0,
     raio: BRACO_PINO_RAIO,
     altura: comprimentoPino,
-    material: material(corPino),
+    material: material(BRACO_COR_CLARA),
   })
   pino.rotation.x = Math.PI / 2
   pino.position.set(raioPino, 0, topoPino - comprimentoPino)
@@ -247,9 +235,6 @@ function criaBraco({
 // a espessura da roda cresce em z: o cilindro roda em x e assenta na face de cima, em z = espessura
 function criaPontoRodaDentada({ dentes, raio, espessura, cor }) {
   const ponto = criaCilindro({
-    x: 0,
-    y: 0,
-    z: 0,
     raio: MARCA_RAIO,
     altura: MARCA_ESPESSURA,
     // lambert com parte da cor emissiva: a marca reage pouco à luz, para se distinguir na sombra
@@ -300,30 +285,4 @@ function juntaPontoRodaDentada({ perfil, raio, angulo, primeiro = false }) {
   const py = Math.sin(angulo) * raio
   if (primeiro) perfil.moveTo(px, py)
   else perfil.lineTo(px, py)
-}
-
-/*
- * phong por omissão. o latão é standard metálico: precisa do mapa de ambiente da cena, senão sai
- * preto.
- */
-function criaMaterialRodaDentada({ cor, latao, aco }) {
-  if (aco) {
-    return new THREE.MeshStandardMaterial({
-      color: cor,
-      metalness: ACO_METALICO,
-      roughness: ACO_RUGOSIDADE,
-    })
-  }
-  if (latao) {
-    return new THREE.MeshStandardMaterial({
-      color: cor,
-      metalness: LATAO_METALICO,
-      roughness: LATAO_RUGOSIDADE,
-    })
-  }
-  return new THREE.MeshPhongMaterial({
-    color: cor,
-    specular: RODA_BRILHO_COR,
-    shininess: RODA_BRILHO,
-  })
 }

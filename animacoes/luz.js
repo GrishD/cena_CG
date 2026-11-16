@@ -4,8 +4,8 @@
  * início da fase. limites: { xMin, xMax, zMin, zMax }, os cantos do percurso.
  */
 export function atualizaLuz({ luz, tempo, limites, fases }) {
-  const { luzes, centro } = luz.userData
-  const fase = calculaFase({ tempo, fases })
+  const { luzPrincipal, centro } = luz.userData
+  const fase = fases.find((fase) => tempo >= fase.inicio && tempo < fase.fim) // undefined entre fases
   const seno = fase
     ? Math.sin((2 * Math.PI * (tempo - fase.inicio)) / fase.periodo)
     : 0
@@ -15,16 +15,9 @@ export function atualizaLuz({ luz, tempo, limites, fases }) {
   const z = seno > 0 ? limites.zMin : limites.zMax
   const distancia = Math.abs(seno)
 
-  for (const luzPontual of luzes) {
-    luzPontual.position.set(
-      centro.x + (x - centro.x) * distancia,
-      centro.y,
-      centro.z + (z - centro.z) * distancia,
-    )
-  }
-}
-
-// fase em que o tempo cai, ou undefined entre duas
-function calculaFase({ tempo, fases }) {
-  return fases.find((fase) => tempo >= fase.inicio && tempo < fase.fim)
+  luzPrincipal.position.set(
+    centro.x + (x - centro.x) * distancia,
+    centro.y,
+    centro.z + (z - centro.z) * distancia,
+  )
 }

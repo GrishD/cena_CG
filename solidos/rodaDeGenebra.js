@@ -2,6 +2,8 @@ import * as THREE from 'three'
 import {
   ACO_METALICO,
   ACO_RUGOSIDADE,
+  COR_RODAS_PRATEADAS,
+  ESPESSURA_RODAS_DENTADAS,
   GENEBRA_RAIO,
   GENEBRA_RANHURAS,
   MARCA_ESPESSURA,
@@ -24,19 +26,18 @@ export function criaRodaDeGenebra({
   x,
   y,
   z,
-  raio = GENEBRA_RAIO,
-  espessura = 0.3,
-  cor = 0xc0c0c0,
   pontoCor,
-  rotacaoYGraus = 0,
+  rotacaoYGraus,
 }) {
+  const raio = GENEBRA_RAIO
+  const espessura = ESPESSURA_RODAS_DENTADAS
   const genebra = new THREE.Mesh(
     new THREE.ExtrudeGeometry(desenhaPerfilRodaDeGenebra({ raio }), {
       depth: espessura,
       bevelEnabled: false,
     }),
     new THREE.MeshStandardMaterial({
-      color: cor,
+      color: COR_RODAS_PRATEADAS,
       metalness: ACO_METALICO,
       roughness: ACO_RUGOSIDADE,
     }),
